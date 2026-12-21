@@ -28,6 +28,9 @@ export default defineConfig(({ mode }) => {
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
     },
+    // Los workers (Whisper, lectura de audio) son módulos ES: con el formato por defecto (iife) Vite no puede
+    // partirlos en archivos, y ONNX Runtime carga su módulo con `import()`.
+    worker: { format: 'es' },
     build: {
       target: 'es2022',
     },

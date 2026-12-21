@@ -6,6 +6,7 @@
 // confirmar se releen las ideas de la base, no las del inicio: un análisis largo puede cruzarse con lo que la
 // persona hace mientras corre (marcar una favorita, renombrar), y eso no se debe pisar.
 
+import { makeEnergyScorer } from '@/core/audio-energy';
 import { isUntouched, targetCount } from '@/core/ideas';
 import { overlapRatio } from '@/core/segment';
 import { parseTranscript, type ParseWarning } from '@/core/transcript-parse';
@@ -13,10 +14,17 @@ import type { Idea, ProjectSettings, RawTranscript, Transcript } from '@/core/ty
 import { getLimits } from '@/plans/limits';
 import { HeuristicIdeas } from '@/providers/ideas/heuristic';
 import type { IdeaProgress } from '@/providers/ideas/types';
-import { NotFoundError, commitIdeas, getProject, getStoredTranscript, listIdeas } from './db';
+import {
+  NotFoundError,
+  commitIdeas,
+  getEnergyTrack,
+  getProject,
+  getStoredTranscript,
+  listIdeas,
+} from './db';
 
 /** Una transcripción interpretada y lista para reemplazar a la del proyecto (todavía sin guardar). */
-export type PreparedTranscript = { raw: RawTranscript; parsed: Transcript };
+export type PreparedTranscript = { raw?: RawTranscript; parsed: Transcript };
 
 export type PrepareOutcome =
   | { ok: true; transcript: PreparedTranscript; warnings: ParseWarning[] }
@@ -108,6 +116,11 @@ export async function runAnalysis(
           }) - keep.length,
         );
 
+  // La energía del audio (Fase 4) solo existe si Tijo extrajo el audio de este video. Sin ella, el puntaje
+  // reparte ese peso entre los demás criterios.
+  const track = await getEnergyTrack(projectId);
+  const energy = track ? (makeEnergyScorer(track) ?? undefined) : undefined;
+
   const fresh =
     wanted > 0 && room > 0
       ? await HeuristicIdeas.generate({
@@ -118,6 +131,7 @@ export async function runAnalysis(
           count: Math.min(wanted, room),
           sensitivityLevel: 2, // la sensibilidad ya está aplicada en `wanted`
           maxIdeas: room,
+          energy,
           signal: options.signal,
           onProgress: options.onProgress,
         })

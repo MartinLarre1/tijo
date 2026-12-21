@@ -4,17 +4,25 @@
 # Regla de mantenimiento: ninguna cabecera se define en dos reglas que puedan coincidir con la misma
 # ruta (un test lo comprueba), porque Netlify y el plugin local no resolverían igual el choque.
 
-# TODO(fase 4): añadir a connect-src los dominios de Hugging Face (modelos de Whisper), una vez verificados.
-# TODO(fase 4/8): añadir 'wasm-unsafe-eval' a script-src cuando entren ffmpeg.wasm / onnxruntime.
+# Fase 4 (verificado el 2026-12-21 con curl): los modelos de Whisper salen de huggingface.co, que responde con
+# `Access-Control-Allow-Origin` = el origen que pregunta, y los archivos grandes se redirigen a un CDN
+# (`us.aws.cdn.hf.co`, con `Access-Control-Allow-Origin: *`). Por eso connect-src admite *.huggingface.co y *.hf.co.
+# 'wasm-unsafe-eval' es lo único que deja compilar WebAssembly (ONNX Runtime) sin abrir 'unsafe-eval' para JS.
 # TODO(fase 7): añadir a connect-src las APIs de IA (Groq, OpenAI, Gemini, Anthropic), una vez verificadas.
-# TODO(fase 4/8): añadir Cross-Origin-Opener-Policy: same-origin y Cross-Origin-Embedder-Policy
-#   (probar require-corp y, si rompe algo, credentialless). Necesarios para SharedArrayBuffer (ffmpeg multihilo).
+# TODO(fase 8): ffmpeg.wasm puede pedir más (comprobarlo entonces; no se asume).
+#
+# Aislamiento entre orígenes (COOP + COEP require-corp): activa SharedArrayBuffer, que ONNX Runtime usa para
+# ejecutar el modelo en varios hilos en la CPU (y ffmpeg.wasm multihilo, Fase 8). `require-corp` y no
+# `credentialless` porque lo entienden Chrome, Firefox y Safari. Las descargas de modelos son `fetch` en modo CORS,
+# que COEP permite mientras el servidor conteste con CORS (lo hacen huggingface.co y su CDN).
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # Archivos con hash en el nombre: nunca cambian, caché de un año.
 /assets/*

@@ -78,13 +78,32 @@ describe('public/_headers (fuente única de cabeceras)', () => {
     ) as Record<string, string[]>;
 
     expect(directives['default-src']).toEqual(["'self'"]);
-    expect(directives['script-src']).toEqual(["'self'"]);
+    // 'wasm-unsafe-eval' deja compilar WebAssembly (ONNX Runtime); NO es 'unsafe-eval' (eval de JS).
+    expect(directives['script-src']).toEqual(["'self'", "'wasm-unsafe-eval'"]);
     expect(directives['frame-ancestors']).toEqual(["'none'"]);
     expect(directives['object-src']).toEqual(["'none'"]);
     expect(directives['worker-src']).toContain('blob:');
     expect(csp).not.toContain("'unsafe-inline'");
     expect(csp).not.toContain("'unsafe-eval'");
-    expect(csp).not.toMatch(/https?:/); // TODO(fase 4/7): se añadirán Hugging Face y APIs de IA, verificados
+    // Los únicos orígenes externos permitidos son los de los modelos de Whisper, y solo para conectarse.
+    // TODO(fase 7): se añadirán las APIs de IA (Groq, OpenAI, Gemini, Anthropic), verificadas.
+    expect(directives['connect-src']).toEqual([
+      "'self'",
+      'https://huggingface.co',
+      'https://*.huggingface.co',
+      'https://*.hf.co',
+    ]);
+    for (const [name, values] of Object.entries(directives)) {
+      if (name !== 'connect-src') expect(values.join(' '), name).not.toMatch(/https?:/);
+    }
+  });
+
+  it('aísla la página entre orígenes (COOP + COEP) para poder usar SharedArrayBuffer', () => {
+    for (const path of SAMPLE_PATHS) {
+      const headers = headersForPath(rules, path);
+      expect(headers['Cross-Origin-Opener-Policy']).toBe('same-origin');
+      expect(headers['Cross-Origin-Embedder-Policy']).toBe('require-corp');
+    }
   });
 
   it('los archivos con hash tienen caché inmutable de un año y el HTML no recibe caché larga', () => {

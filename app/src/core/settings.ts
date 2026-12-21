@@ -29,7 +29,8 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  transcriptionEngine: 'local-tiny',
+  // `base` y no `tiny`: con voz en español `tiny` en la CPU se equivocó en ~26% de las palabras y `base` en ~10%.
+  transcriptionEngine: 'local-base',
   ideasProvider: 'heuristic',
   apiKeys: {},
   defaultMinLen: 20,

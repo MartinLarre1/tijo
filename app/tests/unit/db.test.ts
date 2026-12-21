@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
+import { openDB } from 'idb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parseProjectFile } from '../../src/core/project-file';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
@@ -17,21 +18,29 @@ import {
   deleteProject,
   duplicateProject,
   exportProject,
-  getAudio,
+  clearAsrBlocks,
+  discardProcessing,
+  getAudioBlock,
+  getAudioMeta,
   getDb,
+  getEnergyTrack,
   getHandle,
   getProject,
   getSettings,
   getStoredTranscript,
   importProjectFile,
+  listAsrBlocks,
   listIdeas,
   listProjects,
-  putAudio,
+  putAsrBlock,
+  putAudioBlock,
   putParsedTranscript,
   renameProject,
   replaceIdeas,
   saveSettings,
+  startAudio,
   updateProject,
+  type StoredAudio,
 } from '../../src/storage/db';
 import { fakeHandle, makeIdea, makeTranscript, newProjectInput } from '../helpers/builders';
 
@@ -43,14 +52,85 @@ beforeEach(async () => {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Datos de audio extraído de 3 bloques (energía cada 0,1 s: 10 valores por segundo). */
+const makeAudioMeta = (projectId: string, patch: Partial<StoredAudio> = {}): StoredAudio => ({
+  projectId,
+  fileName: 'video.mp4',
+  fileSize: 1000,
+  duration: 650,
+  sampleRate: 16000,
+  blockSeconds: 300,
+  overlapSeconds: 2,
+  blockCount: 3,
+  blocksDone: 0,
+  energyStepSeconds: 0.1,
+  energy: new Float32Array(6502),
+  ...patch,
+});
+
+const makeAsrBlock = (projectId: string, index: number) => ({
+  projectId,
+  index,
+  engine: 'local-whisper-base',
+  language: 'es',
+  coreStart: index * 300,
+  coreEnd: (index + 1) * 300,
+  isLast: false,
+  words: [{ text: 'hola', start: index * 300 + 1, end: index * 300 + 1.4 }],
+});
+
 describe('estructura', () => {
   it('crea todos los almacenes esperados', async () => {
     const db = await getDb();
     expect(db.name).toBe(DB_NAME);
     expect(db.version).toBe(DB_VERSION);
     expect([...db.objectStoreNames].sort()).toEqual(
-      ['audio', 'handles', 'ideas', 'projects', 'settings', 'transcripts'].sort(),
+      [
+        'asrBlocks',
+        'audio',
+        'audioBlocks',
+        'handles',
+        'ideas',
+        'projects',
+        'settings',
+        'transcripts',
+      ].sort(),
     );
+  });
+
+  it('actualiza una base de la versión 1 (Fase 2) sin perder los proyectos y vacía el almacén de audio viejo', async () => {
+    // Se reconstruye la base tal como la dejaba la Fase 2 (versión 1) y se abre con el código actual.
+    const legacy = await openDB(DB_NAME, 1, {
+      upgrade(db) {
+        const projects = db.createObjectStore('projects', { keyPath: 'id' });
+        projects.createIndex('by-updated', 'updatedAt');
+        db.createObjectStore('transcripts', { keyPath: 'projectId' });
+        const ideas = db.createObjectStore('ideas', { keyPath: 'id' });
+        ideas.createIndex('by-project', 'projectId');
+        db.createObjectStore('audio', { keyPath: 'projectId' });
+        db.createObjectStore('handles');
+        db.createObjectStore('settings');
+      },
+    });
+    const project = {
+      id: 'p-viejo',
+      name: 'Antes de la Fase 4',
+      createdAt: '2026-12-20T00:00:00.000Z',
+      updatedAt: '2026-12-20T00:00:00.000Z',
+      schemaVersion: 1,
+      source: { kind: 'video', fileName: 'a.mp4', size: 10, duration: 5 },
+      settings: newProjectInput().settings,
+      stage: 'created',
+    };
+    await legacy.put('projects', project);
+    await legacy.put('audio', { projectId: 'p-viejo', blob: 'forma vieja', sampleRate: 16000 });
+    legacy.close();
+
+    const db = await getDb();
+    expect(db.version).toBe(DB_VERSION);
+    expect([...db.objectStoreNames]).toEqual(expect.arrayContaining(['audioBlocks', 'asrBlocks']));
+    expect(await getProject('p-viejo')).toEqual(project);
+    expect(await getAudioMeta('p-viejo')).toBeUndefined();
   });
 });
 
@@ -194,30 +274,27 @@ describe('eliminar', () => {
     });
     await replaceIdeas(doomed.id, [makeIdea(doomed.id, 1), makeIdea(doomed.id, 2)]);
     await replaceIdeas(keeper.id, [makeIdea(keeper.id, 1)]);
-    await putAudio({
-      projectId: doomed.id,
-      blob: new Blob(['audio']),
-      sampleRate: 16000,
-      duration: 5,
-    });
-    await putAudio({
-      projectId: keeper.id,
-      blob: new Blob(['audio']),
-      sampleRate: 16000,
-      duration: 5,
-    });
+    for (const id of [doomed.id, keeper.id]) {
+      await startAudio(makeAudioMeta(id));
+      await putAudioBlock(id, 0, new Int16Array([1, 2, 3]), new Float32Array([-20, -30]), 0);
+      await putAsrBlock(makeAsrBlock(id, 0));
+    }
 
     await deleteProject(doomed.id);
 
     expect(await getProject(doomed.id)).toBeUndefined();
     expect(await getStoredTranscript(doomed.id)).toBeUndefined();
     expect(await listIdeas(doomed.id)).toEqual([]);
-    expect(await getAudio(doomed.id)).toBeUndefined();
+    expect(await getAudioMeta(doomed.id)).toBeUndefined();
+    expect(await getAudioBlock(doomed.id, 0)).toBeUndefined();
+    expect(await listAsrBlocks(doomed.id)).toEqual([]);
     expect(await getHandle(doomed.id)).toBeUndefined();
 
     expect(await getProject(keeper.id)).toBeDefined();
     expect(await listIdeas(keeper.id)).toHaveLength(1);
-    expect(await getAudio(keeper.id)).toBeDefined();
+    expect(await getAudioMeta(keeper.id)).toBeDefined();
+    expect(await getAudioBlock(keeper.id, 0)).toEqual(new Int16Array([1, 2, 3]));
+    expect(await listAsrBlocks(keeper.id)).toHaveLength(1);
     expect(await getHandle(keeper.id)).toBeDefined();
   });
 
@@ -362,5 +439,122 @@ describe('borrar todos los datos', () => {
     expect(await getProject(project.id)).toBeUndefined();
     expect(await getSettings()).toEqual(DEFAULT_SETTINGS);
     expect((await createProject(newProjectInput())).stage).toBe('created');
+  });
+});
+
+describe('audio y transcripción por bloques (Fase 4)', () => {
+  it('guarda los bloques en orden, marca el avance y copia la energía de cada uno', async () => {
+    await startAudio(makeAudioMeta('p'));
+    await putAudioBlock('p', 0, new Int16Array([1, 2]), Float32Array.from([-10, -20, -30]), 0);
+    await putAudioBlock('p', 1, new Int16Array([3, 4]), Float32Array.from([-40, -50]), 3000);
+
+    const meta = await getAudioMeta('p');
+    expect(meta?.blocksDone).toBe(2);
+    expect(Array.from(meta?.energy.subarray(0, 3) ?? [])).toEqual([-10, -20, -30]);
+    expect(Array.from(meta?.energy.subarray(3000, 3002) ?? [])).toEqual([-40, -50]);
+    expect(await getAudioBlock('p', 1)).toEqual(new Int16Array([3, 4]));
+  });
+
+  it('solo acepta el bloque que toca: no deja huecos ni duplicados', async () => {
+    await startAudio(makeAudioMeta('p'));
+    await expect(putAudioBlock('p', 1, new Int16Array(1), new Float32Array(1), 0)).rejects.toThrow(
+      /Se esperaba el bloque 0/,
+    );
+    await putAudioBlock('p', 0, new Int16Array(1), new Float32Array(1), 0);
+    await expect(putAudioBlock('p', 0, new Int16Array(1), new Float32Array(1), 0)).rejects.toThrow(
+      /Se esperaba el bloque 1/,
+    );
+    expect((await getAudioMeta('p'))?.blocksDone).toBe(1);
+  });
+
+  it('un bloque que falla a mitad de la transacción no deja nada a medias', async () => {
+    await startAudio(makeAudioMeta('p'));
+    await expect(
+      putAudioBlock('p', 2, new Int16Array(1), new Float32Array(1), 0),
+    ).rejects.toThrow();
+    expect(await getAudioBlock('p', 2)).toBeUndefined();
+    expect((await getAudioMeta('p'))?.blocksDone).toBe(0);
+  });
+
+  it('un proyecto que no existe no puede recibir bloques', async () => {
+    await expect(
+      putAudioBlock('nada', 0, new Int16Array(1), new Float32Array(1), 0),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('una energía más larga que la reservada no se sale de su lugar', async () => {
+    await startAudio(makeAudioMeta('p', { energy: new Float32Array(4) }));
+    await putAudioBlock('p', 0, new Int16Array(1), Float32Array.from([1, 2, 3, 4, 5, 6]), 2);
+    expect(Array.from((await getAudioMeta('p'))?.energy ?? [])).toEqual([0, 0, 1, 2]);
+  });
+
+  it('la energía solo se entrega cuando la extracción terminó', async () => {
+    await startAudio(makeAudioMeta('p', { blockCount: 2 }));
+    await putAudioBlock('p', 0, new Int16Array(1), Float32Array.from([-20]), 0);
+    expect(await getEnergyTrack('p')).toBeUndefined();
+    await putAudioBlock('p', 1, new Int16Array(1), Float32Array.from([-30]), 3000);
+    const track = await getEnergyTrack('p');
+    expect(track?.stepSeconds).toBe(0.1);
+    expect(track?.db[0]).toBe(-20);
+    expect(track?.db[3000]).toBe(-30);
+  });
+
+  it('empezar de nuevo borra los bloques de audio y de transcripción anteriores', async () => {
+    await startAudio(makeAudioMeta('p'));
+    await putAudioBlock('p', 0, new Int16Array(1), new Float32Array(1), 0);
+    await putAsrBlock(makeAsrBlock('p', 0));
+
+    await startAudio(makeAudioMeta('p', { fileSize: 2000 }));
+
+    expect((await getAudioMeta('p'))?.blocksDone).toBe(0);
+    expect(await getAudioBlock('p', 0)).toBeUndefined();
+    expect(await listAsrBlocks('p')).toEqual([]);
+  });
+
+  it('los bloques transcritos se guardan, se listan en orden y no se mezclan entre proyectos', async () => {
+    await putAsrBlock(makeAsrBlock('p', 2));
+    await putAsrBlock(makeAsrBlock('p', 0));
+    await putAsrBlock(makeAsrBlock('otro', 0));
+
+    const blocks = await listAsrBlocks('p');
+    expect(blocks.map((b) => b.index)).toEqual([0, 2]);
+    expect(blocks[0]).toEqual(makeAsrBlock('p', 0));
+  });
+
+  it('clearAsrBlocks descarta solo la transcripción por bloques y conserva el audio', async () => {
+    await startAudio(makeAudioMeta('p'));
+    await putAudioBlock('p', 0, new Int16Array([7]), new Float32Array(1), 0);
+    await putAsrBlock(makeAsrBlock('p', 0));
+
+    await clearAsrBlocks('p');
+
+    expect(await listAsrBlocks('p')).toEqual([]);
+    expect(await getAudioBlock('p', 0)).toEqual(new Int16Array([7]));
+  });
+
+  it('discardProcessing descarta todo el trabajo a medias de ese proyecto y de ningún otro', async () => {
+    for (const id of ['p', 'q']) {
+      await startAudio(makeAudioMeta(id));
+      await putAudioBlock(id, 0, new Int16Array(1), new Float32Array(1), 0);
+      await putAsrBlock(makeAsrBlock(id, 0));
+    }
+    await discardProcessing('p');
+
+    expect(await getAudioMeta('p')).toBeUndefined();
+    expect(await getAudioBlock('p', 0)).toBeUndefined();
+    expect(await listAsrBlocks('p')).toEqual([]);
+    expect(await getAudioMeta('q')).toBeDefined();
+    expect(await listAsrBlocks('q')).toHaveLength(1);
+  });
+
+  it('duplicar un proyecto NO copia el audio (pesa mucho); la copia puede extraerlo de nuevo', async () => {
+    const original = await createProject(newProjectInput({ name: 'Original' }));
+    await startAudio(makeAudioMeta(original.id));
+    await putAudioBlock(original.id, 0, new Int16Array(1), new Float32Array(1), 0);
+
+    const copy = await duplicateProject(original.id, 'Copia');
+
+    expect(await getAudioMeta(copy.id)).toBeUndefined();
+    expect(await getAudioMeta(original.id)).toBeDefined();
   });
 });
