@@ -31,6 +31,7 @@ export const router = createBrowserRouter([
               { path: 'p/:id', lazy: () => import('@/ui/pages/ProjectView') },
               { path: 'p/:id/procesando', lazy: () => import('@/ui/pages/Processing') },
               { path: 'p/:id/idea/:ideaId', lazy: () => import('@/ui/pages/ClipEditor') },
+              { path: 'p/:id/exportar', lazy: () => import('@/ui/pages/Export') },
               { path: '*', lazy: () => import('@/ui/pages/NotFound') },
             ],
           },

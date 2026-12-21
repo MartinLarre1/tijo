@@ -102,6 +102,53 @@ describe('ediciones de clip', () => {
   });
 });
 
+describe('exportación', () => {
+  it('el orden de la cola y los ajustes de exportación sobreviven a exportar e importar', () => {
+    const exportSettings = {
+      fps: 29.97 as const,
+      width: 720 as const,
+      template: '{n}_{titulo}',
+      sequenceMode: 'perClip' as const,
+      handles: 1,
+      formats: ['edl' as const, 'srt' as const],
+    };
+    const file = buildProjectFile({
+      project: project({ exportSettings }),
+      transcript: null,
+      ideas: [
+        makeIdea('p1', 1, { status: 'selected', exportOrder: 1 }),
+        makeIdea('p1', 2, { status: 'selected', exportOrder: 0 }),
+      ],
+      exportedAt,
+    });
+    const result = parseProjectFile(JSON.parse(JSON.stringify(file)));
+    if (!result.ok) throw new Error(JSON.stringify(result.error));
+    const imported = prepareImport(result.file, () => 'nuevo', exportedAt);
+    expect(imported.project.exportSettings).toEqual(exportSettings);
+    expect(imported.ideas.map((idea) => idea.exportOrder)).toEqual([1, 0]);
+  });
+
+  it('rechaza una tasa de cuadros que no existe', () => {
+    const file = buildProjectFile({
+      project: project({
+        exportSettings: {
+          width: 1080,
+          template: '',
+          sequenceMode: 'single',
+          handles: 0,
+          formats: [],
+        },
+      }),
+      transcript: null,
+      ideas: [],
+      exportedAt,
+    });
+    const json = JSON.parse(JSON.stringify(file)) as { project: { exportSettings: object } };
+    json.project.exportSettings = { ...json.project.exportSettings, fps: 27 };
+    expect(parseProjectFile(json)).toMatchObject({ ok: false });
+  });
+});
+
 describe('parseProjectFile', () => {
   const valid = () =>
     buildProjectFile({ project: project(), transcript: null, ideas: [makeIdea('p1')], exportedAt });

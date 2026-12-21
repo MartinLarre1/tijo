@@ -25,6 +25,7 @@
     "playwright.config.ts",
     "eslint.config.js",
     "tests",
+    "scripts/**/*.ts",
     "src"
   ]
 }

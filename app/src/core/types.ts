@@ -82,6 +82,31 @@ export type ProjectSettings = {
   ideaCount: number | 'auto';
 };
 
+// ---------- Exportación ----------
+
+export const FRAME_RATES = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60] as const;
+export const EXPORT_FORMATS = ['fcp7xml', 'edl', 'srt', 'vtt', 'json', 'csv'] as const;
+export const SEQUENCE_MODES = ['single', 'perClip'] as const;
+export const OUTPUT_WIDTHS = [1080, 720] as const;
+
+export type FrameRate = (typeof FRAME_RATES)[number];
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+export type SequenceMode = (typeof SEQUENCE_MODES)[number];
+export type OutputWidth = (typeof OUTPUT_WIDTHS)[number];
+
+/** Lo último que se eligió en la pantalla de exportación de un proyecto. */
+export type ExportSettings = {
+  /** Solo si la persona la eligió; si no, se usa la detectada en el video. */
+  fps?: FrameRate;
+  width: OutputWidth;
+  /** Plantilla de nombres de archivo: {proyecto}, {n}, {titulo}. */
+  template: string;
+  sequenceMode: SequenceMode;
+  /** Segundos extra antes y después de cada clip (0 a 10). */
+  handles: number;
+  formats: ExportFormat[];
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -91,6 +116,7 @@ export type Project = {
   source: ProjectSource;
   settings: ProjectSettings;
   stage: ProjectStage;
+  exportSettings?: ExportSettings;
 };
 
 /** Lo necesario para crear un proyecto; el resto (id, fechas, etapa) lo pone el almacenamiento. */
@@ -142,4 +168,6 @@ export type Idea = {
   favorite?: boolean;
   edits?: ClipEdits;
   origin: (typeof IDEA_ORIGINS)[number];
+  /** Lugar en la cola de exportación (menor = antes). Sin valor, va después, por orden de inicio. */
+  exportOrder?: number;
 };

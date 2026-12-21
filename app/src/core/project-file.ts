@@ -7,13 +7,17 @@ import {
   CAPTION_STYLES,
   CROP_MODES,
   CROP_RATIOS,
+  EXPORT_FORMATS,
+  FRAME_RATES,
   IDEAS_MODES,
   IDEA_ORIGINS,
   IDEA_STATUSES,
   IDEA_STYLES,
   PROJECT_STAGES,
+  SEQUENCE_MODES,
   SOURCE_KINDS,
   TRANSCRIPTION_ENGINES,
+  type FrameRate,
   type Idea,
   type Project,
   type StoredTranscript,
@@ -90,6 +94,20 @@ const projectSchema = z.object({
   source: sourceSchema,
   settings: projectSettingsSchema,
   stage: z.enum(PROJECT_STAGES),
+  exportSettings: z
+    .object({
+      fps: z
+        .number()
+        .refine((fps) => (FRAME_RATES as readonly number[]).includes(fps))
+        .transform((fps) => fps as FrameRate)
+        .optional(),
+      width: z.union([z.literal(1080), z.literal(720)]),
+      template: z.string().max(200),
+      sequenceMode: z.enum(SEQUENCE_MODES),
+      handles: z.number().min(0).max(10),
+      formats: z.array(z.enum(EXPORT_FORMATS)).max(EXPORT_FORMATS.length),
+    })
+    .optional(),
 });
 
 const clipEditsSchema = z
@@ -126,6 +144,7 @@ const ideaSchema = z.object({
   favorite: z.boolean().optional(),
   edits: clipEditsSchema.optional(),
   origin: z.enum(IDEA_ORIGINS),
+  exportOrder: z.number().int().min(0).max(100000).optional(),
 });
 
 export const projectFileSchema = z.object({

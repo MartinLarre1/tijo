@@ -205,7 +205,7 @@ export async function createProject(
 /** Cambia campos de un proyecto y actualiza su fecha de modificación. */
 export async function updateProject(
   id: string,
-  patch: Partial<Pick<Project, 'name' | 'stage' | 'source' | 'settings'>>,
+  patch: Partial<Pick<Project, 'name' | 'stage' | 'source' | 'settings' | 'exportSettings'>>,
 ): Promise<Project> {
   const db = await getDb();
   const tx = db.transaction('projects', 'readwrite');
@@ -331,6 +331,27 @@ export async function insertIdea(
     await tx.store.put({ ...current, ...source.patch });
   }
   await tx.store.put(idea);
+  await tx.done;
+}
+
+/** Guarda el orden de la cola de exportación: la idea `orderedIds[i]` queda en el lugar `i`. Todo o nada. */
+export async function setExportOrder(
+  projectId: string,
+  orderedIds: readonly string[],
+): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction('ideas', 'readwrite');
+  const current = await Promise.all(orderedIds.map((id) => tx.store.get(id)));
+  const missing = orderedIds.find((_id, i) => current[i]?.projectId !== projectId);
+  if (missing !== undefined) {
+    // Sin escribir nada: cerrar la transacción vacía y avisar.
+    tx.abort();
+    await tx.done.catch(() => undefined);
+    throw new NotFoundError(missing);
+  }
+  for (const [index, idea] of current.entries()) {
+    if (idea && idea.exportOrder !== index) await tx.store.put({ ...idea, exportOrder: index });
+  }
   await tx.done;
 }
 

@@ -14,7 +14,99 @@
     "notFound": "Página no encontrada",
     "error": "Algo salió mal",
     "processing": "Transcribiendo",
-    "editor": "Editor de clip"
+    "editor": "Editor de clip",
+    "export": "Exportar"
+  },
+  "exportPage": {
+    "back": "Volver a las ideas",
+    "title": "Exportar",
+    "lead": "Arma tu línea de tiempo y tus subtítulos para seguir en tu editor. Todo se genera en tu navegador.",
+    "queueTitle": "Cola de exportación",
+    "queueSummaryOne": "1 clip · {duration} en total",
+    "queueSummaryMany": "{n} clips · {duration} en total",
+    "queueHelp": "Arrastra para cambiar el orden, o usa los botones de subir y bajar.",
+    "emptyTitle": "La cola está vacía",
+    "emptyText": "Elige ideas para exportar desde la lista de ideas o desde el editor de un clip.",
+    "emptyCta": "Ir a las ideas",
+    "moveUp": "Subir {title}",
+    "moveDown": "Bajar {title}",
+    "remove": "Quitar {title} de la cola",
+    "moved": "{title} ahora va en el lugar {n}.",
+    "orderError": "No se pudo guardar el orden. Vuelve a intentarlo.",
+    "saveError": "No se pudo guardar el cambio. Vuelve a intentarlo.",
+    "formatsTitle": "Formatos",
+    "format": {
+      "fcp7xml": "XML de Final Cut 7 (Premiere Pro, DaVinci Resolve)",
+      "edl": "EDL CMX 3600 (solo cortes)",
+      "srt": "Subtítulos SRT, uno por clip",
+      "vtt": "Subtítulos WebVTT, uno por clip",
+      "json": "Proyecto de Tijo (.tijo.json)",
+      "csv": "Lista de clips (.csv para planillas)"
+    },
+    "xmlNote": "Validado en su estructura; todavía sin probar en un editor real. El encuadre va como escala y posición aproximadas.",
+    "noSubtitles": "Este proyecto no tiene transcripción: no se pueden generar subtítulos.",
+    "mp4": "Clips MP4 listos para subir",
+    "soon": "Próximamente",
+    "fcpxml": "FCPXML (Final Cut Pro actual)",
+    "settingsTitle": "Ajustes",
+    "fps": "Cuadros por segundo",
+    "fpsDetected": "{fps} (detectado en el video)",
+    "fpsMissing": "No pudimos detectar los cuadros por segundo de este video. Elige los mismos que tiene el original, o los cortes no coincidirán.",
+    "fpsChoose": "Elige…",
+    "fpsVariable": "Detectamos {fps} cuadros por segundo, que no es una tasa estándar (puede ser un video de tasa variable, típico del celular). Elige la más cercana; los cortes pueden correrse un cuadro.",
+    "resolution": "Resolución",
+    "resolutionValue": "{width} de ancho ({height}×{width2} en vertical)",
+    "sequence": "Secuencias",
+    "sequenceSingle": "Una sola secuencia con todos los clips seguidos (vertical 9:16)",
+    "sequencePerClip": "Una secuencia por clip (respeta el formato de cada uno)",
+    "template": "Nombre de los archivos",
+    "templateHelp": "Usa {proyecto}, {n} y {titulo}. Ejemplo: {example}",
+    "handles": "Márgenes extra (handles)",
+    "handlesHelp": "Segundos de más antes y después de cada clip, para ajustar el corte en tu editor. Los subtítulos se corren solos.",
+    "seconds": "{n} s",
+    "filesTitle": "Qué vas a descargar",
+    "filesNone": "Elige al menos un formato.",
+    "downloadZip": "Descargar todo en un .zip",
+    "downloadOne": "Descargar",
+    "zipping": "Armando el .zip…",
+    "done": "Listo: se descargó {name}.",
+    "failed": "No se pudo generar la exportación: {details}",
+    "guideTitle": "Cómo abrirlo en tu editor",
+    "relinkNote": "El navegador no conoce la carpeta de tu video, así que el archivo solo lleva su nombre. Al abrirlo, tu editor te va a pedir que busques el video: elige el original ({file}) y se reconecta.",
+    "relinkNoteTranscript": "Este proyecto no tiene video, así que la línea de tiempo nombra el medio como «{file}». Al abrirlo, tu editor te va a pedir que lo busques: elige el video que corresponde a esta transcripción.",
+    "timecodeNote": "Los tiempos suponen que el video empieza en 00:00:00:00. Si tu cámara graba con otro timecode de inicio, los cortes pueden quedar corridos.",
+    "transcriptOnly": "Este proyecto se creó solo con una transcripción: Tijo no conoce el tamaño ni la tasa del video. Elige los cuadros por segundo y reconecta el video al importar.",
+    "guide": {
+      "premiere": {
+        "name": "Premiere Pro",
+        "steps": "Archivo > Importar y elige el .xml. Se crea una secuencia con tus clips. Si aparecen sin conexión, selecciónalos y usa Vincular medios para buscar el video original."
+      },
+      "resolve": {
+        "name": "DaVinci Resolve",
+        "steps": "Archivo > Importar línea de tiempo y elige el .xml (o el .edl). Si los clips quedan sin enlazar, agrega antes el video al Media Pool o reconéctalo con Relink."
+      },
+      "finalcut": {
+        "name": "Final Cut Pro",
+        "steps": "Final Cut Pro actual solo importa FCPXML, que Tijo todavía no genera. Por ahora: abre el video, usa el .csv como guía de cortes e importa el .srt como subtítulos."
+      },
+      "capcut": {
+        "name": "CapCut",
+        "steps": "CapCut no importa XML ni EDL. Recorta el clip a mano usando los tiempos del .csv e importa el .srt desde Subtítulos > Añadir subtítulos > Importar archivo. Cuando lleguen los MP4, será un solo paso."
+      }
+    },
+    "limitsTitle": "Lo que no viaja",
+    "limits": "Los subtítulos animados, el gancho en pantalla, el fondo desenfocado de «Ver todo el video» y los estilos de texto no sobreviven al XML ni al EDL: son cosas de Tijo. Los subtítulos van aparte, en el .srt.",
+    "csv": {
+      "n": "n",
+      "title": "título",
+      "start": "inicio",
+      "end": "fin",
+      "duration": "duración",
+      "score": "puntaje",
+      "file": "archivo",
+      "hook": "gancho"
+    },
+    "readme": "Exportado con Tijo el {date}.\r\n\r\nlinea-de-tiempo/: secuencias en XML de Final Cut 7 (Premiere Pro, DaVinci Resolve) y EDL.\r\nsubtitulos/: un .srt por clip, con el tiempo contado desde el inicio del clip.\r\n\r\nVideo original: {file}\r\nAl importar, tu editor te va a pedir que reconectes ese archivo: búscalo en tu computadora.\r\n\r\nCuadros por segundo: {fps}. Márgenes extra: {handles} s por lado.\r\nLos tiempos suponen que el video empieza en 00:00:00:00.\r\n"
   },
   "common": {
     "skipToContent": "Saltar al contenido",
@@ -521,6 +613,7 @@
     "noTranscriptText": "Para proponer ideas, Tijo necesita saber qué se dice y en qué momento. Trae una transcripción en SRT o VTT.",
     "addTranscript": "Añadir transcripción",
     "replaceTranscript": "Cambiar transcripción",
+    "exportQueue": "Exportar ({n})",
     "analyzingTitle": "Buscando ideas…",
     "analyzingLabel": "Progreso del análisis",
     "stage": {

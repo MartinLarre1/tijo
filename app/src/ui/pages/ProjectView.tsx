@@ -44,7 +44,7 @@ import {
   updateIdea,
 } from '@/storage/db';
 import { getProcessingState, type ProcessingState } from '@/storage/processing';
-import { GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
+import { DownloadIcon, GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
 import { IdeaCard } from '@/ui/components/IdeaCard';
 import { PromptDialog } from '@/ui/components/Dialog';
 import { ShortcutsDialog } from '@/ui/components/ShortcutsDialog';
@@ -410,6 +410,12 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
           </p>
         </div>
         <div className={styles.headActions}>
+          <Link className="btn btn-primary btn-sm" to={`/app/p/${project.id}/exportar`}>
+            <DownloadIcon size={16} />{' '}
+            {t('projectView.exportQueue', {
+              n: ideas.filter((idea) => idea.status === 'selected').length,
+            })}
+          </Link>
           <button
             type="button"
             className="btn btn-secondary btn-sm"

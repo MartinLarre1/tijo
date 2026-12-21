@@ -39,6 +39,7 @@ import {
   renameProject,
   replaceIdeas,
   saveSettings,
+  setExportOrder,
   startAudio,
   updateProject,
   type StoredAudio,
@@ -111,6 +112,26 @@ const makeAsrBlock = (projectId: string, index: number) => ({
   coreEnd: (index + 1) * 300,
   isLast: false,
   words: [{ text: 'hola', start: index * 300 + 1, end: index * 300 + 1.4 }],
+});
+
+describe('setExportOrder', () => {
+  it('guarda el lugar de cada idea en la cola', async () => {
+    const { id } = await createProject(newProjectInput());
+    const [a, b] = [makeIdea(id, 1), makeIdea(id, 2)];
+    await replaceIdeas(id, [a, b]);
+    await setExportOrder(id, [b.id, a.id]);
+    const stored = await listIdeas(id);
+    expect(stored.find((idea) => idea.id === b.id)?.exportOrder).toBe(0);
+    expect(stored.find((idea) => idea.id === a.id)?.exportOrder).toBe(1);
+  });
+
+  it('no guarda nada si una idea no es del proyecto', async () => {
+    const { id } = await createProject(newProjectInput());
+    const a = makeIdea(id, 1);
+    await replaceIdeas(id, [a]);
+    await expect(setExportOrder(id, [a.id, 'otra'])).rejects.toBeInstanceOf(NotFoundError);
+    expect((await listIdeas(id))[0]?.exportOrder).toBeUndefined();
+  });
 });
 
 describe('estructura', () => {

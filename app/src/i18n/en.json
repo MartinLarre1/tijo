@@ -14,7 +14,99 @@
     "notFound": "Page not found",
     "error": "Something went wrong",
     "processing": "Transcribing",
-    "editor": "Clip editor"
+    "editor": "Clip editor",
+    "export": "Export"
+  },
+  "exportPage": {
+    "back": "Back to ideas",
+    "title": "Export",
+    "lead": "Build your timeline and subtitles to keep going in your editor. Everything is generated in your browser.",
+    "queueTitle": "Export queue",
+    "queueSummaryOne": "1 clip · {duration} in total",
+    "queueSummaryMany": "{n} clips · {duration} in total",
+    "queueHelp": "Drag to reorder, or use the move up and move down buttons.",
+    "emptyTitle": "The queue is empty",
+    "emptyText": "Pick ideas to export from the idea list or from a clip's editor.",
+    "emptyCta": "Go to ideas",
+    "moveUp": "Move {title} up",
+    "moveDown": "Move {title} down",
+    "remove": "Remove {title} from the queue",
+    "moved": "{title} is now in position {n}.",
+    "orderError": "Couldn't save the order. Try again.",
+    "saveError": "Couldn't save the change. Try again.",
+    "formatsTitle": "Formats",
+    "format": {
+      "fcp7xml": "Final Cut 7 XML (Premiere Pro, DaVinci Resolve)",
+      "edl": "CMX 3600 EDL (cuts only)",
+      "srt": "SRT subtitles, one per clip",
+      "vtt": "WebVTT subtitles, one per clip",
+      "json": "Tijo project (.tijo.json)",
+      "csv": "Clip list (.csv for spreadsheets)"
+    },
+    "xmlNote": "Structurally validated; not yet tested in a real editor. Framing is exported as an approximate scale and position.",
+    "noSubtitles": "This project has no transcript, so no subtitles can be generated.",
+    "mp4": "MP4 clips ready to upload",
+    "soon": "Coming soon",
+    "fcpxml": "FCPXML (current Final Cut Pro)",
+    "settingsTitle": "Settings",
+    "fps": "Frames per second",
+    "fpsDetected": "{fps} (detected in the video)",
+    "fpsMissing": "We couldn't detect this video's frame rate. Pick the same one as the original, or the cuts won't line up.",
+    "fpsChoose": "Choose…",
+    "fpsVariable": "We detected {fps} frames per second, which isn't a standard rate (it may be variable frame rate, common on phones). Pick the closest one; cuts may be off by a frame.",
+    "resolution": "Resolution",
+    "resolutionValue": "{width} wide ({height}×{width2} vertical)",
+    "sequence": "Sequences",
+    "sequenceSingle": "One sequence with all clips back to back (vertical 9:16)",
+    "sequencePerClip": "One sequence per clip (keeps each clip's format)",
+    "template": "File names",
+    "templateHelp": "Use {proyecto}, {n} and {titulo}. Example: {example}",
+    "handles": "Extra margins (handles)",
+    "handlesHelp": "Extra seconds before and after each clip, so you can adjust the cut in your editor. Subtitles shift automatically.",
+    "seconds": "{n} s",
+    "filesTitle": "What you'll download",
+    "filesNone": "Pick at least one format.",
+    "downloadZip": "Download everything as a .zip",
+    "downloadOne": "Download",
+    "zipping": "Building the .zip…",
+    "done": "Done: {name} was downloaded.",
+    "failed": "Couldn't generate the export: {details}",
+    "guideTitle": "How to open it in your editor",
+    "relinkNote": "The browser doesn't know your video's folder, so the file only carries its name. When you open it, your editor will ask you to find the video: pick the original ({file}) and it reconnects.",
+    "relinkNoteTranscript": "This project has no video, so the timeline names the media “{file}”. When you open it, your editor will ask you to find it: pick the video this transcript belongs to.",
+    "timecodeNote": "Times assume the video starts at 00:00:00:00. If your camera records a different start timecode, the cuts may be offset.",
+    "transcriptOnly": "This project was created from a transcript only, so Tijo doesn't know the video's size or frame rate. Pick the frame rate and relink the video when importing.",
+    "guide": {
+      "premiere": {
+        "name": "Premiere Pro",
+        "steps": "File > Import and pick the .xml. A sequence with your clips is created. If they show as offline, select them and use Link Media to find the original video."
+      },
+      "resolve": {
+        "name": "DaVinci Resolve",
+        "steps": "File > Import Timeline and pick the .xml (or the .edl). If clips stay unlinked, add the video to the Media Pool first or reconnect it with Relink."
+      },
+      "finalcut": {
+        "name": "Final Cut Pro",
+        "steps": "Current Final Cut Pro only imports FCPXML, which Tijo doesn't generate yet. For now: open the video, use the .csv as a cut list and import the .srt as captions."
+      },
+      "capcut": {
+        "name": "CapCut",
+        "steps": "CapCut doesn't import XML or EDL. Trim the clip by hand using the .csv times and import the .srt from Captions > Add captions > Import file. Once MP4 export arrives, it'll be one step."
+      }
+    },
+    "limitsTitle": "What doesn't carry over",
+    "limits": "Animated captions, the on-screen hook, the blurred background of “Show the whole video” and text styles don't survive XML or EDL: they're Tijo things. Subtitles travel separately, in the .srt.",
+    "csv": {
+      "n": "n",
+      "title": "title",
+      "start": "start",
+      "end": "end",
+      "duration": "duration",
+      "score": "score",
+      "file": "file",
+      "hook": "hook"
+    },
+    "readme": "Exported with Tijo on {date}.\r\n\r\nlinea-de-tiempo/: sequences as Final Cut 7 XML (Premiere Pro, DaVinci Resolve) and EDL.\r\nsubtitulos/: one .srt per clip, timed from the start of the clip.\r\n\r\nOriginal video: {file}\r\nWhen importing, your editor will ask you to relink that file: find it on your computer.\r\n\r\nFrame rate: {fps}. Extra margins: {handles} s per side.\r\nTimes assume the video starts at 00:00:00:00.\r\n"
   },
   "common": {
     "skipToContent": "Skip to content",
@@ -521,6 +613,7 @@
     "noTranscriptText": "To suggest ideas, Tijo needs to know what is said and when. Bring a transcript in SRT or VTT.",
     "addTranscript": "Add a transcript",
     "replaceTranscript": "Change transcript",
+    "exportQueue": "Export ({n})",
     "analyzingTitle": "Looking for ideas…",
     "analyzingLabel": "Analysis progress",
     "stage": {
