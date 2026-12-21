@@ -1,11 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { validateXmeml } from '../../scripts/validate-xml.ts';
+import { useFakeWhisper } from './helpers/fake-whisper';
 
 const fixtures = resolve(import.meta.dirname, '../fixtures');
+const SAMPLE_30S = resolve(import.meta.dirname, '../../../samples/test-30s.mp4'); // 640×360, 25 fps
 const SRT_3MIN = readFileSync(resolve(fixtures, 'realistic.srt'), 'utf8');
 
 /** Los títulos de la cola, en orden (cada elemento tiene un botón "Bajar <título>"). */
@@ -121,6 +123,54 @@ test.describe('exportación', () => {
 
     await page.getByRole('button', { name: `Quitar ${before[0]} de la cola` }).click();
     await expect.poll(() => queueTitles(page)).toEqual([before[1]]);
+  });
+
+  test('proyecto con video procesado: usa la tasa detectada y el XML lleva el tamaño y el encuadre', async ({
+    page,
+    context,
+  }, testInfo) => {
+    test.skip(!existsSync(SAMPLE_30S), 'Falta samples/test-30s.mp4');
+    test.setTimeout(120_000);
+    await useFakeWhisper(context);
+    await page.goto('/app/nuevo');
+    await page.locator('input[type="file"]').first().setInputFiles(SAMPLE_30S);
+    await page.getByLabel('Mínimo (s)').fill('10');
+    await page.getByLabel('Máximo (s)').fill('15');
+    await page.getByRole('button', { name: 'Analizar' }).click();
+    await expect(page).toHaveURL(/\/app\/p\/[^/]+$/, { timeout: 60_000 });
+    // El Whisper falso dice una palabra por segundo y en 30 s no hay ideas: se cambia la transcripción por una
+    // de verdad. El procesamiento ya midió los cuadros por segundo del video, que es lo que se prueba aquí.
+    await page.getByRole('button', { name: 'Cambiar transcripción' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Añadir transcripción' });
+    await dialog
+      .getByLabel('Elegir archivo')
+      .setInputFiles(resolve(fixtures, 'transcript-30s.srt'));
+    await dialog.getByRole('button', { name: 'Importar y buscar ideas' }).click();
+    const pick = page.getByRole('button', { name: /^Para exportar:/ });
+    await expect(pick.first()).toBeVisible();
+    await pick.first().click();
+    await page.getByRole('link', { name: 'Exportar (1)' }).click();
+
+    // test-30s.mp4 es de 25 fps: se detecta sola, sin aviso ni "Elige…".
+    const fps = page.getByLabel('Cuadros por segundo');
+    await expect(fps).toHaveValue('25');
+    await expect(fps.locator('option:checked')).toHaveText('25 (detectado en el video)');
+    await expect(fps.locator('option', { hasText: 'Elige' })).toHaveCount(0);
+    await expect(page.getByText(/No pudimos detectar|no es una tasa estándar/)).toHaveCount(0);
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /^Descargar .*\.xml$/ }).click(),
+    ]);
+    const path = testInfo.outputPath('video.xml');
+    await download.saveAs(path);
+    const xml = readFileSync(path, 'utf8');
+    expect(validateXmeml(xml)).toEqual([]);
+    expect(xml).toContain('<pathurl>file://localhost/test-30s.mp4</pathurl>');
+    expect(xml).toMatch(/<width>640<\/width>\s*<height>360<\/height>/);
+    expect(xml).toMatch(/<width>1080<\/width>\s*<height>1920<\/height>/);
+    // Encuadre 9:16 de un video de 360 px de alto: 202,5 px de ancho; 1080 / 202,5 = 5,333 -> 533.333 %.
+    expect(xml).toContain('<value>533.333</value>');
   });
 
   const viewports = {

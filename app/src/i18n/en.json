@@ -83,7 +83,7 @@
       },
       "resolve": {
         "name": "DaVinci Resolve",
-        "steps": "File > Import Timeline and pick the .xml (or the .edl). If clips stay unlinked, add the video to the Media Pool first or reconnect it with Relink."
+        "steps": "File > Import Timeline (the menu varies a little by version) and pick the .xml (or the .edl). If clips stay unlinked, add the video to the Media Pool first or reconnect it with Relink."
       },
       "finalcut": {
         "name": "Final Cut Pro",

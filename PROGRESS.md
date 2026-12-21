@@ -11,7 +11,7 @@
 | 3. Transcripción y segmentación (sin IA) | **Hecha y verificada con un guion sintético** (`npm run check` en verde; 377 unitarias + 150 e2e, 2 corridas completas seguidas sin fallos). **La calidad de las ideas con habla real no está verificada** (ver "Lo que NO verifiqué en la Fase 3") |
 | 4. Audio y Whisper local | **Hecha y verificada con voz sintética y con el modelo real** (`npm run check` en verde; 536 unitarias + 164 e2e, 2 corridas completas seguidas sin fallos; otros 4 e2e con el modelo real son opcionales). **Con voz humana, con videos de una hora y en un Netlify real no está verificada** (ver "Lo que NO verifiqué en la Fase 4") |
 | 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 593 unitarias + 186 e2e, 2 corridas completas seguidas sin fallos). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
-| 6. Exportación | **Hecha y verificada estructuralmente** (`npm run check` en verde; 627 unitarias + 192 e2e, 2 corridas completas seguidas sin fallos; 4 opcionales del modelo real omitidas). El XML y el EDL pasan la validación y coinciden con archivos esperados calculados a mano, **pero no se abrieron en un editor real** (ver "Pruebas manuales en DaVinci Resolve") |
+| 6. Exportación | **Hecha y verificada estructuralmente** (`npm run check` en verde; 627 unitarias + 193 e2e, 2 corridas completas seguidas sin fallos; 4 opcionales del modelo real omitidas). El XML y el EDL pasan la validación y coinciden con archivos esperados calculados a mano, **pero no se abrieron en un editor real** (ver "Pruebas manuales en DaVinci Resolve") |
 | 7. IA opcional | Pendiente |
 | 8. Render de clips MP4 | Pendiente |
 | 9. Pulido y despliegue | Pendiente |
@@ -281,7 +281,7 @@ Defectos encontrados y corregidos: las ideas ajustadas se ordenaban por el tramo
 | Pruebas unitarias | 627 pasan. Timecode en todas las tasas: bordes 0 s, 59,999 s y 1 h (en 29,97 una hora real = `00:59:56:12`, calculado a mano), ida y vuelta, redondeo sin error de coma flotante, reconocer 29,96 como 29,97 y rechazar 27,3 |
 | Archivos esperados (`tests/fixtures/export/`) | **EDL y SRT escritos a mano** antes de que el código los generara, y el XML revisado número por número (entradas 250/638 y 1505/1875, posiciones 0/388/758 a 25 fps, escala 177,778). Los tres coinciden byte a byte |
 | Validador de XML | Pasa en los archivos esperados, en secuencias por clip a 29,97 con handles y en proyectos de solo audio. **Detecta** a propósito: `end` cambiado, un cuadro con decimales, un solape, un enlace roto, una duración que no cuadra, un archivo no definido y XML mal formado |
-| e2e en Chrome real | La prueba de humo: landing → `/app` → importar un SRT → ideas heurísticas → **exportar un EDL** y leerlo. Otra: reordenar, recargar y ver que el orden y los ajustes siguen; bajar el ZIP, abrirlo y **validar el XML descargado**; quitar un clip de la cola |
+| e2e en Chrome real | Un video de prueba procesado (25 fps, 640×360): la tasa se detecta sola, sin aviso, y el XML descargado pasa la validación con el tamaño del video y la escala del encuadre (533,333 %, calculada a mano). La prueba de humo: landing → `/app` → importar un SRT → ideas heurísticas → **exportar un EDL** y leerlo. Otra: reordenar, recargar y ver que el orden y los ajustes siguen; bajar el ZIP, abrirlo y **validar el XML descargado**; quitar un clip de la cola |
 | Accesibilidad (axe) | Pantalla de exportación sin violaciones en oscuro y claro, escritorio y móvil |
 | Revisión visual | Miré la pantalla en escritorio oscuro y móvil claro. Encontré y corregí: el ícono de descarga desaparecía con nombres largos, y en proyectos de solo transcripción la guía decía "elige el original (transcript.srt)" |
 
@@ -291,7 +291,7 @@ Defecto encontrado por una prueba: guardar el orden de la cola con un id ajeno d
 
 - **Abrir el XML o el EDL en Premiere, DaVinci Resolve o cualquier editor real.** Formato "validado estructuralmente, pendiente de prueba en editor real".
 - **El encuadre en el XML** (filtro Basic Motion): Apple no documenta las unidades de "center". Es un mejor esfuerzo y está avisado en la interfaz.
-- Exportar un proyecto con video real a 29,97 o con tasa variable de celular: solo con las muestras sintéticas (25 fps) y con transcripciones.
+- Exportar un proyecto con video real a 29,97 o con tasa variable de celular. Lo probado: un video sintético de 25 fps procesado en el navegador (la tasa se detecta sola y el XML lleva 640×360 y la escala calculada a mano) y proyectos de solo transcripción. Las demás tasas, solo en pruebas unitarias.
 - Excel abriendo el `.csv` (separador `;` y BOM): elegido por documentación conocida, no probado.
 - Firefox y Safari.
 
@@ -304,7 +304,7 @@ Usa un proyecto con **un video tuyo** (no una transcripción sola), elige 2 o 3 
 1. En Resolve: **Archivo > Importar línea de tiempo**, elige `linea-de-tiempo/<proyecto>.xml`. ¿Se abre sin error? Si pide los medios, reconecta tu video.
 2. ¿La secuencia es **vertical 1080×1920** y a los mismos cuadros por segundo que tu video?
 3. ¿Cada clip **empieza y termina** donde lo dejaste en Tijo? Compara con los tiempos del `.csv`.
-4. ¿El audio y el video de cada clip están **enlazados** (se mueven juntos)?
+4. ¿El audio y el video de cada clip están **enlazados** (se mueven juntos)? ¿El audio suena por **los dos canales** (izquierdo y derecho)?
 5. **Encuadre:** ¿la persona sale encuadrada como en el editor de Tijo, o corrida o con otro zoom? (Es lo menos seguro: cuéntame qué ves.)
 6. Repite con el `.edl` (Archivo > Importar línea de tiempo): ¿mismos cortes?
 7. Importa un `.srt` de `subtitulos/` sobre su clip: ¿coincide con lo que se dice?

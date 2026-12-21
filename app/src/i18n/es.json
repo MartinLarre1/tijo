@@ -79,11 +79,11 @@
     "guide": {
       "premiere": {
         "name": "Premiere Pro",
-        "steps": "Archivo > Importar y elige el .xml. Se crea una secuencia con tus clips. Si aparecen sin conexión, selecciónalos y usa Vincular medios para buscar el video original."
+        "steps": "Archivo > Importar (File > Import) y elige el .xml. Se crea una secuencia con tus clips. Si aparecen sin conexión, selecciónalos y usa Vincular medios (Link Media) para buscar el video original."
       },
       "resolve": {
         "name": "DaVinci Resolve",
-        "steps": "Archivo > Importar línea de tiempo y elige el .xml (o el .edl). Si los clips quedan sin enlazar, agrega antes el video al Media Pool o reconéctalo con Relink."
+        "steps": "Archivo > Importar línea de tiempo (File > Import Timeline; el menú cambia un poco según la versión) y elige el .xml (o el .edl). Si los clips quedan sin enlazar, agrega antes el video al Media Pool o reconéctalo con Relink."
       },
       "finalcut": {
         "name": "Final Cut Pro",
@@ -91,7 +91,7 @@
       },
       "capcut": {
         "name": "CapCut",
-        "steps": "CapCut no importa XML ni EDL. Recorta el clip a mano usando los tiempos del .csv e importa el .srt desde Subtítulos > Añadir subtítulos > Importar archivo. Cuando lleguen los MP4, será un solo paso."
+        "steps": "CapCut no importa XML ni EDL. Recorta el clip a mano usando los tiempos del .csv e importa el .srt desde Subtítulos > Añadir subtítulos > Importar archivo (Captions > Add captions > Import file). Cuando lleguen los MP4, será un solo paso."
       }
     },
     "limitsTitle": "Lo que no viaja",
