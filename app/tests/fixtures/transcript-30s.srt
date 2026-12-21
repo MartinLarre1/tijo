@@ -1,0 +1,31 @@
+1
+00:00:00,500 --> 00:00:03,200
+¿Sabes cuál es el error más común al grabar tu primer video?
+
+2
+00:00:03,500 --> 00:00:07,000
+Casi todos gastan en la cámara y se olvidan del audio.
+
+3
+00:00:07,400 --> 00:00:10,800
+Un micrófono de cuarenta dólares cambia todo tu canal.
+
+4
+00:00:11,500 --> 00:00:14,500
+Y eso lo noté después de dos años de errores.
+
+5
+00:00:15,200 --> 00:00:18,500
+Hoy te muestro tres ajustes que puedes hacer sin gastar nada.
+
+6
+00:00:19,000 --> 00:00:22,500
+Primero, graba en un cuarto con cortinas para evitar el eco.
+
+7
+00:00:22,900 --> 00:00:26,000
+Segundo, acerca el micrófono a diez centímetros de tu boca.
+
+8
+00:00:26,400 --> 00:00:29,800
+En resumen, cuida el audio antes que la imagen.

@@ -1,0 +1,2789 @@
+{
+  "language": "es",
+  "duration": 219.004,
+  "segments": [
+    {
+      "id": "s1",
+      "start": 1.1,
+      "end": 5.827,
+      "text": "¿Sabes cuál es el error más común al montar un estudio en casa?",
+      "words": [
+        {
+          "text": "¿Sabes",
+          "start": 1.1,
+          "end": 1.49
+        },
+        {
+          "text": "cuál",
+          "start": 1.558,
+          "end": 1.858
+        },
+        {
+          "text": "es",
+          "start": 1.942,
+          "end": 2.152
+        },
+        {
+          "text": "el",
+          "start": 2.229,
+          "end": 2.439
+        },
+        {
+          "text": "error",
+          "start": 2.496,
+          "end": 2.841
+        },
+        {
+          "text": "más",
+          "start": 2.912,
+          "end": 3.167
+        },
+        {
+          "text": "común",
+          "start": 3.228,
+          "end": 3.573
+        },
+        {
+          "text": "al",
+          "start": 3.648,
+          "end": 3.858
+        },
+        {
+          "text": "montar",
+          "start": 3.943,
+          "end": 4.333
+        },
+        {
+          "text": "un",
+          "start": 4.402,
+          "end": 4.612
+        },
+        {
+          "text": "estudio",
+          "start": 4.672,
+          "end": 5.107
+        },
+        {
+          "text": "en",
+          "start": 5.192,
+          "end": 5.402
+        },
+        {
+          "text": "casa?",
+          "start": 5.482,
+          "end": 5.827
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "start": 6.288,
+      "end": 12.58,
+      "text": "La mayoría de la gente gasta más de mil dólares en una cámara y se olvida del audio.",
+      "words": [
+        {
+          "text": "La",
+          "start": 6.288,
+          "end": 6.498
+        },
+        {
+          "text": "mayoría",
+          "start": 6.568,
+          "end": 7.003
+        },
+        {
+          "text": "de",
+          "start": 7.081,
+          "end": 7.291
+        },
+        {
+          "text": "la",
+          "start": 7.365,
+          "end": 7.575
+        },
+        {
+          "text": "gente",
+          "start": 7.625,
+          "end": 7.97
+        },
+        {
+          "text": "gasta",
+          "start": 8.039,
+          "end": 8.384
+        },
+        {
+          "text": "más",
+          "start": 8.468,
+          "end": 8.723
+        },
+        {
+          "text": "de",
+          "start": 8.775,
+          "end": 8.985
+        },
+        {
+          "text": "mil",
+          "start": 9.058,
+          "end": 9.313
+        },
+        {
+          "text": "dólares",
+          "start": 9.365,
+          "end": 9.8
+        },
+        {
+          "text": "en",
+          "start": 9.86,
+          "end": 10.07
+        },
+        {
+          "text": "una",
+          "start": 10.123,
+          "end": 10.378
+        },
+        {
+          "text": "cámara",
+          "start": 10.435,
+          "end": 10.825
+        },
+        {
+          "text": "y",
+          "start": 10.907,
+          "end": 11.072
+        },
+        {
+          "text": "se",
+          "start": 11.143,
+          "end": 11.353
+        },
+        {
+          "text": "olvida",
+          "start": 11.404,
+          "end": 11.794
+        },
+        {
+          "text": "del",
+          "start": 11.851,
+          "end": 12.106
+        },
+        {
+          "text": "audio.",
+          "start": 12.19,
+          "end": 12.58
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "start": 13.201,
+      "end": 18.272,
+      "text": "Y el audio es lo primero que la audiencia nota cuando algo suena mal.",
+      "words": [
+        {
+          "text": "Y",
+          "start": 13.201,
+          "end": 13.366
+        },
+        {
+          "text": "el",
+          "start": 13.429,
+          "end": 13.639
+        },
+        {
+          "text": "audio",
+          "start": 13.707,
+          "end": 14.052
+        },
+        {
+          "text": "es",
+          "start": 14.104,
+          "end": 14.314
+        },
+        {
+          "text": "lo",
+          "start": 14.366,
+          "end": 14.576
+        },
+        {
+          "text": "primero",
+          "start": 14.648,
+          "end": 15.083
+        },
+        {
+          "text": "que",
+          "start": 15.157,
+          "end": 15.412
+        },
+        {
+          "text": "la",
+          "start": 15.472,
+          "end": 15.682
+        },
+        {
+          "text": "audiencia",
+          "start": 15.757,
+          "end": 16.282
+        },
+        {
+          "text": "nota",
+          "start": 16.341,
+          "end": 16.641
+        },
+        {
+          "text": "cuando",
+          "start": 16.703,
+          "end": 17.093
+        },
+        {
+          "text": "algo",
+          "start": 17.172,
+          "end": 17.472
+        },
+        {
+          "text": "suena",
+          "start": 17.557,
+          "end": 17.902
+        },
+        {
+          "text": "mal.",
+          "start": 17.972,
+          "end": 18.272
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "start": 18.751,
+      "end": 23.946,
+      "text": "Te lo digo por experiencia, porque yo cometí ese error durante dos años.",
+      "words": [
+        {
+          "text": "Te",
+          "start": 18.751,
+          "end": 18.961
+        },
+        {
+          "text": "lo",
+          "start": 19.023,
+          "end": 19.233
+        },
+        {
+          "text": "digo",
+          "start": 19.286,
+          "end": 19.586
+        },
+        {
+          "text": "por",
+          "start": 19.662,
+          "end": 19.917
+        },
+        {
+          "text": "experiencia,",
+          "start": 19.995,
+          "end": 20.655
+        },
+        {
+          "text": "porque",
+          "start": 20.805,
+          "end": 21.195
+        },
+        {
+          "text": "yo",
+          "start": 21.272,
+          "end": 21.482
+        },
+        {
+          "text": "cometí",
+          "start": 21.57,
+          "end": 21.96
+        },
+        {
+          "text": "ese",
+          "start": 22.013,
+          "end": 22.268
+        },
+        {
+          "text": "error",
+          "start": 22.356,
+          "end": 22.701
+        },
+        {
+          "text": "durante",
+          "start": 22.768,
+          "end": 23.203
+        },
+        {
+          "text": "dos",
+          "start": 23.291,
+          "end": 23.546
+        },
+        {
+          "text": "años.",
+          "start": 23.601,
+          "end": 23.946
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "start": 24.355,
+      "end": 32.308,
+      "text": "Eh, o sea, grababa con el micrófono de la laptop y me preguntaba por qué nadie se quedaba hasta el final.",
+      "words": [
+        {
+          "text": "Eh,",
+          "start": 24.355,
+          "end": 24.61
+        },
+        {
+          "text": "o",
+          "start": 24.76,
+          "end": 24.925
+        },
+        {
+          "text": "sea,",
+          "start": 24.989,
+          "end": 25.289
+        },
+        {
+          "text": "grababa",
+          "start": 25.439,
+          "end": 25.874
+        },
+        {
+          "text": "con",
+          "start": 25.943,
+          "end": 26.198
+        },
+        {
+          "text": "el",
+          "start": 26.273,
+          "end": 26.483
+        },
+        {
+          "text": "micrófono",
+          "start": 26.569,
+          "end": 27.094
+        },
+        {
+          "text": "de",
+          "start": 27.147,
+          "end": 27.357
+        },
+        {
+          "text": "la",
+          "start": 27.436,
+          "end": 27.646
+        },
+        {
+          "text": "laptop",
+          "start": 27.733,
+          "end": 28.123
+        },
+        {
+          "text": "y",
+          "start": 28.184,
+          "end": 28.349
+        },
+        {
+          "text": "me",
+          "start": 28.427,
+          "end": 28.637
+        },
+        {
+          "text": "preguntaba",
+          "start": 28.695,
+          "end": 29.265
+        },
+        {
+          "text": "por",
+          "start": 29.335,
+          "end": 29.59
+        },
+        {
+          "text": "qué",
+          "start": 29.673,
+          "end": 29.928
+        },
+        {
+          "text": "nadie",
+          "start": 29.983,
+          "end": 30.328
+        },
+        {
+          "text": "se",
+          "start": 30.418,
+          "end": 30.628
+        },
+        {
+          "text": "quedaba",
+          "start": 30.7,
+          "end": 31.135
+        },
+        {
+          "text": "hasta",
+          "start": 31.222,
+          "end": 31.567
+        },
+        {
+          "text": "el",
+          "start": 31.634,
+          "end": 31.844
+        },
+        {
+          "text": "final.",
+          "start": 31.918,
+          "end": 32.308
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "start": 32.87,
+      "end": 37.221,
+      "text": "Un micrófono decente cuesta unos cuarenta dólares y cambia todo.",
+      "words": [
+        {
+          "text": "Un",
+          "start": 32.87,
+          "end": 33.08
+        },
+        {
+          "text": "micrófono",
+          "start": 33.143,
+          "end": 33.668
+        },
+        {
+          "text": "decente",
+          "start": 33.747,
+          "end": 34.182
+        },
+        {
+          "text": "cuesta",
+          "start": 34.244,
+          "end": 34.634
+        },
+        {
+          "text": "unos",
+          "start": 34.702,
+          "end": 35.002
+        },
+        {
+          "text": "cuarenta",
+          "start": 35.086,
+          "end": 35.566
+        },
+        {
+          "text": "dólares",
+          "start": 35.644,
+          "end": 36.079
+        },
+        {
+          "text": "y",
+          "start": 36.168,
+          "end": 36.333
+        },
+        {
+          "text": "cambia",
+          "start": 36.419,
+          "end": 36.809
+        },
+        {
+          "text": "todo.",
+          "start": 36.876,
+          "end": 37.221
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "start": 37.717,
+      "end": 42.644,
+      "text": "Aquí van tres cosas que puedes hacer hoy mismo sin gastar casi nada.",
+      "words": [
+        {
+          "text": "Aquí",
+          "start": 37.717,
+          "end": 38.017
+        },
+        {
+          "text": "van",
+          "start": 38.071,
+          "end": 38.326
+        },
+        {
+          "text": "tres",
+          "start": 38.404,
+          "end": 38.704
+        },
+        {
+          "text": "cosas",
+          "start": 38.766,
+          "end": 39.111
+        },
+        {
+          "text": "que",
+          "start": 39.193,
+          "end": 39.448
+        },
+        {
+          "text": "puedes",
+          "start": 39.534,
+          "end": 39.924
+        },
+        {
+          "text": "hacer",
+          "start": 39.978,
+          "end": 40.323
+        },
+        {
+          "text": "hoy",
+          "start": 40.392,
+          "end": 40.647
+        },
+        {
+          "text": "mismo",
+          "start": 40.73,
+          "end": 41.075
+        },
+        {
+          "text": "sin",
+          "start": 41.13,
+          "end": 41.385
+        },
+        {
+          "text": "gastar",
+          "start": 41.474,
+          "end": 41.864
+        },
+        {
+          "text": "casi",
+          "start": 41.921,
+          "end": 42.221
+        },
+        {
+          "text": "nada.",
+          "start": 42.299,
+          "end": 42.644
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "start": 43.128,
+      "end": 49.935,
+      "text": "Primero, graba siempre en un cuarto con alfombra o cortinas, porque el eco arruina cualquier voz.",
+      "words": [
+        {
+          "text": "Primero,",
+          "start": 43.128,
+          "end": 43.608
+        },
+        {
+          "text": "graba",
+          "start": 43.758,
+          "end": 44.103
+        },
+        {
+          "text": "siempre",
+          "start": 44.17,
+          "end": 44.605
+        },
+        {
+          "text": "en",
+          "start": 44.661,
+          "end": 44.871
+        },
+        {
+          "text": "un",
+          "start": 44.947,
+          "end": 45.157
+        },
+        {
+          "text": "cuarto",
+          "start": 45.221,
+          "end": 45.611
+        },
+        {
+          "text": "con",
+          "start": 45.669,
+          "end": 45.924
+        },
+        {
+          "text": "alfombra",
+          "start": 45.999,
+          "end": 46.479
+        },
+        {
+          "text": "o",
+          "start": 46.565,
+          "end": 46.73
+        },
+        {
+          "text": "cortinas,",
+          "start": 46.793,
+          "end": 47.318
+        },
+        {
+          "text": "porque",
+          "start": 47.468,
+          "end": 47.858
+        },
+        {
+          "text": "el",
+          "start": 47.939,
+          "end": 48.149
+        },
+        {
+          "text": "eco",
+          "start": 48.215,
+          "end": 48.47
+        },
+        {
+          "text": "arruina",
+          "start": 48.525,
+          "end": 48.96
+        },
+        {
+          "text": "cualquier",
+          "start": 49.045,
+          "end": 49.57
+        },
+        {
+          "text": "voz.",
+          "start": 49.635,
+          "end": 49.935
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "start": 50.52,
+      "end": 54.678,
+      "text": "Segundo, acerca el micrófono a diez centímetros de tu boca.",
+      "words": [
+        {
+          "text": "Segundo,",
+          "start": 50.52,
+          "end": 51
+        },
+        {
+          "text": "acerca",
+          "start": 51.15,
+          "end": 51.54
+        },
+        {
+          "text": "el",
+          "start": 51.615,
+          "end": 51.825
+        },
+        {
+          "text": "micrófono",
+          "start": 51.91,
+          "end": 52.435
+        },
+        {
+          "text": "a",
+          "start": 52.521,
+          "end": 52.686
+        },
+        {
+          "text": "diez",
+          "start": 52.745,
+          "end": 53.045
+        },
+        {
+          "text": "centímetros",
+          "start": 53.119,
+          "end": 53.734
+        },
+        {
+          "text": "de",
+          "start": 53.803,
+          "end": 54.013
+        },
+        {
+          "text": "tu",
+          "start": 54.071,
+          "end": 54.281
+        },
+        {
+          "text": "boca.",
+          "start": 54.333,
+          "end": 54.678
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "start": 55.283,
+      "end": 59.968,
+      "text": "Tercero, haz una prueba de treinta segundos antes de cada grabación.",
+      "words": [
+        {
+          "text": "Tercero,",
+          "start": 55.283,
+          "end": 55.763
+        },
+        {
+          "text": "haz",
+          "start": 55.913,
+          "end": 56.168
+        },
+        {
+          "text": "una",
+          "start": 56.23,
+          "end": 56.485
+        },
+        {
+          "text": "prueba",
+          "start": 56.546,
+          "end": 56.936
+        },
+        {
+          "text": "de",
+          "start": 56.999,
+          "end": 57.209
+        },
+        {
+          "text": "treinta",
+          "start": 57.26,
+          "end": 57.695
+        },
+        {
+          "text": "segundos",
+          "start": 57.754,
+          "end": 58.234
+        },
+        {
+          "text": "antes",
+          "start": 58.324,
+          "end": 58.669
+        },
+        {
+          "text": "de",
+          "start": 58.742,
+          "end": 58.952
+        },
+        {
+          "text": "cada",
+          "start": 59.041,
+          "end": 59.341
+        },
+        {
+          "text": "grabación.",
+          "start": 59.398,
+          "end": 59.968
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "start": 60.515,
+      "end": 63.608,
+      "text": "Eso solo te ahorra horas de edición después.",
+      "words": [
+        {
+          "text": "Eso",
+          "start": 60.515,
+          "end": 60.77
+        },
+        {
+          "text": "solo",
+          "start": 60.832,
+          "end": 61.132
+        },
+        {
+          "text": "te",
+          "start": 61.197,
+          "end": 61.407
+        },
+        {
+          "text": "ahorra",
+          "start": 61.475,
+          "end": 61.865
+        },
+        {
+          "text": "horas",
+          "start": 61.931,
+          "end": 62.276
+        },
+        {
+          "text": "de",
+          "start": 62.354,
+          "end": 62.564
+        },
+        {
+          "text": "edición",
+          "start": 62.63,
+          "end": 63.065
+        },
+        {
+          "text": "después.",
+          "start": 63.128,
+          "end": 63.608
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "start": 65.894,
+      "end": 67.718,
+      "text": "Ahora hablemos de la luz.",
+      "words": [
+        {
+          "text": "Ahora",
+          "start": 65.894,
+          "end": 66.239
+        },
+        {
+          "text": "hablemos",
+          "start": 66.302,
+          "end": 66.782
+        },
+        {
+          "text": "de",
+          "start": 66.852,
+          "end": 67.062
+        },
+        {
+          "text": "la",
+          "start": 67.136,
+          "end": 67.346
+        },
+        {
+          "text": "luz.",
+          "start": 67.418,
+          "end": 67.718
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "start": 68.201,
+      "end": 75.145,
+      "text": "Pero aquí viene lo curioso: la luz natural de una ventana le gana a casi cualquier equipo barato.",
+      "words": [
+        {
+          "text": "Pero",
+          "start": 68.201,
+          "end": 68.501
+        },
+        {
+          "text": "aquí",
+          "start": 68.564,
+          "end": 68.864
+        },
+        {
+          "text": "viene",
+          "start": 68.926,
+          "end": 69.271
+        },
+        {
+          "text": "lo",
+          "start": 69.334,
+          "end": 69.544
+        },
+        {
+          "text": "curioso:",
+          "start": 69.62,
+          "end": 70.1
+        },
+        {
+          "text": "la",
+          "start": 70.25,
+          "end": 70.46
+        },
+        {
+          "text": "luz",
+          "start": 70.519,
+          "end": 70.774
+        },
+        {
+          "text": "natural",
+          "start": 70.831,
+          "end": 71.266
+        },
+        {
+          "text": "de",
+          "start": 71.344,
+          "end": 71.554
+        },
+        {
+          "text": "una",
+          "start": 71.616,
+          "end": 71.871
+        },
+        {
+          "text": "ventana",
+          "start": 71.926,
+          "end": 72.361
+        },
+        {
+          "text": "le",
+          "start": 72.424,
+          "end": 72.634
+        },
+        {
+          "text": "gana",
+          "start": 72.686,
+          "end": 72.986
+        },
+        {
+          "text": "a",
+          "start": 73.059,
+          "end": 73.224
+        },
+        {
+          "text": "casi",
+          "start": 73.282,
+          "end": 73.582
+        },
+        {
+          "text": "cualquier",
+          "start": 73.651,
+          "end": 74.176
+        },
+        {
+          "text": "equipo",
+          "start": 74.241,
+          "end": 74.631
+        },
+        {
+          "text": "barato.",
+          "start": 74.71,
+          "end": 75.145
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "start": 75.784,
+      "end": 80.227,
+      "text": "Colócate de frente a la ventana, nunca de espaldas, y listo.",
+      "words": [
+        {
+          "text": "Colócate",
+          "start": 75.784,
+          "end": 76.264
+        },
+        {
+          "text": "de",
+          "start": 76.332,
+          "end": 76.542
+        },
+        {
+          "text": "frente",
+          "start": 76.598,
+          "end": 76.988
+        },
+        {
+          "text": "a",
+          "start": 77.073,
+          "end": 77.238
+        },
+        {
+          "text": "la",
+          "start": 77.309,
+          "end": 77.519
+        },
+        {
+          "text": "ventana,",
+          "start": 77.602,
+          "end": 78.082
+        },
+        {
+          "text": "nunca",
+          "start": 78.232,
+          "end": 78.577
+        },
+        {
+          "text": "de",
+          "start": 78.663,
+          "end": 78.873
+        },
+        {
+          "text": "espaldas,",
+          "start": 78.941,
+          "end": 79.466
+        },
+        {
+          "text": "y",
+          "start": 79.616,
+          "end": 79.781
+        },
+        {
+          "text": "listo.",
+          "start": 79.837,
+          "end": 80.227
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "start": 80.854,
+      "end": 85.401,
+      "text": "Como te decía antes, esto no cuesta nada y se nota muchísimo.",
+      "words": [
+        {
+          "text": "Como",
+          "start": 80.854,
+          "end": 81.154
+        },
+        {
+          "text": "te",
+          "start": 81.212,
+          "end": 81.422
+        },
+        {
+          "text": "decía",
+          "start": 81.488,
+          "end": 81.833
+        },
+        {
+          "text": "antes,",
+          "start": 81.904,
+          "end": 82.294
+        },
+        {
+          "text": "esto",
+          "start": 82.444,
+          "end": 82.744
+        },
+        {
+          "text": "no",
+          "start": 82.834,
+          "end": 83.044
+        },
+        {
+          "text": "cuesta",
+          "start": 83.114,
+          "end": 83.504
+        },
+        {
+          "text": "nada",
+          "start": 83.588,
+          "end": 83.888
+        },
+        {
+          "text": "y",
+          "start": 83.972,
+          "end": 84.137
+        },
+        {
+          "text": "se",
+          "start": 84.216,
+          "end": 84.426
+        },
+        {
+          "text": "nota",
+          "start": 84.479,
+          "end": 84.779
+        },
+        {
+          "text": "muchísimo.",
+          "start": 84.831,
+          "end": 85.401
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "start": 85.935,
+      "end": 88.394,
+      "text": "Entonces, ¿qué pasa con el fondo?",
+      "words": [
+        {
+          "text": "Entonces,",
+          "start": 85.935,
+          "end": 86.46
+        },
+        {
+          "text": "¿qué",
+          "start": 86.61,
+          "end": 86.91
+        },
+        {
+          "text": "pasa",
+          "start": 86.987,
+          "end": 87.287
+        },
+        {
+          "text": "con",
+          "start": 87.367,
+          "end": 87.622
+        },
+        {
+          "text": "el",
+          "start": 87.712,
+          "end": 87.922
+        },
+        {
+          "text": "fondo?",
+          "start": 88.004,
+          "end": 88.394
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "start": 89.029,
+      "end": 94.806,
+      "text": "Mucha gente llena la pared de luces de colores y termina distrayendo al espectador.",
+      "words": [
+        {
+          "text": "Mucha",
+          "start": 89.029,
+          "end": 89.374
+        },
+        {
+          "text": "gente",
+          "start": 89.458,
+          "end": 89.803
+        },
+        {
+          "text": "llena",
+          "start": 89.877,
+          "end": 90.222
+        },
+        {
+          "text": "la",
+          "start": 90.286,
+          "end": 90.496
+        },
+        {
+          "text": "pared",
+          "start": 90.564,
+          "end": 90.909
+        },
+        {
+          "text": "de",
+          "start": 90.994,
+          "end": 91.204
+        },
+        {
+          "text": "luces",
+          "start": 91.281,
+          "end": 91.626
+        },
+        {
+          "text": "de",
+          "start": 91.69,
+          "end": 91.9
+        },
+        {
+          "text": "colores",
+          "start": 91.988,
+          "end": 92.423
+        },
+        {
+          "text": "y",
+          "start": 92.498,
+          "end": 92.663
+        },
+        {
+          "text": "termina",
+          "start": 92.726,
+          "end": 93.161
+        },
+        {
+          "text": "distrayendo",
+          "start": 93.245,
+          "end": 93.86
+        },
+        {
+          "text": "al",
+          "start": 93.916,
+          "end": 94.126
+        },
+        {
+          "text": "espectador.",
+          "start": 94.191,
+          "end": 94.806
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "start": 95.228,
+      "end": 98.865,
+      "text": "Mi consejo es simple: menos objetos, más intención.",
+      "words": [
+        {
+          "text": "Mi",
+          "start": 95.228,
+          "end": 95.438
+        },
+        {
+          "text": "consejo",
+          "start": 95.514,
+          "end": 95.949
+        },
+        {
+          "text": "es",
+          "start": 96.028,
+          "end": 96.238
+        },
+        {
+          "text": "simple:",
+          "start": 96.326,
+          "end": 96.761
+        },
+        {
+          "text": "menos",
+          "start": 96.911,
+          "end": 97.256
+        },
+        {
+          "text": "objetos,",
+          "start": 97.341,
+          "end": 97.821
+        },
+        {
+          "text": "más",
+          "start": 97.971,
+          "end": 98.226
+        },
+        {
+          "text": "intención.",
+          "start": 98.295,
+          "end": 98.865
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "start": 99.329,
+      "end": 103.505,
+      "text": "Una planta, una lámpara cálida y un estante ordenado bastan.",
+      "words": [
+        {
+          "text": "Una",
+          "start": 99.329,
+          "end": 99.584
+        },
+        {
+          "text": "planta,",
+          "start": 99.645,
+          "end": 100.08
+        },
+        {
+          "text": "una",
+          "start": 100.23,
+          "end": 100.485
+        },
+        {
+          "text": "lámpara",
+          "start": 100.541,
+          "end": 100.976
+        },
+        {
+          "text": "cálida",
+          "start": 101.028,
+          "end": 101.418
+        },
+        {
+          "text": "y",
+          "start": 101.479,
+          "end": 101.644
+        },
+        {
+          "text": "un",
+          "start": 101.712,
+          "end": 101.922
+        },
+        {
+          "text": "estante",
+          "start": 101.995,
+          "end": 102.43
+        },
+        {
+          "text": "ordenado",
+          "start": 102.508,
+          "end": 102.988
+        },
+        {
+          "text": "bastan.",
+          "start": 103.07,
+          "end": 103.505
+        }
+      ]
+    },
+    {
+      "id": "s20",
+      "start": 105.387,
+      "end": 109.617,
+      "text": "Bueno, eh, déjame contarte lo que me pasó el año pasado.",
+      "words": [
+        {
+          "text": "Bueno,",
+          "start": 105.387,
+          "end": 105.777
+        },
+        {
+          "text": "eh,",
+          "start": 105.927,
+          "end": 106.182
+        },
+        {
+          "text": "déjame",
+          "start": 106.332,
+          "end": 106.722
+        },
+        {
+          "text": "contarte",
+          "start": 106.779,
+          "end": 107.259
+        },
+        {
+          "text": "lo",
+          "start": 107.336,
+          "end": 107.546
+        },
+        {
+          "text": "que",
+          "start": 107.617,
+          "end": 107.872
+        },
+        {
+          "text": "me",
+          "start": 107.939,
+          "end": 108.149
+        },
+        {
+          "text": "pasó",
+          "start": 108.218,
+          "end": 108.518
+        },
+        {
+          "text": "el",
+          "start": 108.587,
+          "end": 108.797
+        },
+        {
+          "text": "año",
+          "start": 108.864,
+          "end": 109.119
+        },
+        {
+          "text": "pasado.",
+          "start": 109.182,
+          "end": 109.617
+        }
+      ]
+    },
+    {
+      "id": "s21",
+      "start": 110.066,
+      "end": 115.825,
+      "text": "Grabé un video completo, de cuarenta y cinco minutos, con una luz que parpadeaba.",
+      "words": [
+        {
+          "text": "Grabé",
+          "start": 110.066,
+          "end": 110.411
+        },
+        {
+          "text": "un",
+          "start": 110.481,
+          "end": 110.691
+        },
+        {
+          "text": "video",
+          "start": 110.752,
+          "end": 111.097
+        },
+        {
+          "text": "completo,",
+          "start": 111.168,
+          "end": 111.693
+        },
+        {
+          "text": "de",
+          "start": 111.843,
+          "end": 112.053
+        },
+        {
+          "text": "cuarenta",
+          "start": 112.125,
+          "end": 112.605
+        },
+        {
+          "text": "y",
+          "start": 112.681,
+          "end": 112.846
+        },
+        {
+          "text": "cinco",
+          "start": 112.914,
+          "end": 113.259
+        },
+        {
+          "text": "minutos,",
+          "start": 113.314,
+          "end": 113.794
+        },
+        {
+          "text": "con",
+          "start": 113.944,
+          "end": 114.199
+        },
+        {
+          "text": "una",
+          "start": 114.249,
+          "end": 114.504
+        },
+        {
+          "text": "luz",
+          "start": 114.56,
+          "end": 114.815
+        },
+        {
+          "text": "que",
+          "start": 114.903,
+          "end": 115.158
+        },
+        {
+          "text": "parpadeaba.",
+          "start": 115.21,
+          "end": 115.825
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "start": 116.368,
+      "end": 121.258,
+      "text": "Al editarlo me di cuenta de que no podía usar ni un solo minuto.",
+      "words": [
+        {
+          "text": "Al",
+          "start": 116.368,
+          "end": 116.578
+        },
+        {
+          "text": "editarlo",
+          "start": 116.648,
+          "end": 117.128
+        },
+        {
+          "text": "me",
+          "start": 117.182,
+          "end": 117.392
+        },
+        {
+          "text": "di",
+          "start": 117.475,
+          "end": 117.685
+        },
+        {
+          "text": "cuenta",
+          "start": 117.737,
+          "end": 118.127
+        },
+        {
+          "text": "de",
+          "start": 118.192,
+          "end": 118.402
+        },
+        {
+          "text": "que",
+          "start": 118.461,
+          "end": 118.716
+        },
+        {
+          "text": "no",
+          "start": 118.794,
+          "end": 119.004
+        },
+        {
+          "text": "podía",
+          "start": 119.077,
+          "end": 119.422
+        },
+        {
+          "text": "usar",
+          "start": 119.476,
+          "end": 119.776
+        },
+        {
+          "text": "ni",
+          "start": 119.864,
+          "end": 120.074
+        },
+        {
+          "text": "un",
+          "start": 120.154,
+          "end": 120.364
+        },
+        {
+          "text": "solo",
+          "start": 120.441,
+          "end": 120.741
+        },
+        {
+          "text": "minuto.",
+          "start": 120.823,
+          "end": 121.258
+        }
+      ]
+    },
+    {
+      "id": "s23",
+      "start": 121.881,
+      "end": 125.979,
+      "text": "Perdí un fin de semana entero por no revisar una lámpara.",
+      "words": [
+        {
+          "text": "Perdí",
+          "start": 121.881,
+          "end": 122.226
+        },
+        {
+          "text": "un",
+          "start": 122.297,
+          "end": 122.507
+        },
+        {
+          "text": "fin",
+          "start": 122.564,
+          "end": 122.819
+        },
+        {
+          "text": "de",
+          "start": 122.872,
+          "end": 123.082
+        },
+        {
+          "text": "semana",
+          "start": 123.136,
+          "end": 123.526
+        },
+        {
+          "text": "entero",
+          "start": 123.578,
+          "end": 123.968
+        },
+        {
+          "text": "por",
+          "start": 124.029,
+          "end": 124.284
+        },
+        {
+          "text": "no",
+          "start": 124.361,
+          "end": 124.571
+        },
+        {
+          "text": "revisar",
+          "start": 124.647,
+          "end": 125.082
+        },
+        {
+          "text": "una",
+          "start": 125.155,
+          "end": 125.41
+        },
+        {
+          "text": "lámpara.",
+          "start": 125.499,
+          "end": 125.979
+        }
+      ]
+    },
+    {
+      "id": "s24",
+      "start": 126.479,
+      "end": 132.758,
+      "text": "Desde entonces reviso tres cosas antes de pulsar el botón rojo: luz, sonido y encuadre.",
+      "words": [
+        {
+          "text": "Desde",
+          "start": 126.479,
+          "end": 126.824
+        },
+        {
+          "text": "entonces",
+          "start": 126.887,
+          "end": 127.367
+        },
+        {
+          "text": "reviso",
+          "start": 127.429,
+          "end": 127.819
+        },
+        {
+          "text": "tres",
+          "start": 127.902,
+          "end": 128.202
+        },
+        {
+          "text": "cosas",
+          "start": 128.274,
+          "end": 128.619
+        },
+        {
+          "text": "antes",
+          "start": 128.677,
+          "end": 129.022
+        },
+        {
+          "text": "de",
+          "start": 129.11,
+          "end": 129.32
+        },
+        {
+          "text": "pulsar",
+          "start": 129.408,
+          "end": 129.798
+        },
+        {
+          "text": "el",
+          "start": 129.858,
+          "end": 130.068
+        },
+        {
+          "text": "botón",
+          "start": 130.139,
+          "end": 130.484
+        },
+        {
+          "text": "rojo:",
+          "start": 130.568,
+          "end": 130.913
+        },
+        {
+          "text": "luz,",
+          "start": 131.063,
+          "end": 131.363
+        },
+        {
+          "text": "sonido",
+          "start": 131.513,
+          "end": 131.903
+        },
+        {
+          "text": "y",
+          "start": 131.991,
+          "end": 132.156
+        },
+        {
+          "text": "encuadre.",
+          "start": 132.233,
+          "end": 132.758
+        }
+      ]
+    },
+    {
+      "id": "s25",
+      "start": 133.383,
+      "end": 137.403,
+      "text": "Esa lista de tres me ha salvado más de veinte videos.",
+      "words": [
+        {
+          "text": "Esa",
+          "start": 133.383,
+          "end": 133.638
+        },
+        {
+          "text": "lista",
+          "start": 133.701,
+          "end": 134.046
+        },
+        {
+          "text": "de",
+          "start": 134.116,
+          "end": 134.326
+        },
+        {
+          "text": "tres",
+          "start": 134.406,
+          "end": 134.706
+        },
+        {
+          "text": "me",
+          "start": 134.778,
+          "end": 134.988
+        },
+        {
+          "text": "ha",
+          "start": 135.065,
+          "end": 135.275
+        },
+        {
+          "text": "salvado",
+          "start": 135.347,
+          "end": 135.782
+        },
+        {
+          "text": "más",
+          "start": 135.854,
+          "end": 136.109
+        },
+        {
+          "text": "de",
+          "start": 136.198,
+          "end": 136.408
+        },
+        {
+          "text": "veinte",
+          "start": 136.497,
+          "end": 136.887
+        },
+        {
+          "text": "videos.",
+          "start": 136.968,
+          "end": 137.403
+        }
+      ]
+    },
+    {
+      "id": "s26",
+      "start": 137.973,
+      "end": 143.65,
+      "text": "Y ya que hablamos de errores, el siguiente es el que más me cuesta admitir.",
+      "words": [
+        {
+          "text": "Y",
+          "start": 137.973,
+          "end": 138.138
+        },
+        {
+          "text": "ya",
+          "start": 138.215,
+          "end": 138.425
+        },
+        {
+          "text": "que",
+          "start": 138.509,
+          "end": 138.764
+        },
+        {
+          "text": "hablamos",
+          "start": 138.83,
+          "end": 139.31
+        },
+        {
+          "text": "de",
+          "start": 139.395,
+          "end": 139.605
+        },
+        {
+          "text": "errores,",
+          "start": 139.668,
+          "end": 140.148
+        },
+        {
+          "text": "el",
+          "start": 140.298,
+          "end": 140.508
+        },
+        {
+          "text": "siguiente",
+          "start": 140.593,
+          "end": 141.118
+        },
+        {
+          "text": "es",
+          "start": 141.184,
+          "end": 141.394
+        },
+        {
+          "text": "el",
+          "start": 141.458,
+          "end": 141.668
+        },
+        {
+          "text": "que",
+          "start": 141.739,
+          "end": 141.994
+        },
+        {
+          "text": "más",
+          "start": 142.078,
+          "end": 142.333
+        },
+        {
+          "text": "me",
+          "start": 142.408,
+          "end": 142.618
+        },
+        {
+          "text": "cuesta",
+          "start": 142.702,
+          "end": 143.092
+        },
+        {
+          "text": "admitir.",
+          "start": 143.17,
+          "end": 143.65
+        }
+      ]
+    },
+    {
+      "id": "s27",
+      "start": 144.128,
+      "end": 147.852,
+      "text": "Durante meses publiqué sin un guion, solo improvisando.",
+      "words": [
+        {
+          "text": "Durante",
+          "start": 144.128,
+          "end": 144.563
+        },
+        {
+          "text": "meses",
+          "start": 144.651,
+          "end": 144.996
+        },
+        {
+          "text": "publiqué",
+          "start": 145.066,
+          "end": 145.546
+        },
+        {
+          "text": "sin",
+          "start": 145.607,
+          "end": 145.862
+        },
+        {
+          "text": "un",
+          "start": 145.937,
+          "end": 146.147
+        },
+        {
+          "text": "guion,",
+          "start": 146.228,
+          "end": 146.618
+        },
+        {
+          "text": "solo",
+          "start": 146.768,
+          "end": 147.068
+        },
+        {
+          "text": "improvisando.",
+          "start": 147.147,
+          "end": 147.852
+        }
+      ]
+    },
+    {
+      "id": "s28",
+      "start": 148.327,
+      "end": 153.606,
+      "text": "El resultado era un video largo, lleno de pausas y de frases a medias.",
+      "words": [
+        {
+          "text": "El",
+          "start": 148.327,
+          "end": 148.537
+        },
+        {
+          "text": "resultado",
+          "start": 148.621,
+          "end": 149.146
+        },
+        {
+          "text": "era",
+          "start": 149.232,
+          "end": 149.487
+        },
+        {
+          "text": "un",
+          "start": 149.559,
+          "end": 149.769
+        },
+        {
+          "text": "video",
+          "start": 149.838,
+          "end": 150.183
+        },
+        {
+          "text": "largo,",
+          "start": 150.236,
+          "end": 150.626
+        },
+        {
+          "text": "lleno",
+          "start": 150.776,
+          "end": 151.121
+        },
+        {
+          "text": "de",
+          "start": 151.191,
+          "end": 151.401
+        },
+        {
+          "text": "pausas",
+          "start": 151.486,
+          "end": 151.876
+        },
+        {
+          "text": "y",
+          "start": 151.953,
+          "end": 152.118
+        },
+        {
+          "text": "de",
+          "start": 152.185,
+          "end": 152.395
+        },
+        {
+          "text": "frases",
+          "start": 152.463,
+          "end": 152.853
+        },
+        {
+          "text": "a",
+          "start": 152.928,
+          "end": 153.093
+        },
+        {
+          "text": "medias.",
+          "start": 153.171,
+          "end": 153.606
+        }
+      ]
+    },
+    {
+      "id": "s29",
+      "start": 154.038,
+      "end": 160.191,
+      "text": "O sea, la gente se aburría y se iba antes del minuto uno.",
+      "words": [
+        {
+          "text": "O",
+          "start": 154.038,
+          "end": 154.203
+        },
+        {
+          "text": "sea,",
+          "start": 154.26,
+          "end": 154.56
+        },
+        {
+          "text": "la",
+          "start": 156.41,
+          "end": 156.62
+        },
+        {
+          "text": "gente",
+          "start": 156.673,
+          "end": 157.018
+        },
+        {
+          "text": "se",
+          "start": 157.073,
+          "end": 157.283
+        },
+        {
+          "text": "aburría",
+          "start": 157.348,
+          "end": 157.783
+        },
+        {
+          "text": "y",
+          "start": 157.866,
+          "end": 158.031
+        },
+        {
+          "text": "se",
+          "start": 158.115,
+          "end": 158.325
+        },
+        {
+          "text": "iba",
+          "start": 158.402,
+          "end": 158.657
+        },
+        {
+          "text": "antes",
+          "start": 158.711,
+          "end": 159.056
+        },
+        {
+          "text": "del",
+          "start": 159.107,
+          "end": 159.362
+        },
+        {
+          "text": "minuto",
+          "start": 159.423,
+          "end": 159.813
+        },
+        {
+          "text": "uno.",
+          "start": 159.891,
+          "end": 160.191
+        }
+      ]
+    },
+    {
+      "id": "s30",
+      "start": 160.816,
+      "end": 164.174,
+      "text": "Un guion corto de cinco puntos lo cambió todo.",
+      "words": [
+        {
+          "text": "Un",
+          "start": 160.816,
+          "end": 161.026
+        },
+        {
+          "text": "guion",
+          "start": 161.101,
+          "end": 161.446
+        },
+        {
+          "text": "corto",
+          "start": 161.532,
+          "end": 161.877
+        },
+        {
+          "text": "de",
+          "start": 161.963,
+          "end": 162.173
+        },
+        {
+          "text": "cinco",
+          "start": 162.236,
+          "end": 162.581
+        },
+        {
+          "text": "puntos",
+          "start": 162.635,
+          "end": 163.025
+        },
+        {
+          "text": "lo",
+          "start": 163.1,
+          "end": 163.31
+        },
+        {
+          "text": "cambió",
+          "start": 163.37,
+          "end": 163.76
+        },
+        {
+          "text": "todo.",
+          "start": 163.829,
+          "end": 164.174
+        }
+      ]
+    },
+    {
+      "id": "s31",
+      "start": 164.65,
+      "end": 170.085,
+      "text": "Los videos pasaron de cuatrocientas visitas a más de cuatro mil en dos meses.",
+      "words": [
+        {
+          "text": "Los",
+          "start": 164.65,
+          "end": 164.905
+        },
+        {
+          "text": "videos",
+          "start": 164.984,
+          "end": 165.374
+        },
+        {
+          "text": "pasaron",
+          "start": 165.445,
+          "end": 165.88
+        },
+        {
+          "text": "de",
+          "start": 165.95,
+          "end": 166.16
+        },
+        {
+          "text": "cuatrocientas",
+          "start": 166.233,
+          "end": 166.938
+        },
+        {
+          "text": "visitas",
+          "start": 166.993,
+          "end": 167.428
+        },
+        {
+          "text": "a",
+          "start": 167.509,
+          "end": 167.674
+        },
+        {
+          "text": "más",
+          "start": 167.751,
+          "end": 168.006
+        },
+        {
+          "text": "de",
+          "start": 168.093,
+          "end": 168.303
+        },
+        {
+          "text": "cuatro",
+          "start": 168.358,
+          "end": 168.748
+        },
+        {
+          "text": "mil",
+          "start": 168.8,
+          "end": 169.055
+        },
+        {
+          "text": "en",
+          "start": 169.107,
+          "end": 169.317
+        },
+        {
+          "text": "dos",
+          "start": 169.38,
+          "end": 169.635
+        },
+        {
+          "text": "meses.",
+          "start": 169.695,
+          "end": 170.085
+        }
+      ]
+    },
+    {
+      "id": "s32",
+      "start": 170.742,
+      "end": 174.691,
+      "text": "No hizo falta un equipo nuevo, solo ordenar las ideas.",
+      "words": [
+        {
+          "text": "No",
+          "start": 170.742,
+          "end": 170.952
+        },
+        {
+          "text": "hizo",
+          "start": 171.025,
+          "end": 171.325
+        },
+        {
+          "text": "falta",
+          "start": 171.408,
+          "end": 171.753
+        },
+        {
+          "text": "un",
+          "start": 171.817,
+          "end": 172.027
+        },
+        {
+          "text": "equipo",
+          "start": 172.103,
+          "end": 172.493
+        },
+        {
+          "text": "nuevo,",
+          "start": 172.544,
+          "end": 172.934
+        },
+        {
+          "text": "solo",
+          "start": 173.084,
+          "end": 173.384
+        },
+        {
+          "text": "ordenar",
+          "start": 173.464,
+          "end": 173.899
+        },
+        {
+          "text": "las",
+          "start": 173.981,
+          "end": 174.236
+        },
+        {
+          "text": "ideas.",
+          "start": 174.301,
+          "end": 174.691
+        }
+      ]
+    },
+    {
+      "id": "s33",
+      "start": 175.295,
+      "end": 179.529,
+      "text": "Eso me lleva a lo más importante de toda esta conversación.",
+      "words": [
+        {
+          "text": "Eso",
+          "start": 175.295,
+          "end": 175.55
+        },
+        {
+          "text": "me",
+          "start": 175.62,
+          "end": 175.83
+        },
+        {
+          "text": "lleva",
+          "start": 175.886,
+          "end": 176.231
+        },
+        {
+          "text": "a",
+          "start": 176.284,
+          "end": 176.449
+        },
+        {
+          "text": "lo",
+          "start": 176.53,
+          "end": 176.74
+        },
+        {
+          "text": "más",
+          "start": 176.807,
+          "end": 177.062
+        },
+        {
+          "text": "importante",
+          "start": 177.147,
+          "end": 177.717
+        },
+        {
+          "text": "de",
+          "start": 177.799,
+          "end": 178.009
+        },
+        {
+          "text": "toda",
+          "start": 178.079,
+          "end": 178.379
+        },
+        {
+          "text": "esta",
+          "start": 178.467,
+          "end": 178.767
+        },
+        {
+          "text": "conversación.",
+          "start": 178.824,
+          "end": 179.529
+        }
+      ]
+    },
+    {
+      "id": "s34",
+      "start": 180.073,
+      "end": 183.404,
+      "text": "Tu equipo importa mucho menos que tu preparación.",
+      "words": [
+        {
+          "text": "Tu",
+          "start": 180.073,
+          "end": 180.283
+        },
+        {
+          "text": "equipo",
+          "start": 180.36,
+          "end": 180.75
+        },
+        {
+          "text": "importa",
+          "start": 180.808,
+          "end": 181.243
+        },
+        {
+          "text": "mucho",
+          "start": 181.324,
+          "end": 181.669
+        },
+        {
+          "text": "menos",
+          "start": 181.728,
+          "end": 182.073
+        },
+        {
+          "text": "que",
+          "start": 182.129,
+          "end": 182.384
+        },
+        {
+          "text": "tu",
+          "start": 182.46,
+          "end": 182.67
+        },
+        {
+          "text": "preparación.",
+          "start": 182.744,
+          "end": 183.404
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "start": 183.878,
+      "end": 188.984,
+      "text": "Prepara el audio, cuida la luz y escribe cinco puntos antes de grabar.",
+      "words": [
+        {
+          "text": "Prepara",
+          "start": 183.878,
+          "end": 184.313
+        },
+        {
+          "text": "el",
+          "start": 184.4,
+          "end": 184.61
+        },
+        {
+          "text": "audio,",
+          "start": 184.68,
+          "end": 185.07
+        },
+        {
+          "text": "cuida",
+          "start": 185.22,
+          "end": 185.565
+        },
+        {
+          "text": "la",
+          "start": 185.645,
+          "end": 185.855
+        },
+        {
+          "text": "luz",
+          "start": 185.907,
+          "end": 186.162
+        },
+        {
+          "text": "y",
+          "start": 186.251,
+          "end": 186.416
+        },
+        {
+          "text": "escribe",
+          "start": 186.489,
+          "end": 186.924
+        },
+        {
+          "text": "cinco",
+          "start": 186.985,
+          "end": 187.33
+        },
+        {
+          "text": "puntos",
+          "start": 187.382,
+          "end": 187.772
+        },
+        {
+          "text": "antes",
+          "start": 187.835,
+          "end": 188.18
+        },
+        {
+          "text": "de",
+          "start": 188.259,
+          "end": 188.469
+        },
+        {
+          "text": "grabar.",
+          "start": 188.549,
+          "end": 188.984
+        }
+      ]
+    },
+    {
+      "id": "s36",
+      "start": 189.61,
+      "end": 193.672,
+      "text": "Si haces solo eso, ya estás por delante de la mayoría.",
+      "words": [
+        {
+          "text": "Si",
+          "start": 189.61,
+          "end": 189.82
+        },
+        {
+          "text": "haces",
+          "start": 189.888,
+          "end": 190.233
+        },
+        {
+          "text": "solo",
+          "start": 190.29,
+          "end": 190.59
+        },
+        {
+          "text": "eso,",
+          "start": 190.666,
+          "end": 190.966
+        },
+        {
+          "text": "ya",
+          "start": 191.116,
+          "end": 191.326
+        },
+        {
+          "text": "estás",
+          "start": 191.396,
+          "end": 191.741
+        },
+        {
+          "text": "por",
+          "start": 191.799,
+          "end": 192.054
+        },
+        {
+          "text": "delante",
+          "start": 192.138,
+          "end": 192.573
+        },
+        {
+          "text": "de",
+          "start": 192.626,
+          "end": 192.836
+        },
+        {
+          "text": "la",
+          "start": 192.892,
+          "end": 193.102
+        },
+        {
+          "text": "mayoría.",
+          "start": 193.192,
+          "end": 193.672
+        }
+      ]
+    },
+    {
+      "id": "s37",
+      "start": 194.198,
+      "end": 198.085,
+      "text": "Porque, al final, nadie recuerda la cámara que usaste.",
+      "words": [
+        {
+          "text": "Porque,",
+          "start": 194.198,
+          "end": 194.633
+        },
+        {
+          "text": "al",
+          "start": 194.783,
+          "end": 194.993
+        },
+        {
+          "text": "final,",
+          "start": 195.063,
+          "end": 195.453
+        },
+        {
+          "text": "nadie",
+          "start": 195.603,
+          "end": 195.948
+        },
+        {
+          "text": "recuerda",
+          "start": 196.023,
+          "end": 196.503
+        },
+        {
+          "text": "la",
+          "start": 196.573,
+          "end": 196.783
+        },
+        {
+          "text": "cámara",
+          "start": 196.86,
+          "end": 197.25
+        },
+        {
+          "text": "que",
+          "start": 197.306,
+          "end": 197.561
+        },
+        {
+          "text": "usaste.",
+          "start": 197.65,
+          "end": 198.085
+        }
+      ]
+    },
+    {
+      "id": "s38",
+      "start": 198.605,
+      "end": 201.923,
+      "text": "La gente recuerda si le sirvió lo que dijiste.",
+      "words": [
+        {
+          "text": "La",
+          "start": 198.605,
+          "end": 198.815
+        },
+        {
+          "text": "gente",
+          "start": 198.873,
+          "end": 199.218
+        },
+        {
+          "text": "recuerda",
+          "start": 199.289,
+          "end": 199.769
+        },
+        {
+          "text": "si",
+          "start": 199.849,
+          "end": 200.059
+        },
+        {
+          "text": "le",
+          "start": 200.127,
+          "end": 200.337
+        },
+        {
+          "text": "sirvió",
+          "start": 200.406,
+          "end": 200.796
+        },
+        {
+          "text": "lo",
+          "start": 200.857,
+          "end": 201.067
+        },
+        {
+          "text": "que",
+          "start": 201.136,
+          "end": 201.391
+        },
+        {
+          "text": "dijiste.",
+          "start": 201.443,
+          "end": 201.923
+        }
+      ]
+    },
+    {
+      "id": "s39",
+      "start": 202.448,
+      "end": 205.267,
+      "text": "Así que empieza hoy con lo que tienes.",
+      "words": [
+        {
+          "text": "Así",
+          "start": 202.448,
+          "end": 202.703
+        },
+        {
+          "text": "que",
+          "start": 202.77,
+          "end": 203.025
+        },
+        {
+          "text": "empieza",
+          "start": 203.085,
+          "end": 203.52
+        },
+        {
+          "text": "hoy",
+          "start": 203.59,
+          "end": 203.845
+        },
+        {
+          "text": "con",
+          "start": 203.897,
+          "end": 204.152
+        },
+        {
+          "text": "lo",
+          "start": 204.229,
+          "end": 204.439
+        },
+        {
+          "text": "que",
+          "start": 204.491,
+          "end": 204.746
+        },
+        {
+          "text": "tienes.",
+          "start": 204.832,
+          "end": 205.267
+        }
+      ]
+    },
+    {
+      "id": "s40",
+      "start": 205.862,
+      "end": 211.121,
+      "text": "Compra el micrófono, ordena tu cuarto y graba tu primer video esta semana.",
+      "words": [
+        {
+          "text": "Compra",
+          "start": 205.862,
+          "end": 206.252
+        },
+        {
+          "text": "el",
+          "start": 206.335,
+          "end": 206.545
+        },
+        {
+          "text": "micrófono,",
+          "start": 206.597,
+          "end": 207.167
+        },
+        {
+          "text": "ordena",
+          "start": 207.317,
+          "end": 207.707
+        },
+        {
+          "text": "tu",
+          "start": 207.78,
+          "end": 207.99
+        },
+        {
+          "text": "cuarto",
+          "start": 208.062,
+          "end": 208.452
+        },
+        {
+          "text": "y",
+          "start": 208.522,
+          "end": 208.687
+        },
+        {
+          "text": "graba",
+          "start": 208.757,
+          "end": 209.102
+        },
+        {
+          "text": "tu",
+          "start": 209.171,
+          "end": 209.381
+        },
+        {
+          "text": "primer",
+          "start": 209.449,
+          "end": 209.839
+        },
+        {
+          "text": "video",
+          "start": 209.912,
+          "end": 210.257
+        },
+        {
+          "text": "esta",
+          "start": 210.308,
+          "end": 210.608
+        },
+        {
+          "text": "semana.",
+          "start": 210.686,
+          "end": 211.121
+        }
+      ]
+    },
+    {
+      "id": "s41",
+      "start": 211.694,
+      "end": 215.073,
+      "text": "Recuerda: la constancia le gana a la perfección.",
+      "words": [
+        {
+          "text": "Recuerda:",
+          "start": 211.694,
+          "end": 212.219
+        },
+        {
+          "text": "la",
+          "start": 212.369,
+          "end": 212.579
+        },
+        {
+          "text": "constancia",
+          "start": 212.637,
+          "end": 213.207
+        },
+        {
+          "text": "le",
+          "start": 213.271,
+          "end": 213.481
+        },
+        {
+          "text": "gana",
+          "start": 213.56,
+          "end": 213.86
+        },
+        {
+          "text": "a",
+          "start": 213.948,
+          "end": 214.113
+        },
+        {
+          "text": "la",
+          "start": 214.174,
+          "end": 214.384
+        },
+        {
+          "text": "perfección.",
+          "start": 214.458,
+          "end": 215.073
+        }
+      ]
+    },
+    {
+      "id": "s42",
+      "start": 215.625,
+      "end": 219.004,
+      "text": "Gracias por escuchar y nos vemos en el próximo.",
+      "words": [
+        {
+          "text": "Gracias",
+          "start": 215.625,
+          "end": 216.06
+        },
+        {
+          "text": "por",
+          "start": 216.112,
+          "end": 216.367
+        },
+        {
+          "text": "escuchar",
+          "start": 216.44,
+          "end": 216.92
+        },
+        {
+          "text": "y",
+          "start": 216.989,
+          "end": 217.154
+        },
+        {
+          "text": "nos",
+          "start": 217.222,
+          "end": 217.477
+        },
+        {
+          "text": "vemos",
+          "start": 217.546,
+          "end": 217.891
+        },
+        {
+          "text": "en",
+          "start": 217.971,
+          "end": 218.181
+        },
+        {
+          "text": "el",
+          "start": 218.236,
+          "end": 218.446
+        },
+        {
+          "text": "próximo.",
+          "start": 218.524,
+          "end": 219.004
+        }
+      ]
+    }
+  ],
+  "provider": "fixture",
+  "createdAt": "2026-01-01T00:00:00.000Z"
+}

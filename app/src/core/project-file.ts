@@ -47,6 +47,7 @@ const transcriptSchema = z.object({
   segments: z.array(segmentSchema).max(50_000),
   provider: z.string().max(100),
   createdAt: z.string().max(40),
+  wordTimings: z.enum(['exact', 'estimated']).optional(),
 });
 
 const rawTranscriptSchema = z.object({
@@ -120,6 +121,7 @@ const ideaSchema = z.object({
   score: z.number().min(0).max(100),
   scoreBreakdown: z.record(z.string(), z.number()).optional(),
   status: z.enum(IDEA_STATUSES),
+  favorite: z.boolean().optional(),
   edits: clipEditsSchema.optional(),
   origin: z.enum(IDEA_ORIGINS),
 });

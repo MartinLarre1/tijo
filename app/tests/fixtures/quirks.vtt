@@ -1,0 +1,35 @@
+WEBVTT - Fixture de rarezas
+
+NOTE
+Este bloque es un comentario y no debe aparecer en la transcripción.
+
+STYLE
+::cue { color: yellow }
+
+intro
+00:01.100 --> 00:03.858 align:start position:0%
+<v Ana>¿Sabes cuál es el error más común al</v>
+
+2
+00:03.943 --> 00:00:05.827
+<c.highlight>montar un estudio en casa?</c>
+
+00:06.288 --> 00:08.985
+La mayoría de <00:00:03.000>la gente gasta más de
+
+00:10.000 --> 00:12.500
+Primera línea del rodante
+
+00:12.000 --> 00:15.000
+Primera línea del rodante
+Segunda línea nueva
+
+00:14.800 --> 00:17.000
+Segunda línea nueva
+Tercera línea final
+
+00:18.000 --> 00:18.000
+Cue sin duración que se debe corregir
+
+00:20.000 --> 00:22.000
+[Música]

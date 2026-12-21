@@ -20,9 +20,14 @@ export type Transcript = {
   segments: Segment[];
   provider: string;
   createdAt: string;
+  /**
+   * Cómo se obtuvieron los tiempos de cada palabra: 'exact' (los dio el motor de transcripción) o
+   * 'estimated' (se repartieron dentro de cada cue de un SRT/VTT importado). Ausente = 'exact'.
+   */
+  wordTimings?: 'exact' | 'estimated';
 };
 
-/** Transcripción pegada o importada tal cual, antes de interpretarla (TODO(fase 3): parsers SRT/VTT). */
+/** Transcripción pegada o importada tal cual, antes de interpretarla (ver `parseTranscript` en transcript-parse.ts). */
 export type RawTranscript = {
   text: string;
   format: 'srt' | 'vtt' | 'txt';
@@ -133,6 +138,8 @@ export type Idea = {
   score: number;
   scoreBreakdown?: Record<string, number>;
   status: (typeof IDEA_STATUSES)[number];
+  /** Marca de favorita, independiente del estado (una idea puede ser favorita y estar en la cola de exportación). */
+  favorite?: boolean;
   edits?: ClipEdits;
   origin: (typeof IDEA_ORIGINS)[number];
 };

@@ -1,6 +1,53 @@
 // Constructores de datos de prueba. Datos sintéticos: ningún material real ni con derechos de autor.
 
+import { splitSentences, type FlatWord, type Sentence } from '../../src/core/sentences';
 import type { Idea, NewProjectInput, Transcript } from '../../src/core/types';
+
+type WordTiming = { start?: number; wps?: number; gap?: number };
+
+/** Palabras con tiempos uniformes: `wps` palabras por segundo y `gap` segundos de silencio entre textos. */
+export function wordsFrom(texts: readonly string[], options: WordTiming = {}): FlatWord[] {
+  const { start = 0, wps = 2.5, gap = 0.4 } = options;
+  const step = 1 / wps;
+  let clock = start;
+  const out: FlatWord[] = [];
+  texts.forEach((text, t) => {
+    for (const token of text.split(' ').filter(Boolean)) {
+      out.push({ text: token, start: clock, end: clock + step * 0.85, segmentId: `s${t + 1}` });
+      clock += step;
+    }
+    clock += gap;
+  });
+  return out;
+}
+
+export const sentencesFrom = (texts: readonly string[], options?: WordTiming): Sentence[] =>
+  splitSentences(wordsFrom(texts, options));
+
+/** Una transcripción con un segmento por texto (palabras con tiempos uniformes). */
+export function transcriptFrom(
+  texts: readonly string[],
+  options: WordTiming & { language?: string } = {},
+): Transcript {
+  const words = wordsFrom(texts, options);
+  const segments = texts.map((text, t) => {
+    const mine = words.filter((w) => w.segmentId === `s${t + 1}`);
+    return {
+      id: `s${t + 1}`,
+      start: mine[0]?.start ?? 0,
+      end: mine[mine.length - 1]?.end ?? 0,
+      text,
+      words: mine.map((w) => ({ text: w.text, start: w.start, end: w.end })),
+    };
+  });
+  return {
+    language: options.language ?? 'es',
+    duration: segments[segments.length - 1]?.end ?? 0,
+    segments,
+    provider: 'prueba',
+    createdAt: '2026-01-01T00:00:00.000Z',
+  };
+}
 
 export function newProjectInput(overrides: Partial<NewProjectInput> = {}): NewProjectInput {
   return {
