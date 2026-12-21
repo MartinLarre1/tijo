@@ -1,6 +1,6 @@
 # Tijo
 
-De un video largo, muchos Shorts. Tijo toma un video largo (podcast, stream, tutorial, vlog, clase), propone ideas de Shorts con título, gancho y puntaje, y te deja exportar la línea de tiempo a tu editor o clips con subtítulos.
+Creemos juntos. Tijo toma un video largo (podcast, stream, tutorial, vlog, clase), propone ideas de Shorts con título, gancho y puntaje, y te deja exportar la línea de tiempo a tu editor o clips con subtítulos.
 
 - **Tu video no sale de tu navegador.** Todo el procesamiento pesado ocurre en tu equipo.
 - **Gratis, sin cuenta, sin tarjeta, sin analítica.** Se despliega en el plan gratuito de Netlify.

@@ -2,7 +2,7 @@
   "name": "tijo-app",
   "private": true,
   "version": "0.1.0",
-  "description": "Tijo: de un video largo, muchos Shorts. Todo se procesa en tu navegador.",
+  "description": "Tijo: creemos juntos. Ideas de Shorts a partir de un video largo, todo en tu navegador.",
   "type": "module",
   "engines": {
     "node": ">=22.22.0"

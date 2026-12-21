@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Tijo: de un video largo, muchos Shorts",
+    "title": "Tijo: creemos juntos",
     "description": "Sube un video largo y Tijo te propone los mejores momentos para Shorts, con título, gancho y puntaje. Todo se procesa en tu navegador. Gratis, sin cuenta."
   },
   "pages": {
@@ -42,7 +42,7 @@
   "landing": {
     "hero": {
       "eyebrow": "Beta gratuita",
-      "title": "De un video largo, muchos Shorts.",
+      "title": "Creemos juntos.",
       "subtitle": "Sube tu video largo. Tijo te muestra los mejores momentos para Shorts, con título, gancho y por qué funcionan. Tú eliges y lo llevas a tu editor.",
       "ctaPrimary": "Probar Tijo",
       "ctaSecondary": "Cómo funciona",
@@ -174,7 +174,7 @@
     }
   },
   "footer": {
-    "tagline": "De un video largo, muchos Shorts.",
+    "tagline": "Creemos juntos.",
     "product": "Producto",
     "help": "Ayuda",
     "follow": "Síguenos",

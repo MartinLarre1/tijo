@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Tijo: from one long video, many Shorts",
+    "title": "Tijo: let's create together",
     "description": "Upload a long video and Tijo suggests the best moments for Shorts, with a title, a hook and a score. Everything runs in your browser. Free, no account."
   },
   "pages": {
@@ -42,7 +42,7 @@
   "landing": {
     "hero": {
       "eyebrow": "Free beta",
-      "title": "From one long video, many Shorts.",
+      "title": "Let's create together.",
       "subtitle": "Upload your long video. Tijo shows you the best moments for Shorts, with a title, a hook and why they work. You choose, then take it to your editor.",
       "ctaPrimary": "Try Tijo",
       "ctaSecondary": "How it works",
@@ -174,7 +174,7 @@
     }
   },
   "footer": {
-    "tagline": "From one long video, many Shorts.",
+    "tagline": "Let's create together.",
     "product": "Product",
     "help": "Help",
     "follow": "Follow",

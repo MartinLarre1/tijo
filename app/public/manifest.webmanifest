@@ -1,7 +1,7 @@
 {
   "name": "Tijo",
   "short_name": "Tijo",
-  "description": "De un video largo, muchos Shorts. Todo se procesa en tu navegador.",
+  "description": "Creemos juntos. Tijo propone ideas de Shorts a partir de un video largo; todo se procesa en tu navegador.",
   "lang": "es",
   "start_url": "/app",
   "scope": "/",

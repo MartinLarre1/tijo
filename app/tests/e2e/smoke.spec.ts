@@ -47,10 +47,8 @@ test.describe('landing y navegación', () => {
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['x-frame-options']).toBe('DENY');
 
-    await expect(page).toHaveTitle('Tijo: de un video largo, muchos Shorts');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'De un video largo, muchos Shorts.',
-    );
+    await expect(page).toHaveTitle('Tijo: creemos juntos');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Creemos juntos.');
     await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
     await page.waitForLoadState('networkidle');
 
@@ -205,16 +203,12 @@ test.describe('tema e idioma', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'From one long video, many Shorts.',
-    );
-    await expect(page).toHaveTitle('Tijo: from one long video, many Shorts');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Let's create together.");
+    await expect(page).toHaveTitle("Tijo: let's create together");
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'From one long video, many Shorts.',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Let's create together.");
     await page.getByRole('button', { name: 'Español' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });

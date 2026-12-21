@@ -189,7 +189,7 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 ## Notas del entorno
 
 - Los commits usan la identidad local `Tijo dev <dev@tijo.invalid>` (no había identidad global de git). Cámbiala con `git config user.name "Tu nombre"` y `git config user.email "tu@correo"`; los commits ya hechos conservan la anterior.
-- `app/index.html` tiene un cambio tuyo sin commit (el título de la pestaña, "Tijo: creemos juntos"): lo dejé **a propósito fuera de mis commits**.
+- El eslogan ahora es **"Creemos juntos"** (en inglés "Let's create together"): lo pediste tú y ya estaba en tu cambio del título de `app/index.html`, que entró en el commit del eslogan. El texto vive en `meta.title`, `landing.hero.title` y `footer.tagline` de los diccionarios i18n.
 - Hay hooks de verificación en tu entorno (plugin `ecc`) que piden "hechos" antes de crear o editar cada archivo y bloquean cambios a la configuración de lint/formato. Funcionan, pero añaden fricción; si prefieres menos, se pueden relajar en tu configuración.
 
 ## Pruebas manuales que te pido (Fase 1)
