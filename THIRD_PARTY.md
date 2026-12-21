@@ -1,6 +1,6 @@
 # Componentes de terceros y licencias
 
-Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-12-20; Fase 4: 2026-12-21). Se actualizará en cada fase que añada dependencias (ffmpeg.wasm, etc.).
+Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-12-20; Fases 4 y 6: 2026-12-21). Se actualizará en cada fase que añada dependencias (ffmpeg.wasm, etc.).
 
 ## Se distribuyen con la app (llegan al navegador)
 
@@ -14,6 +14,7 @@ Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-
 | **@huggingface/transformers** 4.3.2 | Apache-2.0 | Whisper local (transcripción en el navegador) |
 | onnxruntime-web 1.31.0-dev (lo trae transformers.js) | MIT | Ejecuta el modelo; sus dos archivos (`.mjs` y `.wasm` de 27 MB) se sirven desde nuestro sitio, no desde un CDN |
 | **mediabunny** 1.66.8 | **MPL-2.0** | Lee el audio de MP4, MOV, MKV, WebM, MP3, WAV… por bloques, con WebCodecs |
+| fflate 0.8.4 | MIT | Arma el `.zip` de la exportación (se carga solo al exportar) |
 
 Nota sobre `mediabunny`: es la **excepción deliberada** a "licencias permisivas" de los requisitos en lo que llega al navegador. MPL-2.0 es copyleft de nivel de archivo: obliga a ofrecer el código de **sus** archivos si los modificas y distribuyes, no a abrir el resto de Tijo. Se usa sin modificar. Las alternativas eran ffmpeg.wasm (LGPL/GPL, ~30 MB y mucho más lento) o decodificar el archivo entero en memoria (imposible con un video de horas). Decisión en `DECISIONS.md` (Fase 4).
 
@@ -47,6 +48,7 @@ La licencia OFL permite uso comercial y redistribución con la fuente, siempre q
 | sharp (genera iconos e imagen social) | Apache-2.0 |
 | wawoff2 (convierte Fascinate a woff2) | MIT |
 | fake-indexeddb (IndexedDB falsa para las pruebas de almacenamiento) | Apache-2.0 |
+| fast-xml-parser 5.12.1 (`npm run validate:xml`) y sus dependencias (strnum, fast-xml-builder, @nodable/entities, anynum, is-unsafe, path-expression-matcher, xml-naming) | MIT |
 | @fontsource-variable/dm-sans, @fontsource-variable/jetbrains-mono (origen de los archivos de fuente) | OFL-1.1 |
 | **@axe-core/playwright** (auditoría de accesibilidad) | **MPL-2.0** |
 

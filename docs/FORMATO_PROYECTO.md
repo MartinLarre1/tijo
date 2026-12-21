@@ -44,7 +44,8 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
       "mode": "heuristic",           // heuristic (sin IA) | ai
       "engine": "local-base",        // local-tiny | local-base | groq | openai
       "ideaCount": "auto"            // "auto" o un número entre 1 y 200
-    }
+    },
+    "exportSettings": { /* opcional: ver "Exportación" */ }
   },
   "transcript": {                    // o null si el proyecto aún no tiene
     "raw": { "text": "…", "format": "srt", "fileName": "charla.srt" },   // opcional
@@ -65,7 +66,8 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
       "status": "new",               // new | favorite (heredado, ver abajo) | selected | discarded
       "favorite": true,              // opcional: marca de favorita, independiente del estado
       "origin": "heuristic",         // heuristic | ai | manual
-      "edits": { /* opcional: ver "Ediciones de clip" */ }
+      "edits": { /* opcional: ver "Ediciones de clip" */ },
+      "exportOrder": 0               // opcional: lugar en la cola de exportación (ver "Exportación")
     }
   ]
 }
@@ -119,6 +121,42 @@ Lo que la persona ajustó en el editor. Si falta, el clip es el que propuso Tijo
 - `textOverrides`: la clave es el **índice de la palabra en toda la transcripción** (empezando en 0) y el valor, el texto que la reemplaza: puede tener varias palabras, y `""` significa que no se muestra. Los tiempos no cambian. Al ir por palabra, la corrección sigue en su sitio aunque se mueva el recorte o cambie el agrupado.
 - En vertical el encuadre siempre va centrado; `crop.x` es el centro, así que al cambiar de formato se sigue viendo lo mismo.
 - Los valores fuera de rango de un archivo importado se ajustan al abrir el editor.
+
+### Exportación (Fase 6): `exportOrder` y `exportSettings`
+
+Los dos son opcionales; un archivo sin ellos sigue siendo válido y no cambió `schemaVersion`.
+
+```jsonc
+// en una idea:
+"exportOrder": 0,                    // lugar en la cola de exportación (0 = primero). Solo cuenta si status = "selected"
+// en el proyecto:
+"exportSettings": {
+  "fps": 29.97,                      // opcional: 23.976 | 24 | 25 | 29.97 | 30 | 50 | 59.94 | 60. Ausente = la detectada
+  "width": 1080,                     // 1080 | 720 (ancho de la salida vertical)
+  "template": "{proyecto}_{n}_{titulo}",   // nombres de archivo
+  "sequenceMode": "single",          // single (todos los clips en una secuencia 9:16) | perClip
+  "handles": 0,                      // segundos extra a cada lado (0 a 10)
+  "formats": ["fcp7xml", "edl", "srt", "json", "csv"]   // fcp7xml | edl | srt | vtt | json | csv
+}
+```
+
+Las ideas elegidas sin `exportOrder` van al final de la cola, por orden de inicio. El orden se guarda en las ideas, y no como lista de ids en el proyecto, porque al importar las ideas reciben ids nuevos.
+
+## Lista de clips (`.csv`)
+
+La pantalla de exportación genera también un `.csv` para planillas. Codificación UTF-8 **con BOM**, separador **`;`**, fin de línea CRLF, una fila de encabezados en el idioma de la interfaz y una fila por clip, en el orden de la cola:
+
+| Columna | Contenido |
+|---|---|
+| n | Número en la cola (1, 2, 3…) |
+| título | Título de la idea |
+| inicio, fin | Tramo del clip (con el recorte del editor, sin handles), `HH:MM:SS.mmm` |
+| duración | `fin − inicio`, `HH:MM:SS.mmm` |
+| puntaje | 0–100, entero |
+| archivo | Nombre base de sus archivos (subtítulos, secuencia por clip) |
+| gancho | El gancho de la idea |
+
+Las celdas con `;`, comillas o saltos de línea van entre comillas (`""` para una comilla). Una celda que empieza por `=`, `+`, `-`, `@`, tabulador o retorno lleva un apóstrofo delante para que la planilla no la tome como fórmula.
 
 ## Reglas de validación
 

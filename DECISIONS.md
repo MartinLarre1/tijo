@@ -210,3 +210,34 @@ Las dos filas en negrita son las que prueban que **el idioma lo decide el modelo
 - **"Seguir al rostro" pasa a la Fase 9** (`TODO(fase 9)`): necesita un detector de caras en el navegador (más descarga) y un encuadre que cambie con el tiempo, que `crop` no puede guardar.
 - **Alinear un texto sin tiempos pasa a la Fase 9:** el aviso de la interfaz ya no promete que el editor lo haga.
 - **Finales en el aire (reporte del usuario: un clip terminaba en "did you say...").** Unos puntos suspensivos seguidos de minúscula ya no cierran la oración, y un clip que termina en "..." cuenta como cortado. También cuenta como cortado si termina en 4 palabras o menos que no son una conclusión y la persona sigue hablando en menos de 0,4 s. Probé además quitar el premio a toda última frase corta: empeoraba las ideas revisadas a mano y se descartó. No resuelve un cierre de 5 palabras o más que abre el tema siguiente ("Ahora hablemos de la luz."). Con voz sintética, Whisper no puso "...": la causa exacta del caso del usuario no está confirmada.
+
+## Fase 6: exportación (2026-12-21)
+
+### Verificado antes de depender de ello (2026-12-21)
+
+- **XML de Final Cut 7** (documentación de Apple, "Final Cut Pro XML", archivo de developer.apple.com): `<rate>` = `<timebase>` entero + `<ntsc>` (×1000/1001); `in`/`out` son del archivo y `start`/`end` de la secuencia; el primer cuadro de `start`/`in` es 0 y el de `end`/`out` es 1, o sea que la salida es exclusiva y `end − start = out − in`; `<pathurl>` empieza por `file://localhost/` con los caracteres no válidos escapados; `<link>` con `linkclipref`. En el DTD, `<file>` admite estar vacío y los ejemplos de Apple nombran un archivo solo por su id (`<file id="…"/>`); el DTD no explica cómo se resuelve, así que se define entero la primera vez, que es lo habitual.
+- **Basic Motion:** Apple muestra `effectid basic`, `scale` (0–1000) y `center` con `horiz`/`vert`, pero **no documenta las unidades de `center`** (la página de elementos dice −100 a 100; sus ejemplos usan fracciones chicas). Se escribe como fracción del tamaño de la secuencia y queda marcado como mejor esfuerzo, con prueba manual en DaVinci.
+- **EDL CMX 3600:** no conseguí la especificación (el PDF no se pudo leer). Sigo al pie de la letra la plantilla de los requisitos. Una guía de 1995 (edlmax.com) muestra que varias líneas de un mismo corte comparten número de evento (V y A) y que el carrete tiene hasta 8 caracteres.
+- **Editores (búsqueda en sus sitios oficiales):** Premiere importa XML con Archivo > Importar y reconecta con "Vincular medios" (helpx.adobe.com, la página no se pudo abrir: 403; los pasos salen de los resultados de búsqueda del sitio). Final Cut Pro actual importa **FCPXML**, no el XML de FCP 7 ni EDL (support.apple.com, "Use XML to transfer projects"). DaVinci Resolve: Archivo > Importar línea de tiempo (guías de Blackmagic; los nombres de menú cambian entre versiones). CapCut escritorio importa SRT en Subtítulos > Añadir subtítulos > Importar archivo (capcut.com/help) y no menciona XML ni EDL.
+- **fflate 0.8.4 (MIT)** para el ZIP y **fast-xml-parser 5.12.1 (MIT)** solo como dependencia de desarrollo para validar el XML (`npm view`, 2026-12-21).
+
+### Decisiones
+
+- **Todo sale de un plan en cuadros** (`core/export/plan.ts`): la entrada y la salida de cada clip se redondean una sola vez y la línea de tiempo se acumula en cuadros enteros. Así EDL, XML y SRT coinciden y no puede haber huecos, solapes ni deriva.
+- **Timecode non-drop siempre.** Las tasas NTSC se guardan como base nominal + `ntsc` (como el XML), no como decimal. En 29,97 una hora real se rotula 00:59:56:12; no se ofrece drop-frame (los editores importan bien el non-drop, solo cambia cómo se rotula).
+- **La tasa detectada se "engancha"** a la estándar más cercana si difiere menos de 0,07 % (mediabunny da el promedio de paquetes: 29,96 o 30,01). Si no se parece a ninguna (video de tasa variable de celular) o no se midió (proyecto de solo transcripción), **hay que elegirla**: sin tasa no se genera nada.
+- **Los tiempos de origen suponen que el archivo empieza en 00:00:00:00.** Tijo no lee el timecode grabado por la cámara. Se avisa en la interfaz y está en la lista de pruebas manuales.
+- **"Una secuencia" es vertical 9:16** aunque algún clip sea 1:1 o 4:5 (una secuencia tiene un solo tamaño). "Una secuencia por clip" respeta el formato de cada uno. Resoluciones: 1080 o 720 de ancho.
+- **"Ver todo el video"** (contener) se exporta como escala para que entre entero, **sin** el fondo desenfocado: se avisa en "Lo que no viaja".
+- **Proyectos de solo audio:** sin pista de video, y el EDL solo con líneas A. **Proyectos de solo transcripción:** se exportan igual (la prueba de humo lo pide), con 1920×1080 supuesto y el nombre de la transcripción **sin extensión** como medio, para que el editor no intente usar el `.srt` como video.
+- **El navegador no conoce la carpeta del video:** `pathurl` lleva solo el nombre. Por eso la guía de reconexión es parte de la pantalla y va en `LEEME.txt` dentro del ZIP.
+- **Handles:** 0 a 10 s por lado, recortados al video. Los SRT cuentan desde el primer cuadro **con** el handle, para que el subtítulo caiga bien sobre el clip tal como queda en la línea de tiempo.
+- **SRT/VTT:** los mismos subtítulos del editor (`buildCaptions`, con las correcciones) con 2 líneas de hasta 42 caracteres y al menos 1 s cuando hay sitio. Sin el gancho (es un título). En "una secuencia" se agrega también un SRT de toda la secuencia.
+- **CSV con `;` y BOM UTF-8:** así Excel en español abre cada dato en su columna y con tildes; Sheets y LibreOffice lo detectan. Tiempos como `HH:MM:SS.mmm` (sin decimales que una planilla pueda leer distinto). Las celdas que empiezan por = + - @ llevan un apóstrofo delante (inyección de fórmulas).
+- **Nombres de archivo:** plantilla `{proyecto}_{n}_{titulo}`, sin tildes ni símbolos (seguro en Windows), y sin repetir: en un ZIP el segundo pisaría al primero.
+- **El orden de la cola se guarda en cada idea (`exportOrder`)**, no como lista de ids en el proyecto: al importar un `.tijo.json` las ideas reciben ids nuevos y una lista de ids quedaría rota. Los ajustes de exportación se guardan en el proyecto (`exportSettings`). Los dos campos son opcionales: no hace falta migración ni subir la versión del formato.
+- **Reordenar:** arrastrar, o los botones de subir y bajar (teclado y lectores de pantalla), con un aviso de dónde quedó cada clip.
+- **fflate se carga solo al armar el ZIP** (import dinámico), para no sumar peso a otras pantallas.
+- **Al descargar, el proyecto pasa a la etapa `done`.**
+- **FCPXML (opcional, experimental) no se hizo.** Se muestra como "Próximamente" junto con los MP4 (Fase 8). La guía de Final Cut lo dice con honestidad.
+- **El validador (`npm run validate:xml`) es un `.ts` que Node 24 ejecuta directo**, sin compilar. Revisa los archivos esperados y acepta rutas de archivos reales.

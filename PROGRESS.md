@@ -11,7 +11,7 @@
 | 3. Transcripción y segmentación (sin IA) | **Hecha y verificada con un guion sintético** (`npm run check` en verde; 377 unitarias + 150 e2e, 2 corridas completas seguidas sin fallos). **La calidad de las ideas con habla real no está verificada** (ver "Lo que NO verifiqué en la Fase 3") |
 | 4. Audio y Whisper local | **Hecha y verificada con voz sintética y con el modelo real** (`npm run check` en verde; 536 unitarias + 164 e2e, 2 corridas completas seguidas sin fallos; otros 4 e2e con el modelo real son opcionales). **Con voz humana, con videos de una hora y en un Netlify real no está verificada** (ver "Lo que NO verifiqué en la Fase 4") |
 | 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 593 unitarias + 186 e2e, 2 corridas completas seguidas sin fallos). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
-| 6. Exportación | Pendiente |
+| 6. Exportación | **Hecha y verificada estructuralmente** (`npm run check` en verde; 627 unitarias + 192 e2e, 2 corridas completas seguidas sin fallos; 4 opcionales del modelo real omitidas). El XML y el EDL pasan la validación y coinciden con archivos esperados calculados a mano, **pero no se abrieron en un editor real** (ver "Pruebas manuales en DaVinci Resolve") |
 | 7. IA opcional | Pendiente |
 | 8. Render de clips MP4 | Pendiente |
 | 9. Pulido y despliegue | Pendiente |
@@ -264,6 +264,54 @@ Defectos encontrados y corregidos: las ideas ajustadas se ordenaban por el tramo
 3. Corrige un subtítulo, guarda, recarga y confirma que sigue ahí.
 4. Pruébalo en tu **celular**: ¿puedes elegir palabras y mover los bordes con el dedo?
 
+## Fase 6: qué está hecho
+
+- Pantalla **Exportar** (`/app/p/:id/exportar`, botón "Exportar (n)" en las ideas): cola de los clips elegidos con la duración total, ordenable arrastrando o con botones de subir y bajar (el orden se guarda), y quitar de la cola.
+- Formatos: **XML de Final Cut 7** (XMEML v4, para Premiere y DaVinci), **EDL CMX 3600**, **SRT** y **WebVTT** por clip (más un SRT de toda la secuencia), **`.tijo.json`** y **`.csv`**. Descarga de cada archivo suelto o todo en un **ZIP** con un `LEEME.txt`.
+- Ajustes que se recuerdan por proyecto: cuadros por segundo (el detectado, o un selector con aviso si no se detectó o no es estándar), resolución (1080 o 720 de ancho), una secuencia o una por clip, plantilla de nombres `{proyecto}_{n}_{titulo}` y márgenes extra (handles).
+- Guía corta por editor (Premiere, DaVinci, Final Cut, CapCut) con cómo reconectar el video, y los avisos honestos: Final Cut actual no importa este XML, CapCut no importa XML ni EDL, y los subtítulos animados, el gancho y el fondo desenfocado no viajan.
+- MP4 (Fase 8) y FCPXML se muestran como "Próximamente". **FCPXML no se hizo** (era opcional).
+- `npm run validate:xml [archivos]`: valida que el XML esté bien formado, que los cuadros sean enteros, que `end − start = out − in`, que no haya solapes, que los enlaces y los archivos referidos existan y que la duración cuadre.
+- Timecode (`core/timecode.ts`): 23,976 a 60, NTSC como fracción exacta, siempre non-drop. Detalles y razones en `DECISIONS.md` (Fase 6).
+
+### Qué verifiqué y cómo (2026-12-21)
+
+| Comprobación | Resultado |
+|---|---|
+| Pruebas unitarias | 627 pasan. Timecode en todas las tasas: bordes 0 s, 59,999 s y 1 h (en 29,97 una hora real = `00:59:56:12`, calculado a mano), ida y vuelta, redondeo sin error de coma flotante, reconocer 29,96 como 29,97 y rechazar 27,3 |
+| Archivos esperados (`tests/fixtures/export/`) | **EDL y SRT escritos a mano** antes de que el código los generara, y el XML revisado número por número (entradas 250/638 y 1505/1875, posiciones 0/388/758 a 25 fps, escala 177,778). Los tres coinciden byte a byte |
+| Validador de XML | Pasa en los archivos esperados, en secuencias por clip a 29,97 con handles y en proyectos de solo audio. **Detecta** a propósito: `end` cambiado, un cuadro con decimales, un solape, un enlace roto, una duración que no cuadra, un archivo no definido y XML mal formado |
+| e2e en Chrome real | La prueba de humo: landing → `/app` → importar un SRT → ideas heurísticas → **exportar un EDL** y leerlo. Otra: reordenar, recargar y ver que el orden y los ajustes siguen; bajar el ZIP, abrirlo y **validar el XML descargado**; quitar un clip de la cola |
+| Accesibilidad (axe) | Pantalla de exportación sin violaciones en oscuro y claro, escritorio y móvil |
+| Revisión visual | Miré la pantalla en escritorio oscuro y móvil claro. Encontré y corregí: el ícono de descarga desaparecía con nombres largos, y en proyectos de solo transcripción la guía decía "elige el original (transcript.srt)" |
+
+Defecto encontrado por una prueba: guardar el orden de la cola con un id ajeno dejaba escrito lo anterior (lanzar dentro de una transacción de IndexedDB no la cancela). Ahora valida todo antes de escribir.
+
+### Lo que NO verifiqué en la Fase 6
+
+- **Abrir el XML o el EDL en Premiere, DaVinci Resolve o cualquier editor real.** Formato "validado estructuralmente, pendiente de prueba en editor real".
+- **El encuadre en el XML** (filtro Basic Motion): Apple no documenta las unidades de "center". Es un mejor esfuerzo y está avisado en la interfaz.
+- Exportar un proyecto con video real a 29,97 o con tasa variable de celular: solo con las muestras sintéticas (25 fps) y con transcripciones.
+- Excel abriendo el `.csv` (separador `;` y BOM): elegido por documentación conocida, no probado.
+- Firefox y Safari.
+
+**Sigue pendiente de la Fase 5:** a veces un subtítulo queda con una sola palabra porque la frase no cabe por poco. No lo cambié: el reparto de subtítulos es el mismo del editor, y tocarlo cambia también la vista previa.
+
+### Pruebas manuales en DaVinci Resolve (te las pido)
+
+Usa un proyecto con **un video tuyo** (no una transcripción sola), elige 2 o 3 ideas y en Exportar baja el `.zip`.
+
+1. En Resolve: **Archivo > Importar línea de tiempo**, elige `linea-de-tiempo/<proyecto>.xml`. ¿Se abre sin error? Si pide los medios, reconecta tu video.
+2. ¿La secuencia es **vertical 1080×1920** y a los mismos cuadros por segundo que tu video?
+3. ¿Cada clip **empieza y termina** donde lo dejaste en Tijo? Compara con los tiempos del `.csv`.
+4. ¿El audio y el video de cada clip están **enlazados** (se mueven juntos)?
+5. **Encuadre:** ¿la persona sale encuadrada como en el editor de Tijo, o corrida o con otro zoom? (Es lo menos seguro: cuéntame qué ves.)
+6. Repite con el `.edl` (Archivo > Importar línea de tiempo): ¿mismos cortes?
+7. Importa un `.srt` de `subtitulos/` sobre su clip: ¿coincide con lo que se dice?
+8. Si tu cámara graba con un timecode de inicio que no es 00:00:00:00, ¿los cortes quedan corridos? (Tijo supone que empieza en cero.)
+
+Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las mismas preguntas.
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -283,6 +331,7 @@ Defectos encontrados y corregidos: las ideas ajustadas se ordenaban por el tramo
 | (sin código todavía) | Fase 9: alinear con el audio una transcripción sin tiempos |
 | `src/ui/pages/Settings.tsx` | Fase 7: prueba de conexión de cada proveedor y revisar el texto de privacidad de las claves según la decisión sobre `llm-proxy` |
 | `src/ui/pages/Diagnostics.tsx` | Fase 8: prueba real de ffmpeg.wasm |
+| `src/ui/pages/Export.tsx` | Fase 8: clips MP4 (se muestra "Próximamente"). FCPXML (opcional) sin hacer |
 | `public/_headers` | Fase 7: APIs de IA en `connect-src`; Fase 8: comprobar qué pide ffmpeg.wasm |
 
 ## Notas del entorno
