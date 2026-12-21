@@ -1,0 +1,363 @@
+// Almacenamiento local en IndexedDB (vía `idb`). Todo lo que Tijo guarda vive aquí, en el navegador de
+// la persona: proyectos, transcripciones, ideas, audio extraído, archivos enlazados y ajustes.
+// Nada sale a ningún servidor.
+
+import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { newId } from '@/core/id';
+import {
+  buildProjectFile,
+  prepareImport,
+  type PreparedImport,
+  type TijoProjectFile,
+} from '@/core/project-file';
+import { normalizeSettings, type Settings } from '@/core/settings';
+import {
+  PROJECT_SCHEMA_VERSION,
+  type Idea,
+  type NewProjectInput,
+  type Project,
+  type RawTranscript,
+  type StoredTranscript,
+  type Transcript,
+} from '@/core/types';
+import { getLimits } from '@/plans/limits';
+
+export const DB_NAME = 'tijo';
+/** Versión de la estructura de IndexedDB (almacenes e índices). Se sube al cambiar esa estructura. */
+export const DB_VERSION = 1;
+
+/** Audio extraído de un video (Fase 4). Se guarda para no repetir la extracción. */
+export type StoredAudio = { projectId: string; blob: Blob; sampleRate: number; duration: number };
+
+interface TijoDB extends DBSchema {
+  projects: { key: string; value: Project; indexes: { 'by-updated': string } };
+  transcripts: { key: string; value: StoredTranscript };
+  ideas: { key: string; value: Idea; indexes: { 'by-project': string } };
+  audio: { key: string; value: StoredAudio };
+  /** Archivos enlazados (File System Access), por id de proyecto. */
+  handles: { key: string; value: FileSystemFileHandle };
+  settings: { key: string; value: unknown };
+}
+
+type Db = IDBPDatabase<TijoDB>;
+
+// ---------- Errores ----------
+
+/** Se alcanzó un límite del plan (hoy, el de la beta). */
+export class LimitError extends Error {
+  constructor(
+    readonly limit: 'maxProjects',
+    readonly max: number,
+  ) {
+    super(`Límite alcanzado: ${limit} (${max})`);
+    this.name = 'LimitError';
+  }
+}
+
+export class NotFoundError extends Error {
+  constructor(readonly projectId: string) {
+    super(`No existe el proyecto ${projectId}`);
+    this.name = 'NotFoundError';
+  }
+}
+
+// ---------- Conexión ----------
+
+let connection: Promise<Db> | null = null;
+
+export function getDb(): Promise<Db> {
+  connection ??= openDB<TijoDB>(DB_NAME, DB_VERSION, {
+    upgrade(db, oldVersion) {
+      // Un bloque por versión, en orden. Para la versión 2: `if (oldVersion < 2) { ... }`.
+      if (oldVersion < 1) {
+        const projects = db.createObjectStore('projects', { keyPath: 'id' });
+        projects.createIndex('by-updated', 'updatedAt');
+        db.createObjectStore('transcripts', { keyPath: 'projectId' });
+        const ideas = db.createObjectStore('ideas', { keyPath: 'id' });
+        ideas.createIndex('by-project', 'projectId');
+        db.createObjectStore('audio', { keyPath: 'projectId' });
+        db.createObjectStore('handles');
+        db.createObjectStore('settings');
+      }
+    },
+    terminated() {
+      connection = null;
+    },
+  });
+  return connection;
+}
+
+/** Cierra la conexión (la siguiente llamada la abre de nuevo). Lo usan las pruebas y "borrar todo". */
+export async function closeDb(): Promise<void> {
+  if (!connection) return;
+  const db = await connection;
+  connection = null;
+  db.close();
+}
+
+// ---------- Proyectos ----------
+
+const nowIso = () => new Date().toISOString();
+
+/** Proyectos de más reciente a más antiguo (por última modificación). */
+export async function listProjects(): Promise<Project[]> {
+  const db = await getDb();
+  return (await db.getAllFromIndex('projects', 'by-updated')).reverse();
+}
+
+export async function getProject(id: string): Promise<Project | undefined> {
+  return (await getDb()).get('projects', id);
+}
+
+export type CreateProjectOptions = {
+  /** Archivo enlazado (solo con File System Access). Permite reabrir el video sin volver a elegirlo. */
+  handle?: FileSystemFileHandle;
+  rawTranscript?: RawTranscript;
+};
+
+export async function createProject(
+  input: NewProjectInput,
+  options: CreateProjectOptions = {},
+): Promise<Project> {
+  const db = await getDb();
+  const { maxProjects } = getLimits();
+  const id = newId();
+  const now = nowIso();
+  const project: Project = {
+    id,
+    name: input.name.trim(),
+    createdAt: now,
+    updatedAt: now,
+    schemaVersion: PROJECT_SCHEMA_VERSION,
+    source: { ...input.source, ...(options.handle ? { handleKey: id } : {}) },
+    settings: input.settings,
+    stage: 'created',
+  };
+
+  const tx = db.transaction(['projects', 'transcripts', 'handles'], 'readwrite');
+  // El límite se comprueba dentro de la misma transacción, para que dos altas a la vez no lo superen.
+  if ((await tx.objectStore('projects').count()) >= maxProjects) {
+    throw new LimitError('maxProjects', maxProjects);
+  }
+  await tx.objectStore('projects').add(project);
+  if (options.handle) await tx.objectStore('handles').put(options.handle, id);
+  if (options.rawTranscript) {
+    await tx.objectStore('transcripts').put({ projectId: id, raw: options.rawTranscript });
+  }
+  await tx.done;
+  return project;
+}
+
+/** Cambia campos de un proyecto y actualiza su fecha de modificación. */
+export async function updateProject(
+  id: string,
+  patch: Partial<Pick<Project, 'name' | 'stage' | 'source' | 'settings'>>,
+): Promise<Project> {
+  const db = await getDb();
+  const tx = db.transaction('projects', 'readwrite');
+  const current = await tx.store.get(id);
+  if (!current) throw new NotFoundError(id);
+  const updated: Project = { ...current, ...patch, updatedAt: nowIso() };
+  await tx.store.put(updated);
+  await tx.done;
+  return updated;
+}
+
+export async function renameProject(id: string, name: string): Promise<Project> {
+  const trimmed = name.trim();
+  if (trimmed === '') throw new Error('El nombre no puede estar vacío');
+  return updateProject(id, { name: trimmed });
+}
+
+/** Copia el proyecto con sus ideas, su transcripción y su archivo enlazado. El nombre lo pone quien llama. */
+export async function duplicateProject(id: string, newName: string): Promise<Project> {
+  const db = await getDb();
+  const { maxProjects } = getLimits();
+  const tx = db.transaction(['projects', 'transcripts', 'ideas', 'handles'], 'readwrite');
+  const original = await tx.objectStore('projects').get(id);
+  if (!original) throw new NotFoundError(id);
+  if ((await tx.objectStore('projects').count()) >= maxProjects) {
+    throw new LimitError('maxProjects', maxProjects);
+  }
+
+  const copyId = newId();
+  const now = nowIso();
+  const handle = await tx.objectStore('handles').get(id);
+  const { handleKey: _old, ...source } = original.source;
+  const copy: Project = {
+    ...original,
+    id: copyId,
+    name: newName.trim() || original.name,
+    createdAt: now,
+    updatedAt: now,
+    source: { ...source, ...(handle ? { handleKey: copyId } : {}) },
+  };
+  await tx.objectStore('projects').add(copy);
+  if (handle) await tx.objectStore('handles').put(handle, copyId);
+
+  const transcript = await tx.objectStore('transcripts').get(id);
+  if (transcript) await tx.objectStore('transcripts').put({ ...transcript, projectId: copyId });
+
+  const ideas = await tx.objectStore('ideas').index('by-project').getAll(id);
+  for (const idea of ideas) {
+    await tx.objectStore('ideas').add({ ...idea, id: newId(), projectId: copyId });
+  }
+  await tx.done;
+  return copy;
+}
+
+/** Borra el proyecto y TODO lo suyo (transcripción, ideas, audio, archivo enlazado) en una sola transacción. */
+export async function deleteProject(id: string): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction(['projects', 'transcripts', 'ideas', 'audio', 'handles'], 'readwrite');
+  await tx.objectStore('projects').delete(id);
+  await tx.objectStore('transcripts').delete(id);
+  await tx.objectStore('audio').delete(id);
+  await tx.objectStore('handles').delete(id);
+  let cursor = await tx.objectStore('ideas').index('by-project').openCursor(IDBKeyRange.only(id));
+  while (cursor) {
+    await cursor.delete();
+    cursor = await cursor.continue();
+  }
+  await tx.done;
+}
+
+// ---------- Transcripción, ideas, audio, archivo enlazado ----------
+
+export async function getStoredTranscript(
+  projectId: string,
+): Promise<StoredTranscript | undefined> {
+  return (await getDb()).get('transcripts', projectId);
+}
+
+/** Guarda la transcripción ya interpretada, conservando el texto original si lo había. */
+export async function putParsedTranscript(projectId: string, parsed: Transcript): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction('transcripts', 'readwrite');
+  const current = await tx.store.get(projectId);
+  await tx.store.put({ ...current, projectId, parsed });
+  await tx.done;
+}
+
+export async function listIdeas(projectId: string): Promise<Idea[]> {
+  return (await getDb()).getAllFromIndex('ideas', 'by-project', projectId);
+}
+
+/** Reemplaza todas las ideas de un proyecto. */
+export async function replaceIdeas(projectId: string, ideas: Idea[]): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction('ideas', 'readwrite');
+  let cursor = await tx.store.index('by-project').openCursor(IDBKeyRange.only(projectId));
+  while (cursor) {
+    await cursor.delete();
+    cursor = await cursor.continue();
+  }
+  for (const idea of ideas) await tx.store.put({ ...idea, projectId });
+  await tx.done;
+}
+
+/** Cuántas ideas tiene cada proyecto (para las tarjetas de la lista). */
+export async function countIdeasByProject(): Promise<Record<string, number>> {
+  const db = await getDb();
+  const counts: Record<string, number> = {};
+  const tx = db.transaction('ideas');
+  for await (const cursor of tx.store.index('by-project').iterate()) {
+    counts[cursor.key] = (counts[cursor.key] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export async function putAudio(audio: StoredAudio): Promise<void> {
+  await (await getDb()).put('audio', audio);
+}
+
+export async function getAudio(projectId: string): Promise<StoredAudio | undefined> {
+  return (await getDb()).get('audio', projectId);
+}
+
+export async function getHandle(projectId: string): Promise<FileSystemFileHandle | undefined> {
+  return (await getDb()).get('handles', projectId);
+}
+
+// ---------- Exportar e importar ----------
+
+export async function exportProject(id: string, appVersion?: string): Promise<TijoProjectFile> {
+  const db = await getDb();
+  const tx = db.transaction(['projects', 'transcripts', 'ideas']);
+  const project = await tx.objectStore('projects').get(id);
+  if (!project) throw new NotFoundError(id);
+  const transcript = (await tx.objectStore('transcripts').get(id)) ?? null;
+  const ideas = await tx.objectStore('ideas').index('by-project').getAll(id);
+  return buildProjectFile({ project, transcript, ideas, appVersion, exportedAt: nowIso() });
+}
+
+/** Guarda un proyecto importado (ya validado) con identificadores nuevos. Respeta el límite del plan. */
+export async function importPrepared(prepared: PreparedImport): Promise<Project> {
+  const db = await getDb();
+  const { maxProjects } = getLimits();
+  const tx = db.transaction(['projects', 'transcripts', 'ideas'], 'readwrite');
+  if ((await tx.objectStore('projects').count()) >= maxProjects) {
+    throw new LimitError('maxProjects', maxProjects);
+  }
+  await tx.objectStore('projects').add(prepared.project);
+  if (prepared.transcript) await tx.objectStore('transcripts').put(prepared.transcript);
+  for (const idea of prepared.ideas) await tx.objectStore('ideas').add(idea);
+  await tx.done;
+  return prepared.project;
+}
+
+export async function importProjectFile(file: TijoProjectFile): Promise<Project> {
+  return importPrepared(prepareImport(file, newId, nowIso()));
+}
+
+// ---------- Ajustes ----------
+
+const SETTINGS_KEY = 'app';
+
+export async function getSettings(): Promise<Settings> {
+  return normalizeSettings(await (await getDb()).get('settings', SETTINGS_KEY));
+}
+
+export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+  const db = await getDb();
+  const tx = db.transaction('settings', 'readwrite');
+  const merged = normalizeSettings({
+    ...normalizeSettings(await tx.store.get(SETTINGS_KEY)),
+    ...patch,
+  });
+  await tx.store.put(merged, SETTINGS_KEY);
+  await tx.done;
+  return merged;
+}
+
+/** Borra solo las claves de API; el resto de los ajustes se queda. */
+export async function clearApiKeys(): Promise<Settings> {
+  return saveSettings({ apiKeys: {} });
+}
+
+/** "Borrar todos los datos de Tijo": la base de datos completa y las preferencias de tema e idioma. */
+export async function deleteAllData(): Promise<void> {
+  await closeDb();
+  await deleteDB(DB_NAME);
+  try {
+    for (const key of Object.keys(localStorage).filter((k) => k.startsWith('tijo.'))) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Sin acceso al almacenamiento no hay nada que borrar.
+  }
+}
+
+// ---------- Espacio usado ----------
+
+export type StorageEstimate = { usage: number; quota: number };
+
+export async function getStorageEstimate(): Promise<StorageEstimate | null> {
+  try {
+    const estimate = await navigator.storage.estimate();
+    if (estimate.quota === undefined) return null;
+    return { usage: estimate.usage ?? 0, quota: estimate.quota };
+  } catch {
+    return null;
+  }
+}

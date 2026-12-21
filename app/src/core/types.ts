@@ -1,0 +1,138 @@
+// Tipos del dominio de Tijo. Sin React ni DOM. Son el contrato de lo que se guarda en IndexedDB y de lo
+// que se exporta en `.tijo.json` (documentado en docs/FORMATO_PROYECTO.md).
+
+// ---------- Transcripción ----------
+
+export type Word = { text: string; start: number; end: number; confidence?: number };
+
+export type Segment = {
+  id: string;
+  start: number;
+  end: number;
+  text: string;
+  words: Word[];
+  speaker?: string;
+};
+
+export type Transcript = {
+  language: string;
+  duration: number;
+  segments: Segment[];
+  provider: string;
+  createdAt: string;
+};
+
+/** Transcripción pegada o importada tal cual, antes de interpretarla (TODO(fase 3): parsers SRT/VTT). */
+export type RawTranscript = {
+  text: string;
+  format: 'srt' | 'vtt' | 'txt';
+  fileName?: string;
+};
+
+/** Lo que se guarda por proyecto: el texto original y/o la transcripción ya interpretada. */
+export type StoredTranscript = {
+  projectId: string;
+  raw?: RawTranscript;
+  parsed?: Transcript;
+};
+
+// ---------- Proyecto ----------
+
+/** Versión actual del esquema de `Project`. Se sube al cambiar su forma y se escribe una migración. */
+export const PROJECT_SCHEMA_VERSION = 1;
+
+export const PROJECT_STAGES = ['created', 'audio', 'transcribed', 'ideated', 'done'] as const;
+export const SOURCE_KINDS = ['video', 'audio', 'transcript'] as const;
+export const IDEA_STYLES = ['auto', 'didactic', 'fun', 'opinion', 'stories'] as const;
+export const IDEAS_MODES = ['ai', 'heuristic'] as const;
+export const TRANSCRIPTION_ENGINES = ['local-tiny', 'local-base', 'groq', 'openai'] as const;
+
+export type ProjectStage = (typeof PROJECT_STAGES)[number];
+export type SourceKind = (typeof SOURCE_KINDS)[number];
+export type IdeaStyle = (typeof IDEA_STYLES)[number];
+export type IdeasMode = (typeof IDEAS_MODES)[number];
+export type TranscriptionEngine = (typeof TRANSCRIPTION_ENGINES)[number];
+
+export type ProjectSource = {
+  kind: SourceKind;
+  fileName: string;
+  size: number;
+  duration: number;
+  width?: number;
+  height?: number;
+  fps?: number;
+  /** Clave del `FileSystemFileHandle` guardado en IndexedDB (solo si el navegador lo permite). */
+  handleKey?: string;
+};
+
+export type ProjectSettings = {
+  /** 'auto' o un código de idioma ("es", "en"...). */
+  language: string;
+  minLen: number;
+  maxLen: number;
+  style: IdeaStyle;
+  mode: IdeasMode;
+  engine: TranscriptionEngine;
+  /** Cantidad aproximada de ideas, o 'auto'. */
+  ideaCount: number | 'auto';
+};
+
+export type Project = {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  schemaVersion: number;
+  source: ProjectSource;
+  settings: ProjectSettings;
+  stage: ProjectStage;
+};
+
+/** Lo necesario para crear un proyecto; el resto (id, fechas, etapa) lo pone el almacenamiento. */
+export type NewProjectInput = {
+  name: string;
+  source: Omit<ProjectSource, 'handleKey'>;
+  settings: ProjectSettings;
+};
+
+// ---------- Ideas y edición de clips ----------
+
+export const CAPTION_STYLES = ['clean', 'highlight', 'karaoke'] as const;
+export const CROP_MODES = ['center', 'manual', 'contain'] as const;
+export const CROP_RATIOS = ['9:16', '1:1', '4:5'] as const;
+export const IDEA_STATUSES = ['new', 'favorite', 'selected', 'discarded'] as const;
+export const IDEA_ORIGINS = ['heuristic', 'ai', 'manual'] as const;
+
+export type ClipEdits = {
+  start: number;
+  end: number;
+  crop: {
+    mode: (typeof CROP_MODES)[number];
+    x: number;
+    ratio: (typeof CROP_RATIOS)[number];
+  };
+  captions: {
+    style: (typeof CAPTION_STYLES)[number];
+    fontSize: number;
+    position: number;
+    lines: 1 | 2 | 3;
+    textOverrides?: Record<string, string>;
+  };
+  hookText?: string;
+};
+
+export type Idea = {
+  id: string;
+  projectId: string;
+  start: number;
+  end: number;
+  title: string;
+  hook: string;
+  why: string[];
+  tags: string[];
+  score: number;
+  scoreBreakdown?: Record<string, number>;
+  status: (typeof IDEA_STATUSES)[number];
+  edits?: ClipEdits;
+  origin: (typeof IDEA_ORIGINS)[number];
+};
