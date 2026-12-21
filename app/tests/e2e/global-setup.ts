@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
  */
 export default function globalSetup() {
   const appDir = resolve(import.meta.dirname, '../..');
-  for (const kind of ['corto', 'largo']) {
+  for (const kind of ['corto', 'medio', 'mudo', 'largo']) {
     execFileSync(process.execPath, ['scripts/make-sample-video.mjs', kind], {
       cwd: appDir,
       timeout: 280_000,

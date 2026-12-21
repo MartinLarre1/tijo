@@ -20,11 +20,13 @@ import {
 } from '@/core/types';
 import { useT, type TFunction } from '@/i18n/use-t';
 import { getLimits } from '@/plans/limits';
+import { WHISPER_MODELS, modelForEngine } from '@/providers/transcription/models';
 import { LimitError, createProject, getSettings } from '@/storage/db';
 import { AlertIcon } from '@/ui/components/icons';
 import { DropZone } from '@/ui/components/DropZone';
 import { RichText } from '@/ui/components/RichText';
 import { canRememberFiles } from '@/ui/lib/file-access';
+import { stashFile } from '@/ui/lib/pending-file';
 import { MediaReadError, readMediaMetadata, type MediaMetadata } from '@/ui/lib/media-metadata';
 import { useAsync } from '@/ui/lib/use-async';
 import { usePageTitle } from '@/ui/lib/use-page-title';
@@ -102,7 +104,7 @@ export function Component() {
   const form = {
     name: overrides.name ?? defaultName,
     language: overrides.language ?? 'auto',
-    engine: overrides.engine ?? settings?.transcriptionEngine ?? 'local-tiny',
+    engine: overrides.engine ?? settings?.transcriptionEngine ?? 'local-base',
     ideasMode:
       overrides.ideasMode ??
       (settings && settings.ideasProvider !== 'heuristic' ? 'ai' : 'heuristic'),
@@ -160,8 +162,12 @@ export function Component() {
     }
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  /**
+   * `analyze`: con un video o audio, abre la pantalla de procesamiento y transcribe. `create`: solo crea el
+   * proyecto (para quien ya tiene una transcripción en SRT o VTT y la añade dentro del proyecto).
+   */
+  async function submit(event: FormEvent | null, intent: 'analyze' | 'create' = 'analyze') {
+    event?.preventDefault();
     if (!canSubmit) return;
     setSubmitting(true);
     setError(null);
@@ -192,6 +198,12 @@ export function Component() {
           settings: projectSettings,
         };
         project = await createProject(input, { handle: picked.handle });
+        if (intent === 'analyze') {
+          // El archivo pasa a la pantalla de procesamiento por memoria; allí empieza solo (ver pending-file.ts).
+          stashFile(project.id, picked.file);
+          await navigate(`/app/p/${project.id}/procesando`, { state: { autostart: true } });
+          return;
+        }
       } else {
         input = {
           name: form.name,
@@ -228,13 +240,14 @@ export function Component() {
     ? settings.ideasProvider !== 'heuristic' && Boolean(settings.apiKeys[settings.ideasProvider])
     : false;
   const remoteEngine = form.engine === 'groq' || form.engine === 'openai';
+  const localModel = modelForEngine(form.engine);
 
   return (
     <div className={`${styles.stack} ${styles.narrow}`}>
       <div className={styles.headText}>
         <h1 className={styles.title}>{t('newProject.title')}</h1>
         <p className="lead">{t('newProject.intro')}</p>
-        <p className="muted">{t('newProject.soon')}</p>
+        <p className="muted">{t('newProject.howItWorks')}</p>
       </div>
 
       {/* Sin `noValidate`: el navegador avisa con sus mensajes (accesibles) si un número queda fuera de rango. */}
@@ -422,6 +435,13 @@ export function Component() {
           </div>
         </div>
         {remoteEngine ? <p className="muted">{t('newProject.engine.remoteWarning')}</p> : null}
+        {localModel ? (
+          <p className="muted">
+            {t('newProject.engine.download', {
+              size: formatBytes(WHISPER_MODELS[localModel].downloadBytes.wasm),
+            })}
+          </p>
+        ) : null}
 
         <fieldset className={styles.group}>
           <legend>{t('newProject.fields.mode')}</legend>
@@ -540,16 +560,31 @@ export function Component() {
           </p>
         ) : null}
 
-        {/* Con una transcripción, las ideas se generan al abrir el proyecto (pantalla de ideas).
-            TODO(fase 4): con un video o audio, este botón pasa a "Analizar" y arranca la transcripción. */}
+        {/* Con un video o audio, "Analizar" abre la pantalla de procesamiento y arranca la transcripción.
+            Con una transcripción, las ideas se generan al abrir el proyecto (pantalla de ideas). */}
         <div className={styles.formActions}>
           <button type="submit" className="btn btn-primary btn-lg" disabled={!canSubmit}>
-            {submitting ? t('newProject.creating') : t('newProject.submit')}
+            {submitting
+              ? t('newProject.creating')
+              : mode === 'media'
+                ? t('newProject.analyze')
+                : t('newProject.submit')}
           </button>
+          {mode === 'media' ? (
+            <button
+              type="button"
+              className="btn btn-secondary btn-lg"
+              disabled={!canSubmit}
+              onClick={() => void submit(null, 'create')}
+            >
+              {t('newProject.createOnly')}
+            </button>
+          ) : null}
           <Link className="btn btn-secondary btn-lg" to="/app">
             {t('newProject.cancel')}
           </Link>
         </div>
+        {mode === 'media' ? <p className="muted">{t('newProject.createOnlyHint')}</p> : null}
       </form>
     </div>
   );

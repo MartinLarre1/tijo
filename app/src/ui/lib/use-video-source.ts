@@ -8,7 +8,7 @@ export type VideoSource =
   /** El proyecto no tiene video (solo transcripción). */
   | { status: 'none' }
   | { status: 'loading' }
-  | { status: 'ready'; url: string; fileName: string }
+  | { status: 'ready'; url: string; fileName: string; file: File }
   /** El archivo enlazado existe, pero el navegador necesita un clic para dar permiso. */
   | { status: 'needsPermission' }
   | { status: 'denied' }
@@ -46,7 +46,7 @@ export function useVideoSource(project: Project | undefined): {
     (id: string, file: File) => {
       releaseUrl();
       urlRef.current = URL.createObjectURL(file);
-      publish(id, { status: 'ready', url: urlRef.current, fileName: file.name });
+      publish(id, { status: 'ready', url: urlRef.current, fileName: file.name, file });
     },
     [publish, releaseUrl],
   );

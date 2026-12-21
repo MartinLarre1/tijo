@@ -9,6 +9,12 @@ import {
   type SupportAssessment,
 } from '@/core/browser-support';
 import { formatBytes } from '@/core/format';
+import {
+  WHISPER_CACHE_NAME,
+  WHISPER_MODELS,
+  WHISPER_MODEL_IDS,
+  type WhisperModelId,
+} from '@/providers/transcription/models';
 
 export type CapabilityReport = {
   browser: BrowserInfo;
@@ -21,6 +27,12 @@ export type CapabilityReport = {
   sharedArrayBuffer: boolean;
   crossOriginIsolated: boolean;
   webCodecs: boolean;
+  /** ¿Puede decodificar audio AAC (el de casi todos los MP4 y MOV)? null = no se pudo saber. */
+  aacDecoding: boolean | null;
+  /** Hilos que usará la CPU para transcribir (1 si la página no está aislada entre orígenes). */
+  cpuThreads: number;
+  /** Qué modelos de Whisper ya están guardados en este navegador. null = no se pudo saber. */
+  models: WhisperModelId[] | null;
   opfs: boolean;
   fileAccess: boolean;
   cores: number | null;
@@ -43,6 +55,56 @@ async function detectWebGpu(nav: NavigatorExtras): Promise<boolean | null> {
   }
 }
 
+type AudioDecoderLike = {
+  isConfigSupported(config: {
+    codec: string;
+    sampleRate: number;
+    numberOfChannels: number;
+  }): Promise<{ supported?: boolean }>;
+};
+
+/** Prueba de verdad si el navegador decodifica AAC (no solo si existe la API). */
+async function detectAacDecoding(): Promise<boolean | null> {
+  const decoder = (globalThis as { AudioDecoder?: AudioDecoderLike }).AudioDecoder;
+  if (!decoder) return false;
+  try {
+    const result = await decoder.isConfigSupported({
+      codec: 'mp4a.40.2',
+      sampleRate: 48000,
+      numberOfChannels: 2,
+    });
+    return result.supported === true;
+  } catch {
+    return null;
+  }
+}
+
+/** Modelos de Whisper completos (codificador y decodificador) que ya están en la caché del navegador. */
+async function detectCachedModels(): Promise<WhisperModelId[] | null> {
+  try {
+    if (typeof caches === 'undefined' || !(await caches.has(WHISPER_CACHE_NAME))) return [];
+    const urls = (await (await caches.open(WHISPER_CACHE_NAME)).keys()).map(
+      (request) => request.url,
+    );
+    return WHISPER_MODEL_IDS.filter((id) => {
+      const repo = WHISPER_MODELS[id].repo;
+      const mine = urls.filter((url) => url.includes(repo));
+      return (
+        mine.some((url) => url.includes('encoder_model')) &&
+        mine.some((url) => url.includes('decoder_model'))
+      );
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** ONNX Runtime usa hasta 4 hilos, o la mitad de los núcleos si son menos; sin aislamiento, solo uno. */
+export function estimateCpuThreads(cores: number | null, isolated: boolean): number {
+  if (!isolated) return 1;
+  return Math.min(4, Math.max(1, Math.ceil((cores ?? 2) / 2)));
+}
+
 async function detectStorage(): Promise<CapabilityReport['storage']> {
   try {
     const estimate = await navigator.storage.estimate();
@@ -55,7 +117,12 @@ async function detectStorage(): Promise<CapabilityReport['storage']> {
 
 export async function collectCapabilities(): Promise<CapabilityReport> {
   const nav = navigator as NavigatorExtras;
-  const [webGpu, storage] = await Promise.all([detectWebGpu(nav), detectStorage()]);
+  const [webGpu, storage, aacDecoding, models] = await Promise.all([
+    detectWebGpu(nav),
+    detectStorage(),
+    detectAacDecoding(),
+    detectCachedModels(),
+  ]);
   return {
     browser: parseUserAgent(nav.userAgent),
     userAgent: nav.userAgent,
@@ -66,6 +133,9 @@ export async function collectCapabilities(): Promise<CapabilityReport> {
     sharedArrayBuffer: typeof SharedArrayBuffer === 'function',
     crossOriginIsolated: globalThis.crossOriginIsolated,
     webCodecs: typeof VideoDecoder === 'function',
+    aacDecoding,
+    cpuThreads: estimateCpuThreads(nav.hardwareConcurrency || null, globalThis.crossOriginIsolated),
+    models,
     opfs: typeof nav.storage?.getDirectory === 'function',
     fileAccess: 'showOpenFilePicker' in window,
     cores: nav.hardwareConcurrency || null,
@@ -109,6 +179,9 @@ export function formatReport(report: CapabilityReport): string {
     `WebAssembly: ${yn(report.webAssembly)}`,
     `Web Workers: ${yn(report.workers)}`,
     `WebCodecs: ${yn(report.webCodecs)}`,
+    `Decodificación de audio AAC: ${yn(report.aacDecoding)}`,
+    `Hilos de CPU para transcribir: ${report.cpuThreads}`,
+    `Modelos de Whisper guardados: ${report.models === null ? 'desconocido' : report.models.length > 0 ? report.models.join(', ') : 'ninguno'}`,
     `IndexedDB: ${yn(report.indexedDB)}`,
     `OPFS: ${yn(report.opfs)}`,
     `File System Access: ${yn(report.fileAccess)}`,

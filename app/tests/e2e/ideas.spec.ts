@@ -363,7 +363,7 @@ test.describe('importar y reemplazar la transcripción', () => {
     await page.goto('/app/nuevo');
     await page.locator('input[type="file"]').setInputFiles(SAMPLE_30S);
     await page.getByLabel('Nombre del proyecto').fill('Solo video');
-    await page.getByRole('button', { name: 'Crear proyecto' }).click();
+    await page.getByRole('button', { name: 'Crear sin transcribir' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Solo video' })).toBeVisible();
 
     await expect(page.getByRole('heading', { name: 'Todavía no hay transcripción' })).toBeVisible();
@@ -499,7 +499,7 @@ test.describe('con un video (muestra de 30 s)', () => {
     await page.getByLabel('Nombre del proyecto').fill('Video corto');
     await page.getByLabel('Mínimo (s)').fill('10');
     await page.getByLabel('Máximo (s)').fill('15');
-    await page.getByRole('button', { name: 'Crear proyecto' }).click();
+    await page.getByRole('button', { name: 'Crear sin transcribir' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Video corto' })).toBeVisible();
 
     // Sin File System Access el navegador no recuerda el archivo: hay que elegirlo otra vez.

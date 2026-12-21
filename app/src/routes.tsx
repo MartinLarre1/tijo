@@ -26,9 +26,10 @@ export const router = createBrowserRouter([
               { index: true, lazy: () => import('@/ui/pages/Projects') },
               { path: 'nuevo', lazy: () => import('@/ui/pages/NewProject') },
               { path: 'ajustes', lazy: () => import('@/ui/pages/Settings') },
-              // La pantalla de ideas. TODO(fase 4): una ruta propia `p/:id/procesando` para la transcripción
-              // (hoy el análisis de ideas corre dentro de esta pantalla, con progreso y cancelación).
+              // La pantalla de ideas. El análisis de una transcripción importada corre dentro de ella; la
+              // transcripción de un video o un audio (audio, Whisper, ideas) tiene su propia pantalla.
               { path: 'p/:id', lazy: () => import('@/ui/pages/ProjectView') },
+              { path: 'p/:id/procesando', lazy: () => import('@/ui/pages/Processing') },
               { path: '*', lazy: () => import('@/ui/pages/NotFound') },
             ],
           },

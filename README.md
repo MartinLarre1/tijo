@@ -6,7 +6,7 @@ Creemos juntos. Tijo toma un video largo (podcast, stream, tutorial, vlog, clase
 - **Gratis, sin cuenta, sin tarjeta, sin analítica.** Se despliega en el plan gratuito de Netlify.
 - Solo TypeScript. Sin backend propio (como mucho, una función mínima de Netlify para llamadas a IA).
 
-> Estado: **Fase 3 de 9** (proyectos, transcripción SRT/VTT e ideas sin IA). Mira [`PROGRESS.md`](PROGRESS.md).
+> Estado: **Fase 4 de 9** (proyectos, transcripción SRT/VTT, transcripción de video y audio con Whisper en tu navegador, e ideas sin IA). Mira [`PROGRESS.md`](PROGRESS.md).
 
 ## Cómo correrlo
 
@@ -20,6 +20,8 @@ npm run check      # tipos + lint + formato + pruebas + build
 npm run test:e2e   # pruebas en navegador (usa tu Chrome instalado)
 ```
 
+Con un video o audio, Tijo lo transcribe **en tu navegador** (Whisper): la primera vez descarga el modelo (~80 MB, desde Hugging Face) y queda guardado. Para probar con voz de verdad, en Windows: `node scripts/make-speech-sample.mjs` genera muestras con voz sintética y el texto que dicen, y `set TIJO_E2E_WHISPER=1` + `npm run test:e2e -- tests/e2e/whisper.spec.ts` mide errores de palabras y de tiempos con el **modelo real** (opcional: descarga el modelo en cada corrida).
+
 Para las pruebas e2e hace falta Google Chrome instalado. Si no lo tienes: `set PW_CHANNEL=` y `npx playwright install chromium` (en PowerShell: `$env:PW_CHANNEL=""`).
 
 ## Estructura
@@ -28,11 +30,15 @@ Para las pruebas e2e hace falta Google Chrome instalado. Si no lo tienes: `set P
 brand/        identidad de marca (única fuente de verdad: colores, logos, fuente)
 app/          la aplicación desplegable
   src/core/       lógica pura, sin React ni DOM (lo más probado)
+  src/audio/      lectura del audio por bloques (mediabunny + WebCodecs)
+  src/workers/    workers: lectura de audio y Whisper
+  src/providers/  motores intercambiables (ideas; transcripción)
+  src/storage/    IndexedDB, análisis y procesamiento por bloques con reanudación
   src/ui/         React: páginas, componentes, estado
   src/i18n/       textos es/en
   src/plans/      planes y límites (solo la beta está activa)
   public/_headers cabeceras de seguridad y caché de Netlify (fuente única, CSP incluida)
-  scripts/        sync-brand.mjs: regenera tokens, fuentes, logos e iconos desde brand/
+  scripts/        sync-brand.mjs (marca), make-sample-video.mjs y make-speech-sample.mjs (muestras de prueba)
   tests/          unit (Vitest) y e2e (Playwright + axe)
 docs/         documentación técnica (formato de proyecto, en la Fase 6)
 ```

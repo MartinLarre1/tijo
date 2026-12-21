@@ -33,6 +33,7 @@ import {
   type PreparedTranscript,
 } from '@/storage/analysis';
 import { getProject, getStoredTranscript, listIdeas, updateIdea } from '@/storage/db';
+import { getProcessingState, type ProcessingState } from '@/storage/processing';
 import { GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
 import { IdeaCard } from '@/ui/components/IdeaCard';
 import { PromptDialog } from '@/ui/components/Dialog';
@@ -45,7 +46,14 @@ import { usePageTitle } from '@/ui/lib/use-page-title';
 import { useVideoSource } from '@/ui/lib/use-video-source';
 import styles from './Ideas.module.css';
 
-type Loaded = { project: Project; transcript?: Transcript; hasRaw: boolean; ideas: Idea[] };
+type Loaded = {
+  project: Project;
+  transcript?: Transcript;
+  hasRaw: boolean;
+  ideas: Idea[];
+  /** Trabajo de transcripción a medias (para ofrecer "Reanudar"). */
+  processing: ProcessingState;
+};
 
 type Analysis =
   { kind: 'idle' } | { kind: 'running'; fraction: number; stage: IdeaProgress['stage'] };
@@ -64,8 +72,18 @@ export function Component() {
   const load = useCallback(async (): Promise<Loaded | null> => {
     const project = await getProject(id);
     if (!project) return null;
-    const [stored, ideas] = await Promise.all([getStoredTranscript(id), listIdeas(id)]);
-    return { project, transcript: stored?.parsed, hasRaw: stored?.raw !== undefined, ideas };
+    const [stored, ideas, processing] = await Promise.all([
+      getStoredTranscript(id),
+      listIdeas(id),
+      getProcessingState(id),
+    ]);
+    return {
+      project,
+      transcript: stored?.parsed,
+      hasRaw: stored?.raw !== undefined,
+      ideas,
+      processing,
+    };
   }, [id]);
   const { data, error, reload } = useAsync(load);
 
@@ -129,6 +147,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
   const corpus = useMemo(() => corpusCounts(words, lang), [words, lang]);
   const textOf = useCallback((idea: Idea) => ideaText(idea, words), [words]);
 
+  const isMedia = project.source.kind !== 'transcript';
   const duration = project.source.duration || transcript?.duration || 0;
   const visible = useMemo(() => filterIdeas(ideas, filter, textOf), [ideas, filter, textOf]);
   const best = useMemo(() => bestIdeaId(ideas), [ideas]);
@@ -414,10 +433,45 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
           {!hasTranscript && !running && !data.hasRaw ? (
             <div className={styles.empty}>
               <h2 className={styles.ideaTitle}>{t('projectView.noTranscriptTitle')}</h2>
-              <p className="muted">{t('projectView.noTranscriptText')}</p>
-              <button type="button" className="btn btn-primary" onClick={() => setImportOpen(true)}>
-                {t('projectView.addTranscript')}
-              </button>
+              {isMedia ? (
+                <>
+                  <p className="muted">{t('projectView.noTranscriptMediaText')}</p>
+                  {data.processing.audio !== null || data.processing.transcribedBlocks > 0 ? (
+                    <p className="muted" role="status">
+                      {t('projectView.resumeInfo', {
+                        audio: data.processing.audio?.done ?? 0,
+                        total: data.processing.audio?.total ?? 0,
+                        transcribed: data.processing.transcribedBlocks,
+                      })}
+                    </p>
+                  ) : null}
+                  <div className={styles.headActions}>
+                    <Link className="btn btn-primary" to={`/app/p/${project.id}/procesando`}>
+                      {data.processing.audio !== null || data.processing.transcribedBlocks > 0
+                        ? t('projectView.resumeTranscription')
+                        : t('projectView.transcribe')}
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setImportOpen(true)}
+                    >
+                      {t('projectView.addTranscript')}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="muted">{t('projectView.noTranscriptText')}</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setImportOpen(true)}
+                  >
+                    {t('projectView.addTranscript')}
+                  </button>
+                </>
+              )}
             </div>
           ) : null}
 

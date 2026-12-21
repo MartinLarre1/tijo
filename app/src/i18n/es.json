@@ -12,7 +12,8 @@
     "settings": "Ajustes",
     "project": "Proyecto",
     "notFound": "Página no encontrada",
-    "error": "Algo salió mal"
+    "error": "Algo salió mal",
+    "processing": "Transcribiendo"
   },
   "common": {
     "skipToContent": "Saltar al contenido",
@@ -146,7 +147,7 @@
     },
     "slow": {
       "q": "¿Por qué tarda?",
-      "a": "Porque todo se procesa en tu propio equipo, no en un servidor. Transcribir una hora de video puede tardar varios minutos, más si tu navegador no tiene WebGPU. Tijo muestra el progreso real y puedes pausar y continuar después."
+      "a": "Porque todo se procesa en tu propio equipo, no en un servidor. Transcribir una hora de video puede tardar entre media hora y una hora, según tu procesador (la primera vez se descarga el modelo). Tijo muestra el progreso real y puedes pausar y continuar después."
     },
     "privacy": {
       "q": "¿Mi video se sube a algún lado?",
@@ -256,15 +257,15 @@
       },
       "webGpu": {
         "label": "WebGPU",
-        "note": "Acelera la transcripción local con Whisper."
+        "note": "Tijo lo detecta, pero para transcribir usa la CPU: con tiempos por palabra fue más rápida que la tarjeta gráfica en las pruebas."
       },
       "sharedArrayBuffer": {
         "label": "SharedArrayBuffer",
-        "note": "Permite usar varios hilos en ffmpeg."
+        "note": "Permite usar varios hilos en la CPU para transcribir y, más adelante, en ffmpeg."
       },
       "isolated": {
         "label": "Aislamiento entre orígenes",
-        "note": "Se activará junto con ffmpeg y la transcripción local."
+        "note": "El sitio activa este aislamiento para habilitar varios hilos. Sin él, la transcripción va más lenta."
       },
       "webAssembly": {
         "label": "WebAssembly",
@@ -305,13 +306,29 @@
       "ffmpeg": {
         "label": "Prueba de ffmpeg.wasm",
         "note": "Disponible cuando llegue la exportación de clips MP4."
+      },
+      "audioDecoder": {
+        "label": "Decodificar audio AAC",
+        "note": "Hace falta para leer el audio de casi cualquier MP4 o MOV."
+      },
+      "transcription": {
+        "label": "Transcripción local",
+        "note": "Cómo correrá Whisper en este navegador."
+      },
+      "models": {
+        "label": "Modelos de Whisper guardados",
+        "note": "Se descargan una vez y quedan en tu navegador."
       }
     },
     "value": {
       "browser": "{name} {version}",
       "cores": "{n}",
       "memory": "{n} GB aprox.",
-      "storage": "{free} libres de {total}"
+      "storage": "{free} libres de {total}",
+      "engineCpu": "CPU, hasta {n} hilos",
+      "engineCpuOne": "CPU, un hilo",
+      "modelsNone": "Ninguno todavía",
+      "modelsList": "{list}"
     },
     "copy": "Copiar detalles técnicos",
     "copied": "Copiado",
@@ -407,7 +424,6 @@
   "newProject": {
     "title": "Nuevo proyecto",
     "intro": "Elige un video, un audio o una transcripción. Todo se queda en tu navegador.",
-    "soon": "Si traes una transcripción en SRT o VTT, Tijo propone ideas al abrir el proyecto. La transcripción automática de un video o un audio llega en una fase próxima.",
     "source": {
       "label": "¿Qué quieres usar?",
       "media": "Video o audio",
@@ -466,7 +482,8 @@
       "local-base": "Local: Whisper base (más preciso, más lento)",
       "groq": "Groq (envía el audio a Groq)",
       "openai": "OpenAI (envía el audio a OpenAI)",
-      "remoteWarning": "Con este motor el audio sale de tu navegador y se envía al proveedor. Te pediremos confirmarlo antes de empezar."
+      "remoteWarning": "Con este motor el audio sale de tu navegador y se envía al proveedor. Te pediremos confirmarlo antes de empezar.",
+      "download": "La primera vez se descarga el modelo ({size}) y queda guardado en tu navegador."
     },
     "mode": {
       "heuristic": "Sin IA: reglas locales (no sale nada de tu navegador)",
@@ -484,7 +501,11 @@
     "fileAccessNo": "Tu navegador no permite recordar el archivo: al reabrir el proyecto tendrás que volver a elegir el video.",
     "submit": "Crear proyecto",
     "creating": "Creando…",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "howItWorks": "Con un video o un audio, Tijo lo transcribe en tu navegador y propone ideas. Con una transcripción en SRT o VTT, propone ideas al abrir el proyecto.",
+    "analyze": "Analizar",
+    "createOnly": "Crear sin transcribir",
+    "createOnlyHint": "Usa «Crear sin transcribir» si ya tienes una transcripción en SRT o VTT: la añades dentro del proyecto y te ahorras la transcripción."
   },
   "projectView": {
     "back": "Volver a proyectos",
@@ -496,7 +517,7 @@
     "summaryMany": "{n} ideas encontradas en {duration}",
     "shown": "Mostrando {shown} de {total}",
     "noTranscriptTitle": "Todavía no hay transcripción",
-    "noTranscriptText": "Para proponer ideas, Tijo necesita saber qué se dice y en qué momento. Por ahora puedes traer una transcripción en SRT o VTT. La transcripción automática dentro de tu navegador llega en una fase próxima.",
+    "noTranscriptText": "Para proponer ideas, Tijo necesita saber qué se dice y en qué momento. Trae una transcripción en SRT o VTT.",
     "addTranscript": "Añadir transcripción",
     "replaceTranscript": "Cambiar transcripción",
     "analyzingTitle": "Buscando ideas…",
@@ -520,7 +541,11 @@
     "imported": "Transcripción importada: {n} subtítulos.",
     "analyzeTitle": "La transcripción todavía no se analizó",
     "analyzeText": "Está guardada en este proyecto. Pulsa el botón para buscar ideas en ella.",
-    "analyze": "Buscar ideas"
+    "analyze": "Buscar ideas",
+    "noTranscriptMediaText": "Tijo puede transcribir el audio con Whisper dentro de tu navegador: el video no sale de tu equipo. También puedes traer una transcripción en SRT o VTT.",
+    "transcribe": "Transcribir con Whisper",
+    "resumeTranscription": "Reanudar la transcripción",
+    "resumeInfo": "Hay trabajo guardado: {audio} de {total} bloques de audio y {transcribed} transcritos."
   },
   "ideas": {
     "listLabel": "Ideas del video",
@@ -738,5 +763,79 @@
     "copied": "Copiado",
     "copyError": "No se pudo copiar. Selecciona el texto a mano.",
     "hint": "Los detalles técnicos no incluyen tu video ni tu transcripción."
+  },
+  "processing": {
+    "title": "Transcribir y buscar ideas",
+    "intro": "Tijo lee el audio de tu video, lo transcribe en tu navegador y busca los mejores momentos para Shorts.",
+    "file": "Archivo",
+    "back": "Volver al proyecto",
+    "startTitle": "Antes de empezar",
+    "runningTitle": "Progreso",
+    "privacy": "Tu video no sale de tu navegador: todo se procesa en tu equipo.",
+    "modelNote": "La primera vez se descarga el modelo de transcripción ({size}) y queda guardado en tu navegador. Después no vuelve a bajar.",
+    "howLong": "Puede tardar entre la mitad y lo mismo que dura el video, según tu equipo. Tijo va mostrando el avance real.",
+    "keepOpen": "Deja esta pestaña abierta mientras trabaja. Si sales, el trabajo se pausa y lo que ya se hizo queda guardado.",
+    "start": "Empezar",
+    "resume": "Reanudar",
+    "retry": "Reintentar",
+    "resumeNote": "Ya hay trabajo guardado: {audio} de {total} bloques de audio extraídos y {transcribed} bloques transcritos. Continúa donde quedó.",
+    "discard": "Descartar lo avanzado",
+    "findingFile": "Buscando el archivo del video…",
+    "pickAnother": "Elige otro archivo",
+    "overall": "Progreso total",
+    "stage": {
+      "read": "Leer el archivo",
+      "audio": "Extraer el audio",
+      "transcribe": "Transcribir con Whisper",
+      "segment": "Buscar frases",
+      "score": "Puntuar las ideas",
+      "done": "Listo"
+    },
+    "state": {
+      "done": "Hecho",
+      "current": "En curso",
+      "pending": "Pendiente"
+    },
+    "download": "Descargando el modelo: {loaded} de {total}",
+    "resumed": "Se retomó el trabajo guardado: {audio} bloques de audio y {transcribed} transcritos, de {total}.",
+    "device": {
+      "gpu": "Transcribiendo con la tarjeta gráfica.",
+      "cpu": "Transcribiendo con la CPU ({threads} hilos).",
+      "cpuOne": "Transcribiendo con la CPU (un solo hilo)."
+    },
+    "audioDone": "Audio transcrito: {done} de {total}",
+    "elapsed": "Tiempo transcurrido: {time}",
+    "eta": {
+      "calculating": "Calculando el tiempo que falta…",
+      "less": "Falta menos de un minuto.",
+      "minutes": "Faltan unos {minutes} min (se ajusta mientras avanza).",
+      "hours": "Faltan unas {hours} h {minutes} min (se ajusta mientras avanza)."
+    },
+    "pause": "Pausar y continuar después",
+    "cancel": "Cancelar",
+    "pausedTitle": "En pausa.",
+    "pausedText": "Lo que ya se hizo quedó guardado: puedes continuar cuando quieras.",
+    "discardTitle": "¿Descartar lo avanzado?",
+    "discardText": "Se borra el audio extraído y lo transcrito de este proyecto, y habrá que empezar de cero. Si solo quieres parar un rato, usa «Pausar y continuar después».",
+    "discardConfirm": "Descartar",
+    "failed": {
+      "title": "No se pudo terminar",
+      "noAudio": "Este archivo no tiene audio, así que no hay nada que transcribir.",
+      "cannotDecode": "Tu navegador no sabe decodificar el audio de este archivo. Prueba con Chrome o Edge actualizados, o convierte el audio a AAC o MP3.",
+      "codec": "Códec del audio: {codec}",
+      "unreadable": "No se pudo leer el archivo. Puede estar dañado o ser de un formato que Tijo no entiende.",
+      "wrongFile": "Este no es el archivo con el que se creó el proyecto (el tamaño es distinto). Elige el original.",
+      "engineUnavailable": "Este motor de transcripción (Groq u OpenAI) todavía no está disponible. Puedes usar Whisper local, que corre en tu navegador.",
+      "noSpeech": "No se oyó ninguna palabra. Si el video sí tiene voz, crea el proyecto otra vez eligiendo el idioma del audio.",
+      "notMedia": "Este proyecto es solo una transcripción: no hay audio que procesar."
+    },
+    "useLocal": "Usar Whisper local",
+    "error": {
+      "title": "Algo salió mal mientras se procesaba",
+      "text": "Lo que ya se había hecho quedó guardado. Puedes copiar los detalles técnicos para reportarlo y reintentar."
+    },
+    "copyDetails": "Copiar detalles técnicos",
+    "copied": "Detalles copiados.",
+    "copyFailed": "No se pudo copiar. Selecciona el texto a mano."
   }
 }

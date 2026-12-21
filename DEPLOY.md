@@ -56,11 +56,13 @@ Nunca pongas claves de API en variables de entorno de Tijo: cada persona escribe
 ## Después de publicar
 
 1. Abre la URL en Chrome y en el móvil.
-2. En `/ayuda/diagnostico` comprueba que todo se detecta bien.
+2. En `/ayuda/diagnostico` comprueba que todo se detecta bien (en especial *Aislamiento entre orígenes*: con él, la transcripción usa varios hilos). Luego prueba una transcripción con un video corto.
 3. Comparte la URL y mira *Usage & billing* de vez en cuando para ver cuántos créditos llevas.
 
 ## Si algo falla
 
 - El build dice que falta Node: Netlify lee `app/.nvmrc` (Node 24).
 - Las rutas como `/planes` dan 404 al recargar: la redirección SPA está en `app/netlify.toml`; confirma que *Base directory* es `app`.
-- Un recurso no carga y la consola menciona "Content Security Policy": la CSP vive en `app/public/_headers`; las fases 4 y 7 añadirán los dominios que haga falta.
+- Un recurso no carga y la consola menciona "Content Security Policy": la CSP vive en `app/public/_headers`; la Fase 4 ya admite Hugging Face (modelos de Whisper) y la Fase 7 añadirá las APIs de IA.
+- **El despliegue rechaza un archivo por pesado (Fase 4):** el `.wasm` de ONNX Runtime (`dist/assets/ort-wasm-simd-threaded.asyncify-*.wasm`) pesa **27 MB** (6,8 MB comprimido). Netlify no documenta un tope por archivo y su personal solo *recomienda* no pasar de 10 MB, así que **no pude comprobar que lo acepte** sin desplegar. Si falla, escríbeme el mensaje exacto: el plan B es el build `jspi` (16,8 MB, solo Chrome 137+) o servir ese archivo desde otro sitio gratuito.
+- **La transcripción no arranca en producción:** abre `/ayuda/diagnostico` y confirma que *Aislamiento entre orígenes* y *SharedArrayBuffer* dicen "Sí". Si dicen "No", las cabeceras `Cross-Origin-Opener-Policy` y `Cross-Origin-Embedder-Policy` de `app/public/_headers` no se están aplicando.

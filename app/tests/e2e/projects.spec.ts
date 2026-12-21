@@ -86,7 +86,7 @@ test.describe('video de prueba (30 s)', () => {
     await expect(page.getByLabel('Nombre del proyecto')).toHaveValue('test-30s');
 
     await page.getByLabel('Nombre del proyecto').fill('Mi primer video');
-    await page.getByRole('button', { name: 'Crear proyecto' }).click();
+    await page.getByRole('button', { name: 'Crear sin transcribir' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Mi primer video' })).toBeVisible();
     await expect(page.getByText('Video · test-30s.mp4')).toBeVisible();
 
@@ -106,7 +106,7 @@ test.describe('video de prueba (30 s)', () => {
       buffer: Buffer.from('%PDF-1.4'),
     });
     await expect(page.getByRole('alert')).toContainText('Tu navegador no puede leer este archivo');
-    await expect(page.getByRole('button', { name: 'Crear proyecto' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Analizar' })).toBeDisabled();
   });
 
   test('soltar una transcripción en la zona cambia a la pestaña de transcripción', async ({
@@ -135,7 +135,7 @@ test.describe('límite de duración de la beta (130 min)', () => {
     await expect(page.getByRole('alert')).toContainText(
       'Este video dura 130 min y la beta permite hasta 120 min',
     );
-    await expect(page.getByRole('button', { name: 'Crear proyecto' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Analizar' })).toBeDisabled();
   });
 });
 

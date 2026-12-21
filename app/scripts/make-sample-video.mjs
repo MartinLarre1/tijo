@@ -1,9 +1,11 @@
 // Genera videos de prueba SINTÉTICOS (patrón de colores + tono) con el ffmpeg instalado en tu equipo.
 // Sirven para las pruebas e2e y no usan material con derechos de autor. Se guardan en `samples/`.
 //
-// Uso:  node scripts/make-sample-video.mjs [corto|largo]
+// Uso:  node scripts/make-sample-video.mjs [corto|medio|largo|mudo]
 //   corto -> samples/test-30s.mp4   (30 s, 640x360: es el que usan las pruebas normales)
+//   medio -> samples/test-11min.mp4 (11 min de baja resolución: 3 bloques de audio, para pausar y reanudar)
 //   largo -> samples/test-130min.mp4 (130 min de baja resolución: supera el límite de la beta)
+//   mudo  -> samples/test-mute-5s.mp4 (5 s, SIN pista de audio: para probar el error "no tiene audio")
 //
 // Sin ffmpeg en el PATH no hace nada (sale con código 0) y las pruebas que lo necesitan se omiten.
 
@@ -17,6 +19,9 @@ const samples = join(root, 'samples');
 
 const PRESETS = {
   corto: { file: 'test-30s.mp4', seconds: 30, size: '640x360', rate: 25 },
+  // 11 min = 3 bloques de audio (300 + 300 + 60 s): sirve para probar pausar y reanudar entre bloques.
+  medio: { file: 'test-11min.mp4', seconds: 11 * 60, size: '160x90', rate: 1 },
+  mudo: { file: 'test-mute-5s.mp4', seconds: 5, size: '320x180', rate: 10, audio: false },
   // A 1 fps y 160x90 son pocos fotogramas: se codifica en segundos y pesa poco.
   largo: { file: 'test-130min.mp4', seconds: 130 * 60, size: '160x90', rate: 1 },
 };
@@ -54,10 +59,9 @@ const run = spawnSync(
     'lavfi',
     '-i',
     `testsrc=size=${preset.size}:rate=${preset.rate}`,
-    '-f',
-    'lavfi',
-    '-i',
-    'sine=frequency=440:sample_rate=44100',
+    ...(preset.audio === false
+      ? []
+      : ['-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100']),
     '-t',
     String(preset.seconds),
     '-c:v',
@@ -68,11 +72,7 @@ const run = spawnSync(
     '35',
     '-pix_fmt',
     'yuv420p',
-    '-c:a',
-    'aac',
-    '-b:a',
-    '32k',
-    '-shortest',
+    ...(preset.audio === false ? ['-an'] : ['-c:a', 'aac', '-b:a', '32k', '-shortest']),
     temporary,
   ],
   { stdio: 'inherit' },

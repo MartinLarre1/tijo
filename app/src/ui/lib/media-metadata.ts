@@ -1,6 +1,7 @@
 // Lee duración, resolución y una miniatura de un video o audio, sin subirlo a ningún lado: usa un
 // <video>/<audio> del propio navegador sobre una URL local (blob:) del archivo.
-// TODO(fase 4): los fotogramas por segundo (fps) no se pueden leer así; se detectarán con ffmpeg/mediabunny.
+// Los fotogramas por segundo (fps) no se pueden leer así: se miden después, al procesar el video (mediabunny, en
+// `audio/extract.ts`), y se guardan en el proyecto (`storage/processing.ts`).
 
 export type MediaMetadata = {
   duration: number;

@@ -9,7 +9,7 @@
 | 1. Base, marca y páginas estáticas | **Hecha y verificada** (`npm run check` en verde; 108 pruebas unitarias + 85 e2e, estables en corridas repetidas) |
 | 2. Datos y proyectos | **Hecha y verificada** (`npm run check` en verde; 211 unitarias + 123 e2e, 2 corridas completas seguidas sin fallos) |
 | 3. Transcripción y segmentación (sin IA) | **Hecha y verificada con un guion sintético** (`npm run check` en verde; 377 unitarias + 150 e2e, 2 corridas completas seguidas sin fallos). **La calidad de las ideas con habla real no está verificada** (ver "Lo que NO verifiqué en la Fase 3") |
-| 4. Audio y Whisper local | Pendiente |
+| 4. Audio y Whisper local | **Hecha y verificada con voz sintética y con el modelo real** (`npm run check` en verde; 523 unitarias + 163 e2e, 2 corridas completas seguidas sin fallos; otros 2 e2e con el modelo real son opcionales). **Con voz humana, con videos de una hora y en un Netlify real no está verificada** (ver "Lo que NO verifiqué en la Fase 4") |
 | 5. Editor de clip | Pendiente |
 | 6. Exportación | Pendiente |
 | 7. IA opcional | Pendiente |
@@ -162,6 +162,67 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 4. Prueba los atajos (J, K, F, E, D, Espacio, ?) y, en el móvil o con la ventana angosta, que el video quede arriba.
 5. Si tienes un SRT de YouTube con subtítulos automáticos, impórtalo: no debería salir texto repetido.
 
+## Fase 4: qué está hecho
+
+- **Lectura del audio por bloques** (`src/audio/`, `src/workers/audio.worker.ts`): mediabunny + WebCodecs sobre `File.slice` (nunca el archivo entero en memoria), mezcla a mono, remuestreo propio a 16 kHz, bloques de 5 min con 2 s de solape, y la **energía del audio** (RMS cada 0,1 s) que ahora entra al puntaje de las ideas. También mide los fotogramas por segundo del video.
+- **Whisper local en un worker** (`src/workers/whisper.worker.ts`, `src/providers/transcription/`): transformers.js 4.3.2 con `whisper-tiny/base_timestamped` (tiempos **por palabra**), ONNX Runtime servido desde tu propio sitio (sin CDN), progreso real por ventana de 30 s, cancelación, **detección de idioma con el propio modelo** y corrección del retraso de los tiempos. Por defecto `base` y CPU con 4 hilos.
+- **Cabeceras**: COOP `same-origin` + COEP `require-corp` (activan `SharedArrayBuffer` y los hilos), CSP con `'wasm-unsafe-eval'` y solo Hugging Face como origen externo para conectarse.
+- **Pantalla `/app/p/:id/procesando`**: las 6 etapas con avance real, progreso total, tamaño y descarga del modelo, tiempo transcurrido y **estimación del tiempo que falta medida** (no inventada), **Pausar y continuar después**, **Cancelar** (con confirmación; descarta) y **Reanudar** (también tras recargar o cerrar la pestaña). Errores explicados en palabras simples, con "Reintentar" y "Copiar detalles técnicos".
+- **Guardado por bloques con reanudación** (IndexedDB v2, con migración desde la v1): cada bloque de audio y cada bloque transcrito se guarda al terminarlo; reanudar continúa sin repetir nada y solo mezcla lo compatible. Las ideas siguen confirmándose de una sola vez.
+- **Nuevo proyecto**: "Analizar" (con un video o audio) abre el procesamiento y empieza solo; "Crear sin transcribir" conserva el camino de traer tu propio SRT/VTT. La pantalla de ideas ofrece "Transcribir con Whisper" o "Reanudar la transcripción".
+- **Diagnóstico**: ahora dice con pruebas reales si el aislamiento está activo, si el navegador decodifica AAC, con cuántos hilos transcribirá y qué modelos ya están guardados (además de WebGPU y SharedArrayBuffer).
+- Eslogan **"Creemos juntos"** (commit aparte).
+
+### Qué verifiqué y cómo (2026-12-21)
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run check` | Verde. **523 pruebas unitarias** (37 archivos); el paquete de la landing pesa 126,5 KB gzip (presupuesto 250). Los workers y el `.wasm` salen aparte (audio.worker 392 KB, whisper.worker 551 KB, wasm 26,9 MB) y solo se cargan al procesar |
+| Pruebas unitarias nuevas (146) | Remuestreo contra tonos (frecuencia y volumen conservados; 12 kHz atenuado > 40 dB), PCM, bloques, energía (percentil, empates, curva plana), ventanas de Whisper, mapeo de palabras con corrección, fusión de bloques (dedupe en el corte, limpieza, frases), IndexedDB v2 incluida la **migración desde una base v1 reconstruida**, la guardia que solo acepta el bloque que toca, y el **orquestador con dobles**: de punta a punta, reanudar tras un fallo, cancelar a mitad de bloque, archivo equivocado, motor distinto, detección de idioma (una vez, no al reanudar, con respaldo), etapas en orden. La lectura de audio se prueba con **WAV reales** (44,1 y 48 kHz, estéreo, bloques con margen, cancelación) |
+| Mutaciones | 5 sobre el orquestador. Dos pasaban desapercibidas con mis primeras pruebas (la comprobación de la duración al reutilizar el audio, y guardar todas las palabras del bloque en vez del núcleo): cerré ambos huecos y ahora fallan. Y quitar la detección de idioma hace fallar 2 pruebas |
+| e2e en Chrome real | **163 pasan** (13 de procesamiento nuevos; antes eran 150), en **dos corridas completas seguidas sin fallos**; las dos pruebas con el modelo real se omiten salvo con `TIJO_E2E_WHISPER`. Procesan **audio real con WebCodecs** y el resto de la aplicación real, con un worker de Whisper **falso** inyectado interceptando la petición del script (la aplicación no tiene "modo de prueba"). Cubren: de punta a punta (11 min = 3 bloques), las seis etapas y la descarga del modelo, **pausar y reanudar sin repetir**, cancelar (con arrepentimiento y descarte), salir de la pantalla, **recargar y reanudar con archivo equivocado y luego el correcto**, motor remoto no disponible → "Usar Whisper local", video **sin audio**, archivo roto, "Crear sin transcribir", aislamiento (`crossOriginIsolated`) y 0 errores de CSP, móvil sin desbordamiento, y axe (trabajando, en reposo, con error y en tema claro) |
+| **Prueba con el modelo REAL, en la aplicación real** (opcional, `TIJO_E2E_WHISPER=1`) | **60 s** de voz sintética en español con "Autodetectar": idioma `es` detectado por el modelo, 152 de 152 palabras, **11,8 % erróneas**, inicio de palabra con error mediano **+0,010 s** y p90 **0,115 s**. **5 min** (2 bloques): 816 de 819 palabras, **6,2 % erróneas**, mediana **−0,005 s**, p90 **0,105 s**; todo el proceso (descarga del modelo, detección, audio, transcripción) en **2 min**. En ambos, **0 errores de CSP/CORS/COEP** con los workers, ONNX Runtime y el modelo cargando de verdad |
+| Mediciones comparativas (voz sintética, esta máquina) | Ver `DECISIONS.md`: `base` en CPU 1,9× tiempo real y ~10 % de error; `tiny` en CPU 3,3× pero 20–26 % de error; **la GPU fue 4,9 veces más lenta** que la CPU con tiempos por palabra; sin aislamiento (1 hilo) 1,3× |
+| Revisión visual en Chrome real | Vi capturas de: nuevo proyecto con el aviso del modelo, descargando el modelo, transcribiendo (con tiempo restante), móvil, reposo con trabajo guardado, error en tema claro, pantalla de ideas ofreciendo reanudar, y el diagnóstico. Corrijo: el aviso de error tenía el título, el texto y el botón pegados |
+
+### Defectos encontrados durante la fase (todos corregidos, con prueba)
+
+| Defecto | Cómo se encontró | Qué lo cubre |
+|---|---|---|
+| **Sin idioma, transformers.js fuerza inglés** (no detecta): con voz en español el texto salía como galimatías, **99 % de palabras erróneas**. El modo "Autodetectar" es el predeterminado | **La prueba con el modelo real**; mis pruebas con dobles no podían verlo | Detección con el propio modelo + respaldo al idioma de la interfaz; pruebas del orquestador y la prueba real (exige `es`) |
+| Los tiempos por palabra de Whisper llegan **0,17 s (base) a 0,33 s (tiny) tarde**: cortar en `word.start` se comía el comienzo de la palabra | Voz sintética con el inicio real de cada palabra, **verificado contra el propio audio** (el inicio de SAPI coincide con el real con 0,005 s) | Corrección por modelo; la prueba real exige error mediano < 0,1 s |
+| El pipeline no permite saber el avance (decodifica varias veces por ventana) | Conté 6 eventos para 3 ventanas | Ventanas de 30 s propias, una llamada por ventana |
+| La GPU era 4,9× más lenta que la CPU; `tiny` en CPU se equivoca 20–26 % | Mediciones reales (60 s y 5 min) | CPU y `base` por defecto |
+| Un `vite preview` huérfano servía la CSP vieja (lee `_headers` solo al arrancar) | Vi el proceso antes de probar COOP/COEP | Lo detuve por su PID; anotado |
+| El `state: {autostart}` del historial **sobrevive a una recarga**: al recargar y elegir otro archivo arrancaba solo con el equivocado | e2e | Solo arranca solo si el archivo llegó en memoria desde "Nuevo proyecto" |
+| El archivo enlazado se resuelve después y podía **pisar** el que la persona acababa de elegir | Razonando el flujo antes de escribir la prueba | El archivo elegido vive en el estado de la pantalla |
+| La línea "Transcribiendo con la CPU (4 hilos)" desaparecía al llegar el siguiente aviso de progreso | e2e | Se recuerda aparte |
+| Empates en el percentil de energía: un clip silencioso salía en el percentil 59 | Prueba unitaria | Rango medio de los empates |
+| Mis pruebas no cubrían dos mutaciones del orquestador | Mutaciones | Pruebas añadidas |
+| El worker **falso** no conocía el mensaje de detección de idioma y la pantalla terminaba en "Algo salió mal" | Una captura de pantalla que no salía | Actualicé el doble y repetí todo |
+| Las pruebas antiguas que creaban proyectos con video ya no tenían su botón | La suite completa | "Crear sin transcribir" (que además conserva el camino de traer tu SRT/VTT) |
+
+### Lo que NO verifiqué en la Fase 4
+
+- **Voz humana real.** Todo lo medido es voz sintética de Windows (más limpia que una persona, un micrófono y una habitación): es una cota **optimista**. La corrección del retraso (0,17 s con `base`) está calibrada con **una sola fuente**; con tu voz puede sobrar o faltar algo.
+- **Videos largos de verdad.** Medí 5 min de voz. Para una hora, la velocidad medida (~2× tiempo real en esta máquina) da ~30 min, pero **no corrí una hora entera**. Tampoco el uso de memoria y de almacenamiento (el audio de 2 h son ~230 MB en IndexedDB).
+- **El despliegue en Netlify.** El `.wasm` de ONNX Runtime pesa 27 MB y Netlify solo *recomienda* ≤ 10 MB por archivo (no hay tope documentado): **no sé si lo acepta**. Mira `DEPLOY.md`.
+- **Firefox y Safari** (WebCodecs/AAC, `SharedArrayBuffer`, workers de módulo y COEP): solo probé Chrome 159.
+- **Contenedores y códecs distintos de MP4/AAC.** MOV, MKV, WebM, MP3, M4A y FLAC los soporta mediabunny, pero probé en el navegador solo MP4/AAC (y WAV en Node). Un códec que Chrome no decodifique (AC-3, DTS) está cubierto por el mensaje de error y su prueba con dobles, no con un archivo real.
+- **Idiomas distintos del español.** El código es el mismo, pero solo vi detectar y transcribir español real; inglés lo cubre la lógica, no una prueba con modelo.
+- **Cortar la red o cancelar durante la descarga del modelo**, la **GPU en otros equipos**, el **Wake Lock** (que la pantalla no se apague) y **cerrar la pestaña de verdad** a mitad (recargar sí lo probé).
+- Un lector de pantalla real, un móvil real, y la reconexión real del video (File System Access), igual que en las fases anteriores.
+
+### Pruebas manuales que te pido (Fase 4, en Chrome o Edge)
+
+1. **La más importante:** crea un proyecto con **un video tuyo, con tu voz, de 5 a 10 minutos**, y pulsa "Analizar". ¿Las palabras están bien? ¿Los cortes de las ideas empiezan donde la persona empieza a hablar (sin comerse el inicio)? Dime cuántos errores ves y, si los inicios te parecen adelantados o atrasados, cuánto: ajusto `timeShiftSeconds` en `providers/transcription/models.ts`.
+2. A mitad de una transcripción **cierra la pestaña** y vuelve a abrir Tijo: el proyecto debería ofrecer "Reanudar la transcripción" y seguir sin repetir.
+3. Prueba con un **video de una hora**: ¿cuánto tarda de verdad? ¿La pantalla se mantiene fluida? Dime el tiempo y el procesador.
+4. Prueba un **MOV, MKV o WebM** tuyo: ¿se lee el audio?
+5. **Despliega en Netlify** (`DEPLOY.md`): ¿acepta el `.wasm` de 27 MB? Y en `/ayuda/diagnostico`, ¿dice "Sí" el aislamiento entre orígenes?
+6. Si usas Firefox o Safari, abre `/ayuda/diagnostico` y cuéntame qué dice.
+7. Para repetir las mediciones con el modelo real: `node scripts/make-speech-sample.mjs` y luego `set TIJO_E2E_WHISPER=long` + `npm run test:e2e -- tests/e2e/whisper.spec.ts` (dentro de `app/`).
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -172,19 +233,15 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 - Un lector de pantalla real (NVDA, VoiceOver). axe es una comprobación automática, no la sustituye.
 - Lighthouse (queda para la Fase 9).
 - Un despliegue real en Netlify. Solo validé la configuración con sus analizadores. No verifiqué que `tijo.netlify.app` esté libre.
-- COOP/COEP y `crossOriginIsolated`: diferidos a las fases 4/8 (ver `DECISIONS.md`).
 
 ## Registro de `TODO(fase N)`
 
 | Dónde | Qué falta |
 |---|---|
-| `src/routes.tsx` | Fase 4: ruta propia `p/:id/procesando` para la transcripción de un video (el análisis de ideas corre hoy dentro de `/app/p/:id`) |
 | `src/ui/components/IdeaCard.tsx` | Fase 5: editar el recorte (inicio/fin, encuadre) y dividir una idea en dos |
-| `src/ui/pages/NewProject.tsx` | Fase 4: con un video o audio, el botón "Crear proyecto" pasará a "Analizar" y arrancará la transcripción (con una transcripción pegada ya se analiza al abrir el proyecto) |
-| `src/ui/lib/media-metadata.ts` | Fase 4: detectar los fotogramas por segundo (fps) con ffmpeg/mediabunny |
 | `src/ui/pages/Settings.tsx` | Fase 7: prueba de conexión de cada proveedor y revisar el texto de privacidad de las claves según la decisión sobre `llm-proxy` |
 | `src/ui/pages/Diagnostics.tsx` | Fase 8: prueba real de ffmpeg.wasm |
-| `public/_headers` | Fase 4: dominios de Hugging Face en `connect-src`; Fase 4/8: `'wasm-unsafe-eval'` y COOP/COEP; Fase 7: APIs de IA en `connect-src` |
+| `public/_headers` | Fase 7: APIs de IA en `connect-src`; Fase 8: comprobar qué pide ffmpeg.wasm |
 
 ## Notas del entorno
 

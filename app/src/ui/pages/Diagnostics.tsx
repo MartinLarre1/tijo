@@ -20,6 +20,9 @@ type RowId =
   | 'webAssembly'
   | 'workers'
   | 'webCodecs'
+  | 'audioDecoder'
+  | 'transcription'
+  | 'models'
   | 'cores'
   | 'memory'
   | 'storage'
@@ -57,6 +60,14 @@ function buildGroups(r: CapabilityReport, t: TFunction): Group[] {
         { id: 'sharedArrayBuffer', status: flag(r.sharedArrayBuffer) },
         { id: 'isolated', status: flag(r.crossOriginIsolated) },
         { id: 'webCodecs', status: flag(r.webCodecs) },
+        { id: 'audioDecoder', status: flag(r.aacDecoding) },
+        {
+          id: 'transcription',
+          text:
+            r.cpuThreads > 1
+              ? t('diagnostics.value.engineCpu', { n: r.cpuThreads })
+              : t('diagnostics.value.engineCpuOne'),
+        },
         {
           id: 'cores',
           text: r.cores === null ? undefined : t('diagnostics.value.cores', { n: r.cores }),
@@ -83,6 +94,18 @@ function buildGroups(r: CapabilityReport, t: TFunction): Group[] {
               })
             : undefined,
           status: r.storage ? undefined : 'unknown',
+        },
+        {
+          id: 'models',
+          text:
+            r.models === null
+              ? undefined
+              : r.models.length === 0
+                ? t('diagnostics.value.modelsNone')
+                : t('diagnostics.value.modelsList', {
+                    list: r.models.map((id) => `Whisper ${id}`).join(', '),
+                  }),
+          status: r.models === null ? 'unknown' : undefined,
         },
         { id: 'indexedDB', status: flag(r.indexedDB) },
         { id: 'opfs', status: flag(r.opfs) },

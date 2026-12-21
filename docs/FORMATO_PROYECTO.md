@@ -42,14 +42,14 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
       "minLen": 20, "maxLen": 60,    // duración de los Shorts, en segundos
       "style": "auto",               // auto | didactic | fun | opinion | stories
       "mode": "heuristic",           // heuristic (sin IA) | ai
-      "engine": "local-tiny",        // local-tiny | local-base | groq | openai
+      "engine": "local-base",        // local-tiny | local-base | groq | openai
       "ideaCount": "auto"            // "auto" o un número entre 1 y 200
     }
   },
   "transcript": {                    // o null si el proyecto aún no tiene
     "raw": { "text": "…", "format": "srt", "fileName": "charla.srt" },   // opcional
     "parsed": {                      // opcional: la transcripción interpretada, con tiempos
-      "language": "es", "duration": 4324, "provider": "import-srt", "createdAt": "…",
+      "language": "es", "duration": 4324, "provider": "import-srt", "createdAt": "…",   // "import-srt", "import-vtt" o "local-whisper-tiny" / "local-whisper-base"
       "wordTimings": "estimated",    // opcional: "exact" (los dio el motor) o "estimated" (ver abajo). Ausente = exact
       "segments": [
         { "id": "s1", "start": 0, "end": 3, "text": "Hola a todos.", "speaker": "…",
@@ -76,6 +76,14 @@ Todos los tiempos están en **segundos**. Las ideas no llevan `projectId` en el 
 ### Tiempos de palabra estimados (`wordTimings`)
 
 Una transcripción importada de un SRT o VTT solo trae tiempos por subtítulo (cue), no por palabra. Tijo reparte la duración de cada cue entre sus palabras según su largo y marca la transcripción con `"wordTimings": "estimated"`. Sirve para ubicar ideas y mostrar el texto, pero un corte a mitad de cue puede errar por décimas de segundo. Las transcripciones de Whisper (Fase 4) traen tiempos reales y no llevan la marca.
+
+### Transcripciones hechas por Whisper local
+
+Una transcripción que Tijo hizo con Whisper **no tiene `raw`** (no hay un texto original que conservar), su `provider` es `local-whisper-tiny` o `local-whisper-base`, y sus tiempos por palabra son **exactos** (`wordTimings` ausente). Los tiempos ya llevan la corrección de retraso del modelo (ver `DECISIONS.md`, Fase 4).
+
+### Lo que el archivo NO lleva de la Fase 4
+
+El **audio extraído** (16 kHz en bloques de 5 min, ~115 MB por hora), la **curva de energía** y los **bloques transcritos a medias** son datos de trabajo de este navegador (IndexedDB): no se exportan. Al importar el proyecto en otro navegador hay que volver a elegir el video, y como no hay curva de energía el criterio de energía del puntaje no suma ni resta hasta que se vuelva a procesar el video. Lo que sí va es la transcripción terminada y las ideas.
 
 ### Razones y etiquetas (`why` y `tags`)
 

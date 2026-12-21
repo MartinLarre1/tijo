@@ -1,6 +1,6 @@
 # Componentes de terceros y licencias
 
-Licencias leídas del `package.json` de cada paquete instalado el 2026-12-20. Se actualizará en cada fase que añada dependencias (Whisper local, ffmpeg.wasm, etc.).
+Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-12-20; Fase 4: 2026-12-21). Se actualizará en cada fase que añada dependencias (ffmpeg.wasm, etc.).
 
 ## Se distribuyen con la app (llegan al navegador)
 
@@ -11,6 +11,20 @@ Licencias leídas del `package.json` de cada paquete instalado el 2026-12-20. Se
 | zustand | MIT | Estado de la interfaz |
 | idb | ISC (licencia permisiva, equivalente a MIT) | Capa tipada sobre IndexedDB |
 | zod | MIT | Validar los archivos `.tijo.json` que se importan |
+| **@huggingface/transformers** 4.3.2 | Apache-2.0 | Whisper local (transcripción en el navegador) |
+| onnxruntime-web 1.31.0-dev (lo trae transformers.js) | MIT | Ejecuta el modelo; sus dos archivos (`.mjs` y `.wasm` de 27 MB) se sirven desde nuestro sitio, no desde un CDN |
+| **mediabunny** 1.66.8 | **MPL-2.0** | Lee el audio de MP4, MOV, MKV, WebM, MP3, WAV… por bloques, con WebCodecs |
+
+Nota sobre `mediabunny`: es la **excepción deliberada** a "licencias permisivas" de los requisitos en lo que llega al navegador. MPL-2.0 es copyleft de nivel de archivo: obliga a ofrecer el código de **sus** archivos si los modificas y distribuyes, no a abrir el resto de Tijo. Se usa sin modificar. Las alternativas eran ffmpeg.wasm (LGPL/GPL, ~30 MB y mucho más lento) o decodificar el archivo entero en memoria (imposible con un video de horas). Decisión en `DECISIONS.md` (Fase 4).
+
+## Modelos de Whisper (se descargan desde Hugging Face a tu navegador, no se incluyen en el sitio)
+
+| Modelo | Licencia de los pesos | Notas |
+|---|---|---|
+| `onnx-community/whisper-tiny_timestamped` (commit `517244293732…`) | Apache-2.0 (los pesos originales `openai/whisper-tiny`) | **La ficha de esta conversión ONNX no declara licencia**: se anota la del modelo original |
+| `onnx-community/whisper-base_timestamped` (commit `608c49e61301…`) | Apache-2.0 (`openai/whisper-base`) | Igual que arriba |
+
+Se fijan por commit y se guardan en la Cache Storage del navegador (`transformers-cache`) la primera vez; después no se vuelven a descargar.
 
 ## Fuentes (se sirven desde `public/fonts/`, con su licencia al lado)
 

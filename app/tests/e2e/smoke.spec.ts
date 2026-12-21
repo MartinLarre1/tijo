@@ -103,9 +103,20 @@ test.describe('landing y navegación', () => {
     await expect(page.getByText('WebGPU', { exact: true })).toBeVisible();
     await expect(page.getByText('SharedArrayBuffer', { exact: true })).toBeVisible();
     await expect(page.getByText('Prueba de ffmpeg.wasm')).toBeVisible();
-    // En la Fase 1 el aislamiento entre orígenes aún no está activo (COOP/COEP llegan con la Fase 4/8).
+    // Desde la Fase 4 el sitio manda COOP + COEP: la página está aislada y puede usar varios hilos.
     const row = page.getByRole('listitem').filter({ hasText: 'Aislamiento entre orígenes' });
-    await expect(row).toContainText('No');
+    await expect(row).toContainText('Sí');
+    await expect(page.getByRole('listitem').filter({ hasText: 'SharedArrayBuffer' })).toContainText(
+      'Sí',
+    );
+    // Y estas filas dicen cómo correrá la transcripción local en ESTE navegador.
+    await expect(page.getByText('Decodificar audio AAC', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Transcripción local' }),
+    ).toContainText(/CPU, hasta \d+ hilos/);
+    await expect(
+      page.getByRole('listitem').filter({ hasText: 'Modelos de Whisper guardados' }),
+    ).toContainText('Ninguno todavía');
     await expect(page.getByRole('button', { name: 'Copiar detalles técnicos' })).toBeVisible();
   });
 
