@@ -11,6 +11,7 @@ import {
   ideaText,
   keywordsFor,
   queryTokens,
+  sameText,
   stepActiveId,
   wordsInRange,
   type IdeaFilter,
@@ -253,6 +254,14 @@ describe('palabras clave y extracto', () => {
   describe('con una búsqueda activa', () => {
     const long =
       `${'relleno '.repeat(60)}el micrófono cambia todo en tu canal ${'más relleno '.repeat(30)}`.trim();
+
+    it('sameText ignora mayúsculas, tildes y puntuación, pero no palabras de más', () => {
+      expect(sameText('¿Cómo estás?', 'como estas')).toBe(true);
+      expect(sameText('Un guion corto.', 'un GUION corto')).toBe(true);
+      expect(sameText('Un guion corto', 'Un guion corto lo cambió todo')).toBe(false);
+      expect(sameText('Título recortado…', 'Título recortado por largo')).toBe(false);
+      expect(sameText('', '  ')).toBe(true);
+    });
 
     it('queryTokens pliega mayúsculas y tildes y separa por espacios', () => {
       expect(queryTokens('  MicRÓfono   Barato ')).toEqual(['microfono', 'barato']);

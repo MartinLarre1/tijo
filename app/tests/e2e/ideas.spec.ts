@@ -12,6 +12,8 @@ const SRT_30S_PATH = resolve(fixtures, 'transcript-30s.srt');
 
 const TITLE_QUESTION = '¿Sabes cuál es el error más común al montar un estudio en casa?';
 const TITLE_SCRIPT = 'Un guion corto de cinco puntos lo cambió todo';
+const CANCELLED =
+  'Análisis cancelado. No se cambió nada: tus ideas y tu transcripción siguen como estaban.';
 
 /** Todas las tarjetas de idea (solo las de primer nivel, no los <li> de razones y etiquetas). */
 const cards = (page: Page): Locator => page.locator('ol[aria-label="Ideas del video"] > li');
@@ -47,6 +49,30 @@ async function createFromTranscript(page: Page, name: string, text = SRT_3MIN) {
 async function openAnalyzedProject(page: Page, name = 'Estudio en casa') {
   await createFromTranscript(page, name);
   await expect(cards(page).first()).toBeVisible();
+}
+
+/** El SRT de 3 minutos repetido `copies` veces con los tiempos desplazados: un "video largo" cuyo análisis tarda. */
+function longSrt(copies: number): string {
+  const lines = SRT_3MIN.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const shift = (stamp: string, offset: number) => {
+    const [h = '0', m = '0', rest = '0'] = stamp.split(':');
+    const [s = '0', ms = '0'] = rest.split(/[,.]/);
+    const total = Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(`0.${ms}`) + offset;
+    const pad = (n: number, size = 2) => String(n).padStart(size, '0');
+    return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(Math.floor(total) % 60)},${pad(Math.round((total % 1) * 1000), 3)}`;
+  };
+  const blocks: string[] = [];
+  for (let k = 0; k < copies; k += 1) {
+    for (const line of lines) {
+      blocks.push(
+        line.replace(
+          /(\d+:\d\d:\d\d[,.]\d+) --> (\d+:\d\d:\d\d[,.]\d+)/,
+          (_whole, a: string, b: string) => `${shift(a, k * 222)} --> ${shift(b, k * 222)}`,
+        ),
+      );
+    }
+  }
+  return blocks.join('\n');
 }
 
 async function expectNoAxeViolations(page: Page) {
@@ -136,6 +162,26 @@ test.describe('ideas a partir de una transcripción', () => {
     await expect(cardByTitle(page, TITLE_QUESTION)).toHaveCount(0);
     await page.getByLabel('Mostrar').selectOption('active');
     await expect(cardByTitle(page, TITLE_QUESTION)).toBeVisible();
+  });
+
+  test('el gancho se muestra aparte cuando el título ya no lo repite (tras renombrar)', async ({
+    page,
+  }) => {
+    await openAnalyzedProject(page);
+    // El título automático sale del gancho: no se repite el mismo texto dos veces.
+    await expect(page.getByText('Gancho', { exact: true })).toHaveCount(0);
+
+    await cardByTitle(page, TITLE_SCRIPT)
+      .getByRole('button', { name: `Renombrar: ${TITLE_SCRIPT}` })
+      .click();
+    const dialog = page.getByRole('dialog', { name: 'Renombrar la idea' });
+    await dialog.getByLabel('Título de la idea').fill('Mi título para este clip');
+    await dialog.getByRole('button', { name: 'Guardar' }).click();
+
+    const renamed = cardByTitle(page, 'Mi título para este clip');
+    await expect(renamed.getByText('Gancho', { exact: true })).toBeVisible();
+    await expect(renamed.locator('q')).toHaveText(TITLE_SCRIPT + '.');
+    await expect(page.getByText('Gancho', { exact: true })).toHaveCount(1);
   });
 
   test('filtros, orden y búsqueda', async ({ page }) => {
@@ -363,40 +409,84 @@ test.describe('importar y reemplazar la transcripción', () => {
 
   test('un análisis largo se puede cancelar y no deja ideas a medias', async ({ page }) => {
     // 3 horas de transcripción: el análisis tarda lo suficiente para poder cancelarlo.
-    const lines = SRT_3MIN.replace(/^\uFEFF/, '').split(/\r?\n/);
-    const shift = (stamp: string, offset: number) => {
-      const [h = '0', m = '0', rest = '0'] = stamp.split(':');
-      const [s = '0', ms = '0'] = rest.split(/[,.]/);
-      const total = Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(`0.${ms}`) + offset;
-      const pad = (n: number, size = 2) => String(n).padStart(size, '0');
-      return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(Math.floor(total) % 60)},${pad(Math.round((total % 1) * 1000), 3)}`;
-    };
-    const blocks: string[] = [];
-    for (let k = 0; k < 50; k += 1) {
-      for (const line of lines) {
-        blocks.push(
-          line.replace(
-            /(\d+:\d\d:\d\d[,.]\d+) --> (\d+:\d\d:\d\d[,.]\d+)/,
-            (_whole, a: string, b: string) => `${shift(a, k * 222)} --> ${shift(b, k * 222)}`,
-          ),
-        );
-      }
-    }
-    await createFromTranscript(page, 'Muy largo', blocks.join('\n'));
+    const long = longSrt(50);
+    await createFromTranscript(page, 'Muy largo', long);
 
     const cancel = page.getByRole('button', { name: 'Cancelar análisis' });
     await expect(cancel).toBeVisible();
     await cancel.click();
-    await expect(
-      page.getByText('Análisis cancelado. Tus ideas anteriores siguen como estaban.'),
-    ).toBeVisible();
+    await expect(page.getByText(CANCELLED)).toBeVisible();
     await expect(cancel).toBeHidden();
     await expect(cards(page)).toHaveCount(0);
     await expect(summary(page)).toHaveText('Todavía no hay ideas en este proyecto');
 
+    // Nada se guardó: la transcripción sigue sin analizar y se ofrece buscar las ideas, sin decir que ya se buscó.
+    await expect(
+      page.getByRole('heading', { name: 'La transcripción todavía no se analizó' }),
+    ).toBeVisible();
+    await expect(page.getByText('No encontramos ideas con estos ajustes')).toHaveCount(0);
+
     // Se puede volver a pedir y esta vez termina.
-    await page.getByRole('button', { name: 'Pedir más ideas' }).click();
+    await page.getByRole('button', { name: 'Buscar ideas' }).click();
     await expect(cards(page).first()).toBeVisible({ timeout: 60_000 });
+  });
+});
+
+test.describe('un cambio de sensibilidad durante un análisis', () => {
+  test('espera su turno en vez de perderse', async ({ page }) => {
+    test.setTimeout(150_000);
+    await createFromTranscript(page, 'Muy largo', longSrt(50));
+    await expect(cards(page).first()).toBeVisible({ timeout: 90_000 });
+
+    // Un análisis largo en curso ("pedir más") y, mientras corre, se mueve la sensibilidad.
+    await page.getByRole('button', { name: 'Pedir más ideas' }).click();
+    await expect(page.getByRole('button', { name: 'Cancelar análisis' })).toBeVisible();
+    await page.getByLabel('Sensibilidad').fill('4');
+
+    // Al terminar el primero se aplica el cambio: si se hubiera perdido, este mensaje no aparecería nunca.
+    await expect(page.getByRole('status').filter({ hasText: 'Ideas actualizadas' })).toBeVisible({
+      timeout: 120_000,
+    });
+  });
+});
+
+test.describe('cancelar un reemplazo de transcripción', () => {
+  test('no cambia nada: las ideas, las favoritas y la transcripción siguen como estaban', async ({
+    page,
+  }) => {
+    await openAnalyzedProject(page);
+    const titles = await cards(page).getByRole('heading', { level: 3 }).allTextContents();
+    const text = await summary(page).textContent();
+    await cardByTitle(page, TITLE_SCRIPT)
+      .getByRole('button', { name: `Favorita: ${TITLE_SCRIPT}` })
+      .click();
+
+    await page.getByRole('button', { name: 'Cambiar transcripción' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Añadir transcripción' });
+    await dialog.getByLabel('Texto de la transcripción').evaluate((element, value) => {
+      const area = element as HTMLTextAreaElement;
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(
+        area,
+        value,
+      );
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+    }, longSrt(50));
+    await dialog.getByRole('button', { name: 'Importar y buscar ideas' }).click();
+
+    const cancel = page.getByRole('button', { name: 'Cancelar análisis' });
+    await expect(cancel).toBeVisible();
+    await cancel.click();
+    await expect(page.getByText(CANCELLED)).toBeVisible();
+
+    // Todo igual que antes de empezar: mismas ideas, mismo resumen, la favorita sigue marcada.
+    await expect(summary(page)).toHaveText(text ?? '');
+    expect(await cards(page).getByRole('heading', { level: 3 }).allTextContents()).toEqual(titles);
+    await expect(
+      cardByTitle(page, TITLE_SCRIPT).getByRole('button', { name: `Favorita: ${TITLE_SCRIPT}` }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(cardByTitle(page, TITLE_SCRIPT)).toBeVisible();
+    await expect(summary(page)).toHaveText(text ?? '');
   });
 });
 

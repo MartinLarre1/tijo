@@ -26,7 +26,12 @@ import { flattenWords } from '@/core/sentences';
 import type { Idea, Project, Transcript } from '@/core/types';
 import { useT } from '@/i18n/use-t';
 import type { IdeaProgress } from '@/providers/ideas/types';
-import { importTranscriptText, runAnalysis, type AnalysisMode } from '@/storage/analysis';
+import {
+  prepareTranscript,
+  runAnalysis,
+  type AnalysisMode,
+  type PreparedTranscript,
+} from '@/storage/analysis';
 import { getProject, getStoredTranscript, listIdeas, updateIdea } from '@/storage/db';
 import { GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
 import { IdeaCard } from '@/ui/components/IdeaCard';
@@ -108,6 +113,8 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
   const [importOpen, setImportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<Idea | null>(null);
+  /** Un cambio de sensibilidad hecho mientras corría un análisis: espera su turno en vez de perderse. */
+  const pendingLevel = useRef<number | null>(null);
 
   const panel = useRef<VideoPanelHandle>(null);
   const side = useRef<HTMLDivElement>(null);
@@ -133,33 +140,21 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
 
   // ---------- Análisis ----------
   const execute = useCallback(
-    async (mode: AnalysisMode, options: { level?: number; source?: TranscriptSubmit } = {}) => {
+    async (
+      mode: AnalysisMode,
+      options: { level?: number; replace?: { transcript: PreparedTranscript; note: string } } = {},
+    ) => {
       if (controller.current) return;
       const abort = new AbortController();
       controller.current = abort;
       setMessage(null);
       setAnalysis({ kind: 'running', fraction: 0, stage: 'segmenting' });
       try {
-        let importedNote: string | null = null;
-        if (options.source) {
-          const imported = await importTranscriptText(
-            project.id,
-            options.source.text,
-            options.source.fileName,
-          );
-          if (!imported.ok) {
-            setMessage({ kind: 'error', text: t(`transcriptImport.error.${imported.error}`) });
-            return;
-          }
-          const warnings = imported.warnings.map((code) => t(`transcriptImport.warning.${code}`));
-          importedNote = [
-            t('projectView.imported', { n: imported.transcript.segments.length }),
-            ...warnings,
-          ].join(' ');
-        }
+        // Con una transcripción nueva, nada se guarda hasta terminar: si se cancela, todo sigue como estaba.
         const outcome = await runAnalysis(project.id, {
           mode,
           sensitivityLevel: options.level,
+          replaceTranscript: options.replace?.transcript,
           signal: abort.signal,
           onProgress: (progress) =>
             setAnalysis({ kind: 'running', fraction: progress.fraction, stage: progress.stage }),
@@ -167,8 +162,8 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
         if (outcome.status !== 'ok') {
           const code = outcome.status === 'noTranscript' ? 'empty' : outcome.status;
           setMessage({ kind: 'error', text: t(`transcriptImport.error.${code}`) });
-        } else if (importedNote) {
-          setMessage({ kind: 'ok', text: importedNote });
+        } else if (options.replace) {
+          setMessage({ kind: 'ok', text: options.replace.note });
         } else if (mode === 'more') {
           setMessage({
             kind: 'ok',
@@ -223,8 +218,32 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
     setLevel(next);
     if (sensitivityTimer.current) clearTimeout(sensitivityTimer.current);
     sensitivityTimer.current = setTimeout(() => {
-      void execute('replace', { level: next });
+      // Si ya hay un análisis en curso, el cambio espera su turno en vez de perderse en silencio.
+      if (controller.current) pendingLevel.current = next;
+      else void execute('replace', { level: next });
     }, SENSITIVITY_APPLY_DELAY_MS);
+  }
+
+  // Cuando termina un análisis, se aplica el último cambio de sensibilidad que llegó mientras corría.
+  useEffect(() => {
+    const next = pendingLevel.current;
+    if (next === null || analysis.kind !== 'idle') return;
+    pendingLevel.current = null;
+    void execute('replace', { level: next });
+  }, [analysis.kind, execute]);
+
+  function importTranscript(submitted: TranscriptSubmit) {
+    const prepared = prepareTranscript(submitted.text, submitted.fileName);
+    if (!prepared.ok) {
+      setMessage({ kind: 'error', text: t(`transcriptImport.error.${prepared.error}`) });
+      return;
+    }
+    const warnings = prepared.warnings.map((code) => t(`transcriptImport.warning.${code}`));
+    const note = [
+      t('projectView.imported', { n: prepared.transcript.parsed.segments.length }),
+      ...warnings,
+    ].join(' ');
+    void execute('replace', { replace: { transcript: prepared.transcript, note } });
   }
 
   // ---------- Acciones sobre las ideas ----------
@@ -398,6 +417,20 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
               <p className="muted">{t('projectView.noTranscriptText')}</p>
               <button type="button" className="btn btn-primary" onClick={() => setImportOpen(true)}>
                 {t('projectView.addTranscript')}
+              </button>
+            </div>
+          ) : null}
+
+          {!hasTranscript && !running && data.hasRaw ? (
+            <div className={styles.empty}>
+              <h2 className={styles.ideaTitle}>{t('projectView.analyzeTitle')}</h2>
+              <p className="muted">{t('projectView.analyzeText')}</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => void execute('replace')}
+              >
+                {t('projectView.analyze')}
               </button>
             </div>
           ) : null}
@@ -607,7 +640,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
         onCancel={() => setImportOpen(false)}
         onSubmit={(submitted) => {
           setImportOpen(false);
-          void execute('replace', { source: submitted });
+          importTranscript(submitted);
         }}
       />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />

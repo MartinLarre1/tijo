@@ -189,6 +189,15 @@ export function excerpt(text: string, max = 220): string {
   return `${cut.slice(0, Math.max(40, cut.lastIndexOf(' ')))}…`;
 }
 
+/** ¿Dos textos dicen lo mismo, sin contar mayúsculas, tildes ni puntuación? */
+export function sameText(a: string, b: string): boolean {
+  const plain = (text: string) =>
+    fold(text)
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
+  return plain(a) === plain(b);
+}
+
 /** Palabras que se muestran antes de la primera coincidencia para dar contexto. */
 const CONTEXT_WORDS = 6;
 

@@ -508,7 +508,7 @@
       "done": "Listo"
     },
     "cancelAnalysis": "Cancelar análisis",
-    "cancelled": "Análisis cancelado. Tus ideas anteriores siguen como estaban.",
+    "cancelled": "Análisis cancelado. No se cambió nada: tus ideas y tu transcripción siguen como estaban.",
     "failed": "No se pudo analizar la transcripción: {details}",
     "retry": "Intentar de nuevo",
     "noIdeasTitle": "No encontramos ideas con estos ajustes",
@@ -517,7 +517,10 @@
     "moreAddedMany": "Se añadieron {n} ideas nuevas.",
     "moreNone": "No encontré más ideas que no se solapen con las que ya tienes.",
     "refreshed": "Ideas actualizadas. Tus favoritas, elegidas, descartadas y renombradas se quedaron como estaban.",
-    "imported": "Transcripción importada: {n} subtítulos."
+    "imported": "Transcripción importada: {n} subtítulos.",
+    "analyzeTitle": "La transcripción todavía no se analizó",
+    "analyzeText": "Está guardada en este proyecto. Pulsa el botón para buscar ideas en ella.",
+    "analyze": "Buscar ideas"
   },
   "ideas": {
     "listLabel": "Ideas del video",
@@ -579,7 +582,8 @@
       "selected": "En la cola de exportación",
       "discarded": "Descartada"
     },
-    "actionError": "No se pudo guardar el cambio. Inténtalo de nuevo."
+    "actionError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "hookLabel": "Gancho"
   },
   "video": {
     "label": "Video",

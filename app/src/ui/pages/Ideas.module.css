@@ -270,6 +270,11 @@
   overflow-wrap: anywhere;
 }
 
+.hook {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .excerpt mark {
   padding: 0 2px;
   border-radius: 2px;

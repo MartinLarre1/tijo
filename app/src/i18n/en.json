@@ -508,7 +508,7 @@
       "done": "Done"
     },
     "cancelAnalysis": "Cancel analysis",
-    "cancelled": "Analysis cancelled. Your previous ideas are unchanged.",
+    "cancelled": "Analysis cancelled. Nothing was changed: your ideas and your transcript are as they were.",
     "failed": "The transcript could not be analyzed: {details}",
     "retry": "Try again",
     "noIdeasTitle": "We found no ideas with these settings",
@@ -517,7 +517,10 @@
     "moreAddedMany": "Added {n} new ideas.",
     "moreNone": "I could not find more ideas that do not overlap with the ones you already have.",
     "refreshed": "Ideas updated. Your favorites, picked, discarded and renamed ideas stayed as they were.",
-    "imported": "Transcript imported: {n} captions."
+    "imported": "Transcript imported: {n} captions.",
+    "analyzeTitle": "The transcript has not been analyzed yet",
+    "analyzeText": "It is saved in this project. Press the button to look for ideas in it.",
+    "analyze": "Find ideas"
   },
   "ideas": {
     "listLabel": "Video ideas",
@@ -579,7 +582,8 @@
       "selected": "In the export queue",
       "discarded": "Discarded"
     },
-    "actionError": "The change could not be saved. Try again."
+    "actionError": "The change could not be saved. Try again.",
+    "hookLabel": "Hook"
   },
   "video": {
     "label": "Video",

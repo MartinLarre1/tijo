@@ -6,6 +6,7 @@ import {
   highlightParts,
   keywordsFor,
   queryTokens,
+  sameText,
   wordsInRange,
 } from '@/core/idea-filters';
 import type { Lang } from '@/core/language';
@@ -66,6 +67,9 @@ export const IdeaCard = memo(function IdeaCard({
     const tokens = queryTokens(query);
     return highlightParts(excerptFor(text, tokens), keywordsFor(text, lang, corpus), tokens);
   }, [words, lang, corpus, start, end, query]);
+  // El gancho (primera frase) se muestra aparte solo cuando el título ya no lo repite: tras renombrar la idea,
+  // o cuando el título quedó recortado. Con una IA (Fase 7) los títulos y ganchos serán distintos.
+  const showHook = idea.hook.trim() !== '' && !sameText(idea.title, idea.hook);
   const favorite = isFavorite(idea);
   const selected = isSelected(idea);
   const discarded = isDiscarded(idea);
@@ -106,6 +110,12 @@ export const IdeaCard = memo(function IdeaCard({
           </p>
         </div>
       </div>
+
+      {showHook ? (
+        <p className={styles.hook}>
+          <span className={styles.smallLabel}>{t('ideas.hookLabel')}</span> <q>{idea.hook}</q>
+        </p>
+      ) : null}
 
       <p className={styles.excerpt}>
         {excerpt.map((part, index) =>

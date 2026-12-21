@@ -283,6 +283,40 @@ describe('exportar e importar', () => {
     expect(await listProjects()).toHaveLength(3);
   });
 
+  it('ida y vuelta por un archivo: favorita, tiempos estimados y códigos de razones sobreviven', async () => {
+    // zod ignora en silencio los campos que el esquema no conoce: si `favorite` o `wordTimings` no estuvieran
+    // cableados en el esquema del archivo, se perderían sin ningún error. Esta prueba pasa por el JSON real.
+    const original = await createProject(newProjectInput({ name: 'Con todo' }));
+    const transcript = { ...makeTranscript(), wordTimings: 'estimated' as const };
+    await putParsedTranscript(original.id, transcript);
+    await replaceIdeas(original.id, [
+      makeIdea(original.id, 1, {
+        favorite: true,
+        why: ['@hook.question', '@number.concrete', 'Texto libre de una IA'],
+        tags: ['@question', '@number'],
+      }),
+      makeIdea(original.id, 2, { status: 'favorite' }), // estado heredado del formato anterior
+      makeIdea(original.id, 3, { status: 'selected', favorite: true }),
+    ]);
+
+    const onDisk: unknown = JSON.parse(JSON.stringify(await exportProject(original.id)));
+    const parsed = parseProjectFile(onDisk);
+    if (!parsed.ok) throw new Error('el archivo exportado no es válido');
+    const imported = await importProjectFile(parsed.file);
+
+    const stored = await getStoredTranscript(imported.id);
+    expect(stored?.parsed?.wordTimings).toBe('estimated');
+    const ideas = (await listIdeas(imported.id)).sort((a, b) => a.start - b.start);
+    expect(ideas[0]).toMatchObject({
+      favorite: true,
+      why: ['@hook.question', '@number.concrete', 'Texto libre de una IA'],
+      tags: ['@question', '@number'],
+    });
+    expect(ideas[1]?.status).toBe('favorite');
+    expect(ideas[2]).toMatchObject({ status: 'selected', favorite: true });
+    expect(ideas[1]).not.toHaveProperty('favorite'); // lo que no estaba, no aparece
+  });
+
   it('exportar un proyecto que no existe lanza NotFoundError', async () => {
     await expect(exportProject('no-existe')).rejects.toBeInstanceOf(NotFoundError);
   });

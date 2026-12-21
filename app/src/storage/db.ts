@@ -247,19 +247,6 @@ export async function putParsedTranscript(projectId: string, parsed: Transcript)
   await tx.done;
 }
 
-/** Guarda el texto original y/o la transcripción interpretada, conservando lo que ya hubiera. */
-export async function saveTranscript(
-  projectId: string,
-  patch: { raw?: RawTranscript; parsed?: Transcript },
-): Promise<StoredTranscript> {
-  const db = await getDb();
-  const tx = db.transaction('transcripts', 'readwrite');
-  const merged: StoredTranscript = { ...(await tx.store.get(projectId)), ...patch, projectId };
-  await tx.store.put(merged);
-  await tx.done;
-  return merged;
-}
-
 export type { IdeaPatch };
 
 /** Cambia el título, el estado, la marca de favorita o las ediciones de una idea. */
@@ -289,6 +276,54 @@ export async function replaceIdeas(projectId: string, ideas: Idea[]): Promise<vo
   }
   for (const idea of ideas) await tx.store.put({ ...idea, projectId });
   await tx.done;
+}
+
+export type IdeasCommit<T> = {
+  /** Transcripción nueva: se guarda en la misma transacción y reemplaza a la anterior. */
+  transcript?: { raw: RawTranscript; parsed: Transcript };
+  /**
+   * Recibe las ideas que hay **ahora** en la base (no las que había al empezar un análisis largo, que pueden
+   * haber cambiado mientras tanto: la persona marcó una favorita, la renombró, otra pestaña añadió ideas...)
+   * y devuelve las que quedan. Tiene que ser síncrona: es parte de la transacción.
+   */
+  merge: (current: Idea[]) => { ideas: Idea[]; result: T };
+  /** Cambios al proyecto una vez conocidas las ideas finales. */
+  project?: (
+    project: Project,
+    ideas: Idea[],
+  ) => Partial<Pick<Project, 'stage' | 'source'>> | undefined;
+};
+
+/**
+ * Cierra un análisis: relee las ideas actuales, escribe las finales, la transcripción nueva (si hay) y el
+ * proyecto, **todo o nada** en una sola transacción. Si algo falla o se cancela antes de llamar a esto, no se
+ * ha escrito nada.
+ */
+export async function commitIdeas<T>(projectId: string, commit: IdeasCommit<T>): Promise<T> {
+  const db = await getDb();
+  const tx = db.transaction(['projects', 'transcripts', 'ideas'], 'readwrite');
+  const project = await tx.objectStore('projects').get(projectId);
+  if (!project) throw new NotFoundError(projectId);
+
+  const ideasStore = tx.objectStore('ideas');
+  const byProject = ideasStore.index('by-project');
+  const { ideas, result } = commit.merge(await byProject.getAll(IDBKeyRange.only(projectId)));
+
+  let cursor = await byProject.openCursor(IDBKeyRange.only(projectId));
+  while (cursor) {
+    await cursor.delete();
+    cursor = await cursor.continue();
+  }
+  for (const idea of ideas) await ideasStore.put({ ...idea, projectId });
+  if (commit.transcript) {
+    await tx.objectStore('transcripts').put({ projectId, ...commit.transcript });
+  }
+  const patch = commit.project?.(project, ideas);
+  if (patch || commit.transcript) {
+    await tx.objectStore('projects').put({ ...project, ...patch, updatedAt: nowIso() });
+  }
+  await tx.done;
+  return result;
 }
 
 /** Cuántas ideas tiene cada proyecto (para las tarjetas de la lista). */
