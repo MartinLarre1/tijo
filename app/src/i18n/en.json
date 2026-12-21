@@ -13,7 +13,8 @@
     "project": "Project",
     "notFound": "Page not found",
     "error": "Something went wrong",
-    "processing": "Transcribing"
+    "processing": "Transcribing",
+    "editor": "Clip editor"
   },
   "common": {
     "skipToContent": "Skip to content",
@@ -608,7 +609,120 @@
       "discarded": "Discarded"
     },
     "actionError": "The change could not be saved. Try again.",
-    "hookLabel": "Hook"
+    "hookLabel": "Hook",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "copyTitle": "{title} (copy)",
+    "duplicated": "Idea duplicated: “{title}”.",
+    "trimmedScore": "You moved the trim: the score ({score}) and the reasons are for the original fragment."
+  },
+  "editor": {
+    "back": "Back to the ideas",
+    "notFoundTitle": "We could not find this idea",
+    "notFoundText": "It may have been deleted, or redone when the video was analyzed again.",
+    "undo": "Undo",
+    "redo": "Redo",
+    "save": "Save changes",
+    "saved": "Saved",
+    "unsaved": "Unsaved changes",
+    "reset": "Back to the original",
+    "addExport": "Add to export",
+    "removeExport": "Remove from export",
+    "openOther": "Open “{title}”",
+    "done": {
+      "saved": "Changes saved.",
+      "queued": "Changes saved. The idea is in the export queue.",
+      "unqueued": "Changes saved. The idea is no longer in the export queue.",
+      "duplicated": "Done, there is a copy with the settings you see now.",
+      "split": "Done, the second part is a new idea."
+    },
+    "error": {
+      "limit": "This project already has {max} ideas, the maximum. Delete the project or use another one to go on.",
+      "gone": "This idea is no longer in the project: it may have been redone in another tab. Duplicate it to keep your settings."
+    },
+    "leave": {
+      "title": "You have unsaved changes",
+      "text": "If you leave now, the changes you made to this clip are lost.",
+      "stay": "Keep editing",
+      "discard": "Leave without saving",
+      "save": "Save and leave"
+    },
+    "preview": {
+      "title": "Preview",
+      "label": "Clip preview",
+      "play": "Play clip",
+      "pause": "Pause",
+      "noVideo": "No picture: captions still play at their own pace.",
+      "audioOnly": "This file only has audio.",
+      "transcriptOnly": "This project has no video. You can still trim by text and adjust the captions."
+    },
+    "timeline": {
+      "label": "Clip timeline",
+      "scrub": "Audio around the clip",
+      "zoom": "Timeline zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit the clip",
+      "loading": "Reading the audio…",
+      "none": "No audio at hand: the blocks show where there are words.",
+      "failed": "The audio of this file could not be read. The blocks show where there are words."
+    },
+    "trim": {
+      "title": "Trim",
+      "start": "Clip start",
+      "end": "Clip end",
+      "exact": "Exact time (do not snap to words)",
+      "tooShort": "That would leave the clip under 1 second. Pick another point."
+    },
+    "words": {
+      "label": "Transcript by words",
+      "hint": "Pick a word, or drag to pick several, and say where the clip starts and ends.",
+      "before": "Before the clip",
+      "inside": "In the clip",
+      "after": "After the clip",
+      "moreBefore": "Show more text before",
+      "moreAfter": "Show more text after",
+      "startHere": "Start here",
+      "endHere": "End here",
+      "trimToSelection": "Trim to selection",
+      "split": "Split here"
+    },
+    "frame": {
+      "title": "Framing",
+      "ratio": "Format",
+      "mode": "Mode",
+      "fill": "Fill the frame",
+      "contain": "Show the whole video",
+      "position": "Horizontal position",
+      "center": "Center",
+      "hint": "You can also drag the picture in the preview.",
+      "noTravel": "With this format the full width of the video is already visible."
+    },
+    "captions": {
+      "title": "Captions",
+      "style": "Style",
+      "styles": {
+        "clean": "Clean",
+        "highlight": "Highlighted word",
+        "karaoke": "Karaoke"
+      },
+      "lines": "Maximum lines",
+      "size": "Font size",
+      "position": "Height in the frame",
+      "positionValue": "{n}% from the top",
+      "hint": "Fix the text here. The timing does not change, and an empty one is not shown.",
+      "list": "Caption texts",
+      "goTo": "Go to {time}",
+      "textAt": "Caption at {time}",
+      "removed": "Not shown",
+      "restore": "Restore the original text at {time}",
+      "none": "There are no words in this range."
+    },
+    "hook": {
+      "title": "Hook",
+      "enable": "Show a large text for the first 3 seconds",
+      "label": "Hook text"
+    }
   },
   "video": {
     "label": "Video",
@@ -644,7 +758,7 @@
     "working": "Importing…",
     "error": {
       "empty": "The text is empty.",
-      "noTimings": "This text has no timestamps (for example 00:01:05,000 --> 00:01:09,500), so I cannot tell when each sentence is said. Use an SRT or VTT file. Aligning text without timestamps to the audio comes with the editor.",
+      "noTimings": "This text has no timestamps (for example 00:01:05,000 --> 00:01:09,500), so I cannot tell when each sentence is said. Use an SRT or VTT file or, if you have the video, let Tijo transcribe it with Whisper.",
       "noCues": "I found timestamps, but no captions with text.",
       "generic": "Could not import: {details}"
     },
@@ -664,6 +778,12 @@
     "favorite": "Mark or unmark as favorite",
     "export": "Pick for export or remove",
     "discard": "Discard or restore",
+    "playClip": "Play or pause the clip",
+    "startHere": "Start the clip at the current word",
+    "endHere": "End the clip at the current word",
+    "undo": "Undo",
+    "redo": "Redo (also Ctrl+Y)",
+    "save": "Save changes",
     "help": "Show this help",
     "close": "Close",
     "spaceKey": "Space"

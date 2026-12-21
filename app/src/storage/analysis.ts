@@ -7,6 +7,7 @@
 // persona hace mientras corre (marcar una favorita, renombrar), y eso no se debe pisar.
 
 import { makeEnergyScorer } from '@/core/audio-energy';
+import { clipRange } from '@/core/clip';
 import { isUntouched, targetCount } from '@/core/ideas';
 import { overlapRatio } from '@/core/segment';
 import { parseTranscript, type ParseWarning } from '@/core/transcript-parse';
@@ -67,11 +68,6 @@ export type AnalysisOptions = {
 export type AnalysisOutcome =
   | { status: 'ok'; ideas: Idea[]; added: number }
   | { status: 'noTranscript' | 'noTimings' | 'empty' | 'noCues' };
-
-const rangeOf = (idea: Idea) => ({
-  start: idea.edits?.start ?? idea.start,
-  end: idea.edits?.end ?? idea.end,
-});
 
 export async function runAnalysis(
   projectId: string,
@@ -154,7 +150,7 @@ export async function runAnalysis(
       for (const idea of fresh) {
         if (retained.length + accepted.length >= maxIdeasPerProject) break;
         const clashes = [...retained, ...accepted].some(
-          (other) => overlapRatio(idea, rangeOf(other)) > 0.5,
+          (other) => overlapRatio(idea, clipRange(other)) > 0.5,
         );
         if (!clashes) accepted.push(idea);
       }

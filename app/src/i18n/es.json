@@ -13,7 +13,8 @@
     "project": "Proyecto",
     "notFound": "Página no encontrada",
     "error": "Algo salió mal",
-    "processing": "Transcribiendo"
+    "processing": "Transcribiendo",
+    "editor": "Editor de clip"
   },
   "common": {
     "skipToContent": "Saltar al contenido",
@@ -608,7 +609,120 @@
       "discarded": "Descartada"
     },
     "actionError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
-    "hookLabel": "Gancho"
+    "hookLabel": "Gancho",
+    "edit": "Editar",
+    "duplicate": "Duplicar",
+    "copyTitle": "{title} (copia)",
+    "duplicated": "Idea duplicada: «{title}».",
+    "trimmedScore": "Moviste el recorte: el puntaje ({score}) y las razones son del fragmento original."
+  },
+  "editor": {
+    "back": "Volver a las ideas",
+    "notFoundTitle": "No encontramos esta idea",
+    "notFoundText": "Puede que la hayas borrado o que se haya rehecho al volver a analizar el video.",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "save": "Guardar cambios",
+    "saved": "Guardado",
+    "unsaved": "Cambios sin guardar",
+    "reset": "Volver al original",
+    "addExport": "Agregar a exportación",
+    "removeExport": "Quitar de exportación",
+    "openOther": "Abrir «{title}»",
+    "done": {
+      "saved": "Cambios guardados.",
+      "queued": "Cambios guardados. La idea está en la cola de exportación.",
+      "unqueued": "Cambios guardados. La idea ya no está en la cola de exportación.",
+      "duplicated": "Listo, hay una copia con los ajustes que ves ahora.",
+      "split": "Listo, la segunda parte es una idea nueva."
+    },
+    "error": {
+      "limit": "Este proyecto ya tiene {max} ideas, el máximo. Borra el proyecto o usa otro para seguir.",
+      "gone": "Esta idea ya no está en el proyecto: puede que se haya rehecho en otra pestaña. Duplícala para no perder tus ajustes."
+    },
+    "leave": {
+      "title": "Tienes cambios sin guardar",
+      "text": "Si sales ahora, se pierden los ajustes que hiciste en este clip.",
+      "stay": "Seguir editando",
+      "discard": "Salir sin guardar",
+      "save": "Guardar y salir"
+    },
+    "preview": {
+      "title": "Vista previa",
+      "label": "Vista previa del clip",
+      "play": "Reproducir clip",
+      "pause": "Pausar",
+      "noVideo": "Sin imagen: los subtítulos se ven a su ritmo.",
+      "audioOnly": "Este archivo solo tiene audio.",
+      "transcriptOnly": "Este proyecto no tiene video. Puedes recortar por texto y ajustar los subtítulos igual."
+    },
+    "timeline": {
+      "label": "Línea de tiempo del clip",
+      "scrub": "Audio alrededor del clip",
+      "zoom": "Zoom de la línea de tiempo",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "fit": "Ver el clip",
+      "loading": "Leyendo el audio…",
+      "none": "Sin audio a mano: los bloques muestran dónde hay palabras.",
+      "failed": "No se pudo leer el audio de este archivo. Los bloques muestran dónde hay palabras."
+    },
+    "trim": {
+      "title": "Recorte",
+      "start": "Inicio del clip",
+      "end": "Final del clip",
+      "exact": "Tiempo exacto (sin ajustar a las palabras)",
+      "tooShort": "Así el clip quedaría con menos de 1 segundo. Elige otro punto."
+    },
+    "words": {
+      "label": "Transcripción por palabras",
+      "hint": "Elige una palabra, o arrastra para elegir varias, y di dónde empieza y dónde termina el clip.",
+      "before": "Antes del clip",
+      "inside": "En el clip",
+      "after": "Después del clip",
+      "moreBefore": "Ver más texto antes",
+      "moreAfter": "Ver más texto después",
+      "startHere": "Empezar aquí",
+      "endHere": "Terminar aquí",
+      "trimToSelection": "Recortar a la selección",
+      "split": "Dividir aquí"
+    },
+    "frame": {
+      "title": "Encuadre",
+      "ratio": "Formato",
+      "mode": "Modo",
+      "fill": "Llenar el cuadro",
+      "contain": "Ver todo el video",
+      "position": "Posición horizontal",
+      "center": "Centrar",
+      "hint": "También puedes arrastrar la imagen en la vista previa.",
+      "noTravel": "Con este formato ya se ve todo el ancho del video."
+    },
+    "captions": {
+      "title": "Subtítulos",
+      "style": "Estilo",
+      "styles": {
+        "clean": "Limpio",
+        "highlight": "Palabra resaltada",
+        "karaoke": "Karaoke"
+      },
+      "lines": "Líneas como máximo",
+      "size": "Tamaño de letra",
+      "position": "Altura en el cuadro",
+      "positionValue": "{n} % desde arriba",
+      "hint": "Corrige el texto aquí. Los tiempos no cambian, y si dejas uno vacío no se muestra.",
+      "list": "Textos de los subtítulos",
+      "goTo": "Ir a {time}",
+      "textAt": "Subtítulo en {time}",
+      "removed": "No se muestra",
+      "restore": "Recuperar el texto original en {time}",
+      "none": "No hay palabras en este tramo."
+    },
+    "hook": {
+      "title": "Gancho",
+      "enable": "Mostrar un texto grande los primeros 3 segundos",
+      "label": "Texto del gancho"
+    }
   },
   "video": {
     "label": "Video",
@@ -644,7 +758,7 @@
     "working": "Importando…",
     "error": {
       "empty": "El texto está vacío.",
-      "noTimings": "Este texto no trae tiempos (por ejemplo 00:01:05,000 --> 00:01:09,500), así que no sé en qué momento cae cada frase. Usa un archivo SRT o VTT. Alinear un texto sin tiempos con el audio llega con el editor.",
+      "noTimings": "Este texto no trae tiempos (por ejemplo 00:01:05,000 --> 00:01:09,500), así que no sé en qué momento cae cada frase. Usa un archivo SRT o VTT o, si tienes el video, deja que Tijo lo transcriba con Whisper.",
       "noCues": "Encontré los tiempos, pero ningún subtítulo con texto.",
       "generic": "No se pudo importar: {details}"
     },
@@ -664,6 +778,12 @@
     "favorite": "Marcar o quitar favorita",
     "export": "Elegir para exportar o quitar",
     "discard": "Descartar o recuperar",
+    "playClip": "Reproducir o pausar el clip",
+    "startHere": "Empezar el clip en la palabra actual",
+    "endHere": "Terminar el clip en la palabra actual",
+    "undo": "Deshacer",
+    "redo": "Rehacer (también Ctrl+Y)",
+    "save": "Guardar cambios",
     "help": "Mostrar esta ayuda",
     "close": "Cerrar",
     "spaceKey": "Espacio"

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { clipRange } from '@/core/clip';
 import { formatDuration } from '@/core/format';
+import { newId } from '@/core/id';
+import { duplicateIdea } from '@/core/idea-copies';
 import {
   discard,
   isDiscarded,
@@ -32,7 +35,14 @@ import {
   type AnalysisMode,
   type PreparedTranscript,
 } from '@/storage/analysis';
-import { getProject, getStoredTranscript, listIdeas, updateIdea } from '@/storage/db';
+import {
+  LimitError,
+  getProject,
+  getStoredTranscript,
+  insertIdea,
+  listIdeas,
+  updateIdea,
+} from '@/storage/db';
 import { getProcessingState, type ProcessingState } from '@/storage/processing';
 import { GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
 import { IdeaCard } from '@/ui/components/IdeaCard';
@@ -291,9 +301,32 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
     [patchIdea],
   );
 
+  const duplicate = useCallback(
+    async (idea: Idea) => {
+      const title = t('ideas.copyTitle', { title: idea.title });
+      const copy = duplicateIdea(idea, idea.edits, { id: newId(), title });
+      try {
+        await insertIdea(copy);
+        setIdeas((list) => [...list, copy]);
+        setMessage({ kind: 'ok', text: t('ideas.duplicated', { title: copy.title }) });
+      } catch (failure) {
+        setMessage({
+          kind: 'error',
+          text:
+            failure instanceof LimitError
+              ? t('editor.error.limit', { max: failure.max })
+              : t('ideas.actionError'),
+        });
+      }
+    },
+    [t],
+  );
+
+  const onDuplicate = useCallback((idea: Idea) => void duplicate(idea), [duplicate]);
+
   const activate = useCallback((idea: Idea) => {
     setActiveId(idea.id);
-    panel.current?.seek(idea.edits?.start ?? idea.start);
+    panel.current?.seek(clipRange(idea).start);
   }, []);
   const preview = useCallback((idea: Idea) => {
     setActiveId(idea.id);
@@ -641,6 +674,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
                       onSelect={onSelect}
                       onDiscard={onDiscard}
                       onRename={setRenameTarget}
+                      onDuplicate={onDuplicate}
                     />
                   ))}
                 </ol>

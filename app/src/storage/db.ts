@@ -86,7 +86,7 @@ type Db = IDBPDatabase<TijoDB>;
 /** Se alcanzó un límite del plan (hoy, el de la beta). */
 export class LimitError extends Error {
   constructor(
-    readonly limit: 'maxProjects',
+    readonly limit: 'maxProjects' | 'maxIdeasPerProject',
     readonly max: number,
   ) {
     super(`Límite alcanzado: ${limit} (${max})`);
@@ -310,6 +310,28 @@ export async function updateIdea(id: string, patch: IdeaPatch): Promise<Idea> {
   await tx.store.put(updated);
   await tx.done;
   return updated;
+}
+
+/**
+ * Añade una idea hecha a partir de otra (duplicar, dividir), respetando el tope de ideas del plan. `source` cambia
+ * la idea de origen en la misma transacción: al dividir, o se guardan las dos partes o ninguna.
+ */
+export async function insertIdea(
+  idea: Idea,
+  source?: { id: string; patch: IdeaPatch },
+): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction('ideas', 'readwrite');
+  const { maxIdeasPerProject } = getLimits();
+  const count = await tx.store.index('by-project').count(IDBKeyRange.only(idea.projectId));
+  if (count >= maxIdeasPerProject) throw new LimitError('maxIdeasPerProject', maxIdeasPerProject);
+  if (source) {
+    const current = await tx.store.get(source.id);
+    if (!current) throw new NotFoundError(source.id);
+    await tx.store.put({ ...current, ...source.patch });
+  }
+  await tx.store.put(idea);
+  await tx.done;
 }
 
 export async function listIdeas(projectId: string): Promise<Idea[]> {

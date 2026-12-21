@@ -1,4 +1,6 @@
 import { memo, useMemo } from 'react';
+import { Link } from 'react-router';
+import { clipRange, isTrimmed } from '@/core/clip';
 import { formatDuration, formatTimecode } from '@/core/format';
 import { isDiscarded, isFavorite, isSelected } from '@/core/idea-actions';
 import {
@@ -15,7 +17,16 @@ import type { Idea } from '@/core/types';
 import { useT } from '@/i18n/use-t';
 import { reasonLabel, tagLabel } from '@/ui/lib/idea-labels';
 import styles from '@/ui/pages/Ideas.module.css';
-import { DownloadIcon, PencilIcon, PlayIcon, StarIcon, TrashIcon, UndoIcon } from './icons';
+import {
+  CopyIcon,
+  DownloadIcon,
+  PencilIcon,
+  PlayIcon,
+  ScissorsIcon,
+  StarIcon,
+  TrashIcon,
+  UndoIcon,
+} from './icons';
 import { ScoreRing } from './ScoreRing';
 
 type Props = {
@@ -34,12 +45,12 @@ type Props = {
   onSelect: (idea: Idea) => void;
   onDiscard: (idea: Idea) => void;
   onRename: (idea: Idea) => void;
+  onDuplicate: (idea: Idea) => void;
 };
 
 /**
  * Una idea de Short. Muestra lo necesario para decidir sin abrir nada: de dónde a dónde, cuánto dura, su
  * puntaje y por qué lo tiene, y el texto con las palabras clave resaltadas.
- * TODO(fase 5): editar el recorte (inicio/fin, encuadre) y dividir la idea en dos.
  */
 export const IdeaCard = memo(function IdeaCard({
   idea,
@@ -55,10 +66,10 @@ export const IdeaCard = memo(function IdeaCard({
   onSelect,
   onDiscard,
   onRename,
+  onDuplicate,
 }: Props) {
   const t = useT();
-  const start = idea.edits?.start ?? idea.start;
-  const end = idea.edits?.end ?? idea.end;
+  const { start, end } = clipRange(idea);
   // Depende solo de los números del tramo, no del objeto `idea`: marcar una favorita no recalcula el extracto.
   const excerpt = useMemo(() => {
     const text = wordsInRange(words, start, end)
@@ -69,7 +80,9 @@ export const IdeaCard = memo(function IdeaCard({
   }, [words, lang, corpus, start, end, query]);
   // El gancho (primera frase) se muestra aparte solo cuando el título ya no lo repite: tras renombrar la idea,
   // o cuando el título quedó recortado. Con una IA (Fase 7) los títulos y ganchos serán distintos.
-  const showHook = idea.hook.trim() !== '' && !sameText(idea.title, idea.hook);
+  // Si la persona movió el recorte, el gancho original puede ya no ser la primera frase: no se muestra.
+  const trimmed = isTrimmed(idea);
+  const showHook = !trimmed && idea.hook.trim() !== '' && !sameText(idea.title, idea.hook);
   const favorite = isFavorite(idea);
   const selected = isSelected(idea);
   const discarded = isDiscarded(idea);
@@ -131,6 +144,9 @@ export const IdeaCard = memo(function IdeaCard({
               <li key={reason}>{reasonLabel(t, reason)}</li>
             ))}
           </ul>
+          {trimmed ? (
+            <p className="field-hint">{t('ideas.trimmedScore', { score: idea.score })}</p>
+          ) : null}
         </div>
       ) : null}
 
@@ -153,6 +169,13 @@ export const IdeaCard = memo(function IdeaCard({
         >
           <PlayIcon size={16} /> {t('ideas.preview')}
         </button>
+        <Link
+          className="btn btn-secondary btn-sm"
+          to={`/app/p/${idea.projectId}/idea/${idea.id}`}
+          aria-label={label(t('ideas.edit'))}
+        >
+          <ScissorsIcon size={16} /> {t('ideas.edit')}
+        </Link>
         <button
           type="button"
           className="btn btn-secondary btn-sm"
@@ -181,7 +204,15 @@ export const IdeaCard = memo(function IdeaCard({
         </button>
         <button
           type="button"
-          className={`btn btn-sm ${discarded ? 'btn-secondary' : 'btn-danger-outline'}`}
+          className="btn btn-secondary btn-sm"
+          aria-label={label(t('ideas.duplicate'))}
+          onClick={() => onDuplicate(idea)}
+        >
+          <CopyIcon size={16} /> {t('ideas.duplicate')}
+        </button>
+        <button
+          type="button"
+          className={`btn btn-sm ${discarded ? 'btn-secondary' : 'btn-secondary btn-danger-outline'}`}
           aria-label={label(discarded ? t('ideas.restore') : t('ideas.discard'))}
           onClick={() => onDiscard(idea)}
         >

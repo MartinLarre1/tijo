@@ -1,6 +1,7 @@
 // Filtros, orden y búsqueda de la lista de ideas, y ayudas de presentación (extracto con palabras clave).
 // Puro: la interfaz solo pinta lo que esto devuelve.
 
+import { clipRange } from './clip';
 import { isDiscarded, isFavorite, isSelected } from './idea-actions';
 import { bare, fold, isContentWord, type Lang } from './language';
 import type { FlatWord } from './sentences';
@@ -40,8 +41,7 @@ export function wordsInRange(words: readonly FlatWord[], start: number, end: num
 
 /** Texto de una idea: las palabras de la transcripción dentro de su tramo (con los ajustes de edición si los hay). */
 export function ideaText(idea: Idea, words: readonly FlatWord[]): string {
-  const start = idea.edits?.start ?? idea.start;
-  const end = idea.edits?.end ?? idea.end;
+  const { start, end } = clipRange(idea);
   return wordsInRange(words, start, end)
     .map((w) => w.text)
     .join(' ');
@@ -80,10 +80,12 @@ export function filterIdeas(
     return true;
   });
 
+  const startOf = (idea: Idea) => clipRange(idea).start;
+  const lengthOf = (idea: Idea) => clipRange(idea).end - startOf(idea);
   const bySort: Record<SortKey, (a: Idea, b: Idea) => number> = {
-    score: (a, b) => b.score - a.score || a.start - b.start,
-    order: (a, b) => a.start - b.start,
-    duration: (a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start,
+    score: (a, b) => b.score - a.score || startOf(a) - startOf(b),
+    order: (a, b) => startOf(a) - startOf(b),
+    duration: (a, b) => lengthOf(b) - lengthOf(a) || startOf(a) - startOf(b),
   };
   return [...kept].sort(bySort[filter.sort]);
 }

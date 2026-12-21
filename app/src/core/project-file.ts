@@ -92,23 +92,25 @@ const projectSchema = z.object({
   stage: z.enum(PROJECT_STAGES),
 });
 
-const clipEditsSchema = z.object({
-  start: seconds,
-  end: seconds,
-  crop: z.object({
-    mode: z.enum(CROP_MODES),
-    x: z.number(),
-    ratio: z.enum(CROP_RATIOS),
-  }),
-  captions: z.object({
-    style: z.enum(CAPTION_STYLES),
-    fontSize: z.number().positive(),
-    position: z.number(),
-    lines: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-    textOverrides: z.record(z.string(), z.string()).optional(),
-  }),
-  hookText: z.string().max(500).optional(),
-});
+const clipEditsSchema = z
+  .object({
+    start: seconds,
+    end: seconds,
+    crop: z.object({
+      mode: z.enum(CROP_MODES),
+      x: z.number(),
+      ratio: z.enum(CROP_RATIOS),
+    }),
+    captions: z.object({
+      style: z.enum(CAPTION_STYLES),
+      fontSize: z.number().positive(),
+      position: z.number(),
+      lines: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      textOverrides: z.record(z.string(), z.string()).optional(),
+    }),
+    hookText: z.string().max(500).optional(),
+  })
+  .refine((edits) => edits.end > edits.start, 'edits: end debe ser mayor que start');
 
 const ideaSchema = z.object({
   id: z.string().min(1).max(100),

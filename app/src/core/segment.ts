@@ -27,7 +27,7 @@ export type LengthRange = { minLen: number; maxLen: number };
 /** Una transcripción más corta que esto no produce candidatos (no hay un Short posible). */
 export const MIN_USEFUL_SECONDS = 5;
 
-function makeCandidate(
+export function makeCandidate(
   sentences: readonly Sentence[],
   first: number,
   last: number,

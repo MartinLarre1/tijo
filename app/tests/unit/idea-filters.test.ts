@@ -16,6 +16,7 @@ import {
   wordsInRange,
   type IdeaFilter,
 } from '../../src/core/idea-filters';
+import { defaultEdits } from '../../src/core/clip';
 import type { Idea } from '../../src/core/types';
 import { makeIdea, wordsFrom } from '../helpers/builders';
 
@@ -50,6 +51,24 @@ const ideas: Idea[] = [
 
 const filter = (patch: Partial<IdeaFilter> = {}): IdeaFilter => ({ ...DEFAULT_FILTER, ...patch });
 const titles = (list: Idea[]) => list.map((i) => i.title);
+
+describe('orden con recortes de la persona', () => {
+  const trimmed = ideas.map((idea) =>
+    idea.title === 'Micrófono barato'
+      ? { ...idea, edits: { ...defaultEdits(idea), start: 10, end: 90 } }
+      : idea,
+  );
+  it('ordena por el tramo ajustado, no por el original', () => {
+    expect(titles(filterIdeas(trimmed, filter({ sort: 'duration' }), textOf))[0]).toBe(
+      'Micrófono barato',
+    );
+    expect(titles(filterIdeas(trimmed, filter({ sort: 'order' }), textOf)).slice(0, 3)).toEqual([
+      'Audio primero',
+      'Micrófono barato',
+      'Luz natural',
+    ]);
+  });
+});
 
 describe('wordsInRange e ideaText', () => {
   it('devuelve las palabras que caen en el tramo (búsqueda binaria, ordenadas)', () => {

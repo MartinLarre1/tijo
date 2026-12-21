@@ -1,11 +1,12 @@
 import { useImperativeHandle, useEffect, useRef, useState, type Ref } from 'react';
-import { ACCEPT_MEDIA } from '@/core/files';
+import { clipRange } from '@/core/clip';
 import { formatTimecode } from '@/core/format';
 import { isDiscarded } from '@/core/idea-actions';
 import type { Idea, Segment } from '@/core/types';
 import { segmentsToVtt } from '@/core/vtt';
 import { useT } from '@/i18n/use-t';
 import type { VideoSource } from '@/ui/lib/use-video-source';
+import { VideoSourceNotice } from './VideoSourceNotice';
 import styles from '@/ui/pages/Ideas.module.css';
 
 /** Lo que la pantalla de ideas puede pedirle al reproductor. */
@@ -35,11 +36,6 @@ type Props = {
 /** Cuántas filas de transcripción se pintan antes y después de la actual (ventana de ~40). */
 const ROWS_BEFORE = 8;
 const ROWS_AFTER = 32;
-
-const rangeOf = (idea: Idea) => ({
-  start: idea.edits?.start ?? idea.start,
-  end: idea.edits?.end ?? idea.end,
-});
 
 /** Índice del último segmento que empezó en `time` o antes (0 si todavía no empieza ninguno). */
 function segmentIndexAt(segments: readonly Segment[], time: number): number {
@@ -92,7 +88,7 @@ export function VideoPanel({
       preview(idea) {
         const video = videoRef.current;
         if (!video) return;
-        const { start, end } = rangeOf(idea);
+        const { start, end } = clipRange(idea);
         previewEnd.current = end;
         setPreviewing(idea.title);
         video.currentTime = start;
@@ -125,7 +121,7 @@ export function VideoPanel({
   }, [segments, ready]);
 
   // La fila actual de la transcripción se mantiene visible dentro de su propio contenedor (sin mover la página).
-  const focusTime = ready ? time : activeIdea ? rangeOf(activeIdea).start : 0;
+  const focusTime = ready ? time : activeIdea ? clipRange(activeIdea).start : 0;
   const currentIndex = segments ? segmentIndexAt(segments, focusTime) : 0;
   useEffect(() => {
     const list = listRef.current;
@@ -162,44 +158,12 @@ export function VideoPanel({
     <div className={styles.panel}>
       <h2 className={styles.panelTitle}>{t('video.label')}</h2>
 
-      {source.status === 'loading' ? <p role="status">{t('video.loading')}</p> : null}
-
-      {source.status === 'needsPermission' ? (
-        <div className={styles.videoNotice}>
-          <p>{t('video.needsPermission')}</p>
-          <button type="button" className="btn btn-primary btn-sm" onClick={onReconnect}>
-            {t('video.reconnect')}
-          </button>
-        </div>
-      ) : null}
-
-      {source.status === 'denied' ||
-      source.status === 'missing' ||
-      source.status === 'unsupported' ? (
-        <div className={styles.videoNotice}>
-          <p>{t(`video.${source.status}`)}</p>
-          <label className="field-label" htmlFor="video-pick">
-            {t('video.pick')}
-          </label>
-          <input
-            id="video-pick"
-            className="field"
-            type="file"
-            accept={ACCEPT_MEDIA}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onPick(file);
-            }}
-          />
-          {source.status === 'denied' ? (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onReconnect}>
-              {t('video.reconnect')}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {source.status === 'none' ? <p className="muted">{t('video.none')}</p> : null}
+      <VideoSourceNotice
+        source={source}
+        noneText={t('video.none')}
+        onReconnect={onReconnect}
+        onPick={onPick}
+      />
 
       {source.status === 'ready' ? (
         <>
@@ -243,7 +207,7 @@ export function VideoPanel({
           {ideas
             .filter((idea) => !isDiscarded(idea) || idea.id === activeId)
             .map((idea) => {
-              const { start, end } = rangeOf(idea);
+              const { start, end } = clipRange(idea);
               return (
                 <button
                   key={idea.id}
@@ -294,8 +258,8 @@ export function VideoPanel({
                     const current = segment === segments[currentIndex];
                     const inIdea =
                       activeIdea !== undefined &&
-                      segment.end > rangeOf(activeIdea).start &&
-                      segment.start < rangeOf(activeIdea).end;
+                      segment.end > clipRange(activeIdea).start &&
+                      segment.start < clipRange(activeIdea).end;
                     const content = (
                       <>
                         <span className="mono">{formatTimecode(segment.start)}</span>

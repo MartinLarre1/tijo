@@ -33,7 +33,23 @@ export function formatTimecode(seconds: number): string {
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
 
-/** "Mi Video: ¡Parte 1!" -> "mi-video-parte-1". Para nombres de archivo. */
+/** 725.34 -> "00:12:05.340". Para el modo de tiempo exacto del editor. */
+export function formatPreciseTime(seconds: number): string {
+  const ms = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds * 1000 : 0));
+  return `${formatTimecode(Math.floor(ms / 1000))}.${(ms % 1000).toString().padStart(3, '0')}`;
+}
+
+/** "1:05.5", "00:01:05,500" o "65.5" -> 65.5. Devuelve null si no se entiende. */
+export function parsePreciseTime(text: string): number | null {
+  const match = /^(?:(?:(\d{1,2}):)?(\d{1,2}):)?(\d{1,5}(?:[.,]\d{1,3})?)$/.exec(text.trim());
+  if (!match) return null;
+  const seconds = Number((match[3] ?? '').replace(',', '.'));
+  if (match[2] !== undefined && seconds >= 60) return null;
+  if (match[1] !== undefined && Number(match[2]) >= 60) return null;
+  return Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + seconds;
+}
+
+/** "Mi Video: ¡Parte 1!" ->"mi-video-parte-1". Para nombres de archivo. */
 export function slugify(text: string, fallback = 'proyecto'): string {
   const slug = text
     .normalize('NFD')

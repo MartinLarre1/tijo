@@ -1,7 +1,9 @@
 // Genera ideas de Short a partir de una transcripción, solo con reglas (sin IA ni red).
 // Pasos: oraciones -> candidatos (ventanas) -> puntaje por criterios -> elegir los mejores sin solapes.
 
+import { clipWords, type ClipRange } from './clip';
 import { isFavorite } from './idea-actions';
+import type { RangeDescription } from './idea-copies';
 import { detectLanguage, type Lang } from './language';
 import {
   DEFAULT_SCORE_CONFIG,
@@ -12,7 +14,13 @@ import {
   type ScoreContext,
   type ScoredCandidate,
 } from './score';
-import { buildCandidates, overlapRatio, selectNonOverlapping, type Candidate } from './segment';
+import {
+  buildCandidates,
+  makeCandidate,
+  overlapRatio,
+  selectNonOverlapping,
+  type Candidate,
+} from './segment';
 import { flattenWords, splitSentences } from './sentences';
 import type { Idea, IdeaStyle, Transcript } from './types';
 
@@ -155,6 +163,49 @@ export function generateIdeas(transcript: Transcript, options: IdeasOptions): Id
     plan,
     plan.candidates.map((candidate) => scoreCandidate(candidate, plan.context)),
   );
+}
+
+/**
+ * Título, gancho, puntaje y razones de un tramo cualquiera, con los mismos criterios que las ideas automáticas. Lo
+ * usa el editor al dividir una idea: la segunda parte es contenido nuevo y no puede heredar el puntaje de la primera.
+ */
+export function describeRange(
+  transcript: Transcript,
+  range: ClipRange,
+  options: Pick<IdeasOptions, 'style' | 'energy'>,
+): RangeDescription {
+  const words = flattenWords(transcript);
+  const lang = resolveLanguage(transcript);
+  const { first, last } = clipWords(words, range);
+  const sentences = splitSentences(words.slice(first, last + 1));
+  const candidate = makeCandidate(sentences, 0, sentences.length - 1, lang);
+  if (!candidate) return { title: '', hook: '', why: [], tags: [], score: 0 };
+
+  // Las pausas reales alrededor del tramo, no las de un texto que empieza y termina ahí.
+  const before = words[first - 1];
+  const after = words[last + 1];
+  const scored = scoreCandidate(
+    {
+      ...candidate,
+      pauseBefore: before ? candidate.start - before.end : Infinity,
+      pauseAfter: after ? after.start - candidate.end : Infinity,
+    },
+    {
+      lang,
+      referenceRate: referenceSpeechRate(splitSentences(words)),
+      energy: options.energy,
+      config: styleConfig(options.style, DEFAULT_SCORE_CONFIG),
+    },
+  );
+  const hook = sentences[0]?.text ?? '';
+  return {
+    title: makeTitle(hook),
+    hook,
+    why: scored.reasons,
+    tags: scored.tags,
+    score: scored.score,
+    scoreBreakdown: scored.breakdown,
+  };
 }
 
 /**

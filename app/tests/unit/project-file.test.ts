@@ -6,7 +6,7 @@ import {
   parseProjectFile,
   prepareImport,
 } from '../../src/core/project-file';
-import type { Project } from '../../src/core/types';
+import type { ClipEdits, Project } from '../../src/core/types';
 import { makeIdea, makeTranscript, newProjectInput } from '../helpers/builders';
 
 function project(overrides: Partial<Project> = {}): Project {
@@ -63,6 +63,42 @@ describe('buildProjectFile', () => {
     const result = parseProjectFile(JSON.parse(JSON.stringify(file)));
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.file).toEqual(file);
+  });
+});
+
+describe('ediciones de clip', () => {
+  const edits: ClipEdits = {
+    start: 101.5,
+    end: 130.25,
+    crop: { mode: 'manual', x: 0.31, ratio: '4:5' },
+    captions: {
+      style: 'karaoke',
+      fontSize: 90,
+      position: 0.2,
+      lines: 1,
+      textOverrides: { '12': 'corregida', '13': '' },
+    },
+    hookText: 'Mira esto',
+  };
+  const fileWith = (value: ClipEdits) =>
+    buildProjectFile({
+      project: project(),
+      transcript: null,
+      ideas: [makeIdea('p1', 1, { edits: value })],
+      exportedAt,
+    });
+
+  it('sobreviven a exportar e importar el proyecto', () => {
+    const result = parseProjectFile(JSON.parse(JSON.stringify(fileWith(edits))));
+    if (!result.ok) throw new Error(JSON.stringify(result.error));
+    expect(prepareImport(result.file, () => 'nuevo', exportedAt).ideas[0]?.edits).toEqual(edits);
+  });
+
+  it('rechaza un clip que termina antes de empezar', () => {
+    expect(parseProjectFile(fileWith({ ...edits, end: 90 }))).toMatchObject({
+      ok: false,
+      error: { code: 'invalid' },
+    });
   });
 });
 

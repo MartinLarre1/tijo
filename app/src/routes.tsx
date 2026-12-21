@@ -30,6 +30,7 @@ export const router = createBrowserRouter([
               // transcripción de un video o un audio (audio, Whisper, ideas) tiene su propia pantalla.
               { path: 'p/:id', lazy: () => import('@/ui/pages/ProjectView') },
               { path: 'p/:id/procesando', lazy: () => import('@/ui/pages/Processing') },
+              { path: 'p/:id/idea/:ideaId', lazy: () => import('@/ui/pages/ClipEditor') },
               { path: '*', lazy: () => import('@/ui/pages/NotFound') },
             ],
           },

@@ -19,6 +19,12 @@ export type VideoSource =
 type Tracked = { projectId: string; source: VideoSource };
 
 /**
+ * Archivos elegidos a mano en esta pestaña, por proyecto. Donde el navegador no guarda la ubicación, evita pedir el
+ * mismo video otra vez al pasar de las ideas al editor. Solo en memoria: al recargar la página se olvida.
+ */
+const pickedFiles = new Map<string, File>();
+
+/**
  * Reabre el video del proyecto a partir del archivo enlazado (File System Access), SIN pedir permiso al cargar
  * la página (hace falta un clic). Si no se puede, deja el motivo para que la pantalla pida reconectar o elegir
  * el archivo. El video nunca sale del navegador: solo se crea una URL local (blob) para el elemento <video>.
@@ -58,9 +64,9 @@ export function useVideoSource(project: Project | undefined): {
       const handle = (await getHandle(projectId)) as FileHandleLike | undefined;
       const resolved = await resolveHandle(handle, { interactive: false });
       if (cancelled) return;
+      const picked = pickedFiles.get(projectId);
       if (resolved.status === 'ok') openFile(projectId, resolved.file);
-      else if (resolved.status === 'needsPermission')
-        publish(projectId, { status: 'needsPermission' });
+      else if (picked) openFile(projectId, picked);
       else publish(projectId, { status: resolved.status });
     })();
     return () => {
@@ -83,7 +89,9 @@ export function useVideoSource(project: Project | undefined): {
 
   const pickFile = useCallback(
     (file: File) => {
-      if (projectId) openFile(projectId, file);
+      if (!projectId) return;
+      pickedFiles.set(projectId, file);
+      openFile(projectId, file);
     },
     [projectId, openFile],
   );

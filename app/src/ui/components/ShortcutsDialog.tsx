@@ -1,11 +1,17 @@
+import type { MessageKey } from '@/i18n';
 import { useT } from '@/i18n/use-t';
 import styles from '@/ui/pages/Ideas.module.css';
 import { Dialog } from './Dialog';
 
-type Props = { open: boolean; onClose: () => void };
+export type Shortcut = { key: string; text: MessageKey };
 
-/** Las letras son las mismas en todos los idiomas; lo que cambia es la descripción (y el nombre de Espacio). */
-const SHORTCUTS = [
+type Props = { open: boolean; onClose: () => void; shortcuts?: readonly Shortcut[] };
+
+/**
+ * Los de la pantalla de ideas. Las letras son las mismas en todos los idiomas; lo que cambia es la descripción (y
+ * el nombre de Espacio).
+ */
+const IDEAS_SHORTCUTS: readonly Shortcut[] = [
   { key: 'J', text: 'shortcuts.next' },
   { key: 'K', text: 'shortcuts.prev' },
   { key: 'space', text: 'shortcuts.play' },
@@ -13,15 +19,15 @@ const SHORTCUTS = [
   { key: 'E', text: 'shortcuts.export' },
   { key: 'D', text: 'shortcuts.discard' },
   { key: '?', text: 'shortcuts.help' },
-] as const;
+];
 
-export function ShortcutsDialog({ open, onClose }: Props) {
+export function ShortcutsDialog({ open, onClose, shortcuts = IDEAS_SHORTCUTS }: Props) {
   const t = useT();
   return (
     <Dialog open={open} title={t('shortcuts.title')} onClose={onClose}>
       <p className="muted">{t('shortcuts.intro')}</p>
       <dl className={styles.shortcutList}>
-        {SHORTCUTS.map((shortcut) => (
+        {shortcuts.map((shortcut) => (
           <div key={shortcut.text} className={styles.shortcutRow}>
             <dt>
               <kbd>{shortcut.key === 'space' ? t('shortcuts.spaceKey') : shortcut.key}</kbd>

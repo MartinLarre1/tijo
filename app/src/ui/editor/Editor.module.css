@@ -1,0 +1,492 @@
+/* Editor de clip. Solo tokens de marca. */
+
+.screen,
+.stack,
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.title {
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+}
+
+.row,
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ok,
+.error {
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.error {
+  border-color: var(--danger);
+}
+
+/* ---------- Distribución: el clip a la izquierda, los controles a la derecha ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panelTitle {
+  font-size: var(--fs-heading);
+  line-height: var(--lh-heading);
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: var(--space-4);
+  }
+}
+
+/* ---------- Vista previa ---------- */
+.previewBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* El ancho sale del alto disponible, para que el clip vertical entero quepa en pantalla. */
+.frame {
+  position: relative;
+  width: min(100%, 62vh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+  color: var(--ink);
+  container-type: inline-size;
+  user-select: none;
+}
+
+.frame[data-pan='true'] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.frame[data-pan='true']:active {
+  cursor: grabbing;
+}
+
+.video {
+  position: absolute;
+  max-width: none;
+}
+
+.video[data-contain='true'] {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(6cqw) brightness(0.7);
+  transform: scale(1.2);
+}
+
+.noPicture {
+  position: absolute;
+  inset: 12px 12px auto;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  text-align: center;
+}
+
+/* Medidas en cqw: centésimas del ancho del marco, así todo escala igual que en el clip de 1080 px. */
+.caption {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 0 0.08em var(--bg-deep),
+    0 0 0.16em var(--bg-deep),
+    0 0.05em 0.3em var(--bg-deep);
+  pointer-events: none;
+}
+
+.caption[data-style='karaoke'] {
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.caption [data-lit='true'] {
+  color: var(--gold);
+}
+
+.hookText {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: max-content;
+  max-width: 86%;
+  padding: 0.35em 0.6em;
+  border-radius: 0.25em;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 7cqw;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+}
+
+/* ---------- Línea de tiempo ---------- */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Sitio para que los bordes del clip se puedan agarrar también en los extremos. */
+  padding-inline: 24px;
+}
+
+.track {
+  position: relative;
+  height: 96px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-deep);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--ink-muted);
+}
+
+.outside {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--bg-deep) 65%, transparent);
+  pointer-events: none;
+}
+
+.selection {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-block: 2px solid var(--gold);
+  pointer-events: none;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+/* Cada borde se agarra por FUERA del clip: en un clip corto los dos siguen separados. */
+.handle {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  background: var(--gold);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.handle::after {
+  content: '';
+  width: 2px;
+  height: 28px;
+  background: var(--on-gold);
+}
+
+.handle[data-edge='start'] {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  transform: translateX(-100%);
+}
+
+.handle[data-edge='end'] {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- Transcripción por palabras ---------- */
+.picker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.wordList {
+  position: relative;
+  width: 100%;
+  max-height: 260px;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  padding-block: 4px;
+  color: var(--ink-muted);
+}
+
+.words[data-in-clip='true'] {
+  margin-block: 4px;
+  padding: 6px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+
+.word {
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.word:hover {
+  background: var(--surface-raised);
+}
+
+.word[aria-current='true'] {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.word[aria-selected='true'] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+/* El anillo va por dentro: el de fuera lo taparían las palabras vecinas. */
+.word:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* ---------- Controles ---------- */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.control input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  accent-color: var(--gold);
+}
+
+.row input[type='range'] {
+  flex: 1 1 120px;
+}
+
+.segmented {
+  display: flex;
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-md);
+}
+
+.segmented button {
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: var(--lh-caption);
+  cursor: pointer;
+}
+
+.segmented button:focus-visible {
+  outline-offset: -3px;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.segmented button[aria-pressed='true']:focus-visible {
+  outline-color: var(--on-gold);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gold);
+}
+
+.captionList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 340px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.captionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeButton {
+  flex: none;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+
+.timeButton:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}

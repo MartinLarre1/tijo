@@ -29,6 +29,7 @@ import {
   getSettings,
   getStoredTranscript,
   importProjectFile,
+  insertIdea,
   listAsrBlocks,
   listIdeas,
   listProjects,
@@ -52,7 +53,40 @@ beforeEach(async () => {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Datos de audio extraído de 3 bloques (energía cada 0,1 s: 10 valores por segundo). */
+describe('insertIdea', () => {
+  it('añade la idea y cambia la de origen en la misma operación', async () => {
+    const { id } = await createProject(newProjectInput());
+    await replaceIdeas(id, [makeIdea(id, 1)]);
+    const source = makeIdea(id, 1);
+    await insertIdea(makeIdea(id, 2), { id: source.id, patch: { title: 'Primera parte' } });
+    expect((await listIdeas(id)).map((idea) => idea.title)).toEqual(['Primera parte', 'Idea 2']);
+  });
+
+  it('si la idea de origen ya no existe, no añade nada', async () => {
+    const { id } = await createProject(newProjectInput());
+    await expect(insertIdea(makeIdea(id, 2), { id: 'x', patch: {} })).rejects.toThrow(
+      NotFoundError,
+    );
+    expect(await listIdeas(id)).toEqual([]);
+  });
+
+  it('respeta el tope de ideas del plan y no toca la de origen', async () => {
+    const { id } = await createProject(newProjectInput());
+    const { maxIdeasPerProject } = getLimits();
+    await replaceIdeas(
+      id,
+      Array.from({ length: maxIdeasPerProject }, (_, n) => makeIdea(id, n)),
+    );
+    const source = makeIdea(id, 0);
+    const adding = insertIdea(makeIdea(id, 999), { id: source.id, patch: { title: 'Otra' } });
+    await expect(adding).rejects.toMatchObject({ limit: 'maxIdeasPerProject' });
+    const stored = await listIdeas(id);
+    expect(stored).toHaveLength(maxIdeasPerProject);
+    expect(stored.some((idea) => idea.title === 'Otra')).toBe(false);
+  });
+});
+
+/** Datos de audio extraído de 3 bloques(energía cada 0,1 s: 10 valores por segundo). */
 const makeAudioMeta = (projectId: string, patch: Partial<StoredAudio> = {}): StoredAudio => ({
   projectId,
   fileName: 'video.mp4',

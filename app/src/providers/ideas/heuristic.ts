@@ -1,3 +1,4 @@
+import { clipRange } from '@/core/clip';
 import { newId } from '@/core/id';
 import { finishIdeas, planIdeas } from '@/core/ideas';
 import { scoreCandidate, type ScoredCandidate } from '@/core/score';
@@ -37,10 +38,7 @@ export const HeuristicIdeas: IdeaProvider = {
       maxIdeas: request.maxIdeas,
       makeId: newId,
       energy: request.energy,
-      exclude: request.keep.map((idea) => ({
-        start: idea.edits?.start ?? idea.start,
-        end: idea.edits?.end ?? idea.end,
-      })),
+      exclude: request.keep.map(clipRange),
     });
     if (!plan) {
       onProgress?.({ fraction: 1, stage: 'done' });
