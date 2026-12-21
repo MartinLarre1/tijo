@@ -4,6 +4,7 @@ import {
   SILENCE_DB,
   energyFrames,
   loudestWindow,
+  loudestWindows,
   makeEnergyScorer,
   windowLoudness,
   type EnergyTrack,
@@ -150,5 +151,39 @@ describe('loudestWindow', () => {
 
   it('un audio vacío no tiene nada que analizar', () => {
     expect(loudestWindow(new Float32Array(0), rate, 30)).toBeNull();
+  });
+});
+
+describe('loudestWindows', () => {
+  const rate = 100;
+  /** 200 s: voz fuerte de 10 a 40 s y voz más suave de 120 a 150 s; el resto, silencio. */
+  const audio = new Float32Array(200 * rate);
+  for (let i = 10 * rate; i < 40 * rate; i += 1) audio[i] = 0.5;
+  for (let i = 120 * rate; i < 150 * rate; i += 1) audio[i] = 0.2;
+
+  it('devuelve los tramos de más a menos fuerte y sin pisarse', () => {
+    const windows = loudestWindows(audio, rate, 2, 30, 5);
+    expect(windows).toHaveLength(2);
+    expect(windows.every((window) => window.length === 30 * rate)).toBe(true);
+    const level = (window: Float32Array) => Math.max(...window);
+    expect(level(windows[0] ?? new Float32Array())).toBe(0.5);
+    expect(level(windows[1] ?? new Float32Array())).toBeCloseTo(0.2, 5);
+  });
+
+  it('no devuelve dos tramos que se pisen aunque el segundo mejor sea vecino del primero', () => {
+    const windows = loudestWindows(audio, rate, 5, 30, 5);
+    // Solo hay dos zonas con voz separadas: el resto son silencio y no cuenta.
+    expect(windows).toHaveLength(2);
+  });
+
+  it('pide menos de los que hay y devuelve solo los pedidos', () => {
+    expect(loudestWindows(audio, rate, 1, 30, 5)).toHaveLength(1);
+    expect(loudestWindows(audio, rate, 0, 30, 5)).toEqual([]);
+  });
+
+  it('un audio corto con voz sale entero y uno en silencio no sale', () => {
+    const short = new Float32Array(10 * rate).fill(0.3);
+    expect(loudestWindows(short, rate, 3, 30)).toEqual([short]);
+    expect(loudestWindows(new Float32Array(10 * rate), rate, 3, 30)).toEqual([]);
   });
 });

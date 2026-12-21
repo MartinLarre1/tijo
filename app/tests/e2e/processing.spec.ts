@@ -78,6 +78,7 @@ test.describe('procesar un video: de punta a punta', () => {
       timeout: 30_000,
     });
     await expect(page.getByText(/Transcribiendo con la CPU \(4 hilos\)/)).toBeVisible();
+    await expect(page.getByText('Idioma del audio: español')).toBeVisible();
     await expect(page.getByText(/Tiempo transcurrido/)).toBeVisible();
     // Al principio no hay datos para estimar: no inventa una cifra.
     await expect(page.getByText('Calculando el tiempo que falta…')).toBeVisible();
@@ -108,6 +109,31 @@ test.describe('crear sin transcribir', () => {
     await expect(page.getByRole('button', { name: 'Empezar' })).toBeDisabled();
     await page.getByLabel('Elegir el video').setInputFiles(SAMPLE_30S);
     await page.getByRole('button', { name: 'Empezar' }).click();
+    await expect(page).toHaveURL(/\/app\/p\/[^/]+$/, { timeout: 60_000 });
+  });
+
+  test('un video que no es el del proyecto (otro tamaño) se rechaza y se puede elegir el correcto', async ({
+    page,
+    context,
+  }) => {
+    await useFakeWhisper(context);
+    await page.goto('/app/nuevo');
+    await page.locator('input[type="file"]').first().setInputFiles(SAMPLE_30S);
+    await page.getByRole('button', { name: 'Crear sin transcribir' }).click();
+    await page.getByRole('link', { name: 'Transcribir con Whisper' }).click();
+    // Hay que esperar a la pantalla nueva: la anterior también tiene un campo "Elegir el video".
+    await expect(page).toHaveURL(/\/procesando$/);
+
+    // Se elige otro video (el de 11 min): no es con el que se creó el proyecto.
+    await page.getByLabel('Elegir el video').setInputFiles(SAMPLE_11MIN);
+    await page.getByRole('button', { name: 'Empezar' }).click();
+    await expect(
+      page.getByText(/Este no es el archivo con el que se creó el proyecto/),
+    ).toBeVisible();
+
+    // Con el original, continúa y termina.
+    await page.getByLabel('Elige otro archivo').setInputFiles(SAMPLE_30S);
+    await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page).toHaveURL(/\/app\/p\/[^/]+$/, { timeout: 60_000 });
   });
 });
@@ -179,7 +205,7 @@ test.describe('pausar, reanudar y cancelar', () => {
     await expect(page.getByText(/Ya hay trabajo guardado/)).toBeVisible();
   });
 
-  test('al recargar la página ofrece reanudar y vuelve a pedir el archivo; uno equivocado se rechaza', async ({
+  test('al recargar la página ofrece reanudar SIN volver a elegir el video: el audio ya está guardado', async ({
     page,
     context,
   }) => {
@@ -191,28 +217,16 @@ test.describe('pausar, reanudar y cancelar', () => {
     await expect(
       page.getByText(/Ya hay trabajo guardado: 3 de 3 bloques de audio extraídos/),
     ).toBeVisible();
-    // Sin File System Access en esta prueba, el archivo hay que elegirlo otra vez.
-    await expect(
-      page.getByText(/Este navegador no guarda la ubicación de tus archivos/),
-    ).toBeVisible();
-    const start = page.getByRole('button', { name: 'Reanudar' });
-    await expect(start).toBeDisabled();
+    // Sin File System Access no hay archivo enlazado, pero el audio ya está extraído: no hace falta el video.
+    await expect(page.getByText(/No hace falta elegir el video otra vez/)).toBeVisible();
+    await expect(page.getByLabel('Elegir el video')).toBeHidden();
+    const resume = page.getByRole('button', { name: 'Reanudar' });
+    await expect(resume).toBeEnabled();
 
-    // Un video distinto (otro tamaño) no es el del proyecto: se explica y no toca lo guardado.
-    await page.getByLabel('Elegir el video').setInputFiles(SAMPLE_30S);
-    await start.click();
-    await expect(
-      page.getByText(/Este no es el archivo con el que se creó el proyecto/),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Ya hay trabajo guardado: 3 de 3 bloques de audio extraídos y 1/),
-    ).toBeVisible();
-
-    // Con el original, continúa y termina.
-    await page.getByLabel('Elige otro archivo').setInputFiles(SAMPLE_11MIN);
-    await page.getByRole('button', { name: 'Reintentar' }).click();
+    await resume.click();
     await expect(page).toHaveURL(/\/app\/p\/[^/]+$/, { timeout: 90_000 });
     await expect(ideaCards(page).first()).toBeVisible();
+    await expect(page.getByText(/ideas encontradas en 11 min/)).toBeVisible();
   });
 });
 
@@ -300,10 +314,17 @@ test.describe('seguridad y accesibilidad', () => {
     await expect(page.getByText('En pausa.')).toBeVisible();
     await page.reload();
     await expect(page.getByText(/Ya hay trabajo guardado/)).toBeVisible();
-    await expectNoAxeViolations(page); // en reposo con trabajo guardado y elegir archivo
+    await expectNoAxeViolations(page); // en reposo con trabajo guardado (sin pedir el archivo)
 
-    await page.getByLabel('Elegir el video').setInputFiles(SAMPLE_30S);
-    await page.getByRole('button', { name: 'Reanudar' }).click();
+    // Con error: un proyecto creado con un video al que se le da otro (otro tamaño).
+    await page.goto('/app/nuevo');
+    await page.locator('input[type="file"]').first().setInputFiles(SAMPLE_30S);
+    await page.getByRole('button', { name: 'Crear sin transcribir' }).click();
+    await page.getByRole('link', { name: 'Transcribir con Whisper' }).click();
+    // Hay que esperar a la pantalla nueva: la anterior también tiene un campo "Elegir el video".
+    await expect(page).toHaveURL(/\/procesando$/);
+    await page.getByLabel('Elegir el video').setInputFiles(SAMPLE_11MIN);
+    await page.getByRole('button', { name: 'Empezar' }).click();
     await expect(page.getByText(/Este no es el archivo/)).toBeVisible();
     await expectNoAxeViolations(page); // con error
 

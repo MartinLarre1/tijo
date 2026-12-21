@@ -146,32 +146,48 @@ export function makeEnergyScorer(
 const SILENT_RMS = 0.001;
 
 /**
- * El tramo de `seconds` con más voz de un audio: sirve para detectar el idioma con una muestra representativa en
- * vez de con el silencio o la música del principio. Devuelve `null` si todo es silencio.
+ * Hasta `count` tramos de `seconds` con más voz de un audio (sin pisarse entre sí), de más a menos fuerte. Sirven
+ * para detectar el idioma con muestras representativas y no con el silencio o la música del principio. Los tramos
+ * en silencio no se devuelven.
  */
-export function loudestWindow(
+export function loudestWindows(
   pcm: Float32Array,
   sampleRate: number,
+  count = 1,
   seconds = 30,
   hopSeconds = 5,
-): Float32Array | null {
+): Float32Array[] {
   const length = Math.round(seconds * sampleRate);
   const rmsOf = (from: number, to: number) => {
     let sum = 0;
     for (let i = from; i < to; i += 1) sum += (pcm[i] ?? 0) ** 2;
     return to > from ? Math.sqrt(sum / (to - from)) : 0;
   };
-  if (pcm.length <= length) return rmsOf(0, pcm.length) >= SILENT_RMS ? pcm : null;
+  if (pcm.length <= length) return count > 0 && rmsOf(0, pcm.length) >= SILENT_RMS ? [pcm] : [];
 
   const hop = Math.max(1, Math.round(hopSeconds * sampleRate));
-  let best = -1;
-  let bestRms = 0;
+  const candidates: { from: number; rms: number }[] = [];
   for (let from = 0; from + length <= pcm.length; from += hop) {
     const rms = rmsOf(from, from + length);
-    if (rms > bestRms) {
-      bestRms = rms;
-      best = from;
-    }
+    if (rms >= SILENT_RMS) candidates.push({ from, rms });
   }
-  return best >= 0 && bestRms >= SILENT_RMS ? pcm.subarray(best, best + length) : null;
+  candidates.sort((a, b) => b.rms - a.rms);
+
+  const chosen: number[] = [];
+  for (const candidate of candidates) {
+    if (chosen.length >= count) break;
+    if (chosen.every((from) => Math.abs(from - candidate.from) >= length))
+      chosen.push(candidate.from);
+  }
+  return chosen.map((from) => pcm.subarray(from, from + length));
+}
+
+/** El tramo de `seconds` con más voz, o `null` si todo es silencio. */
+export function loudestWindow(
+  pcm: Float32Array,
+  sampleRate: number,
+  seconds = 30,
+  hopSeconds = 5,
+): Float32Array | null {
+  return loudestWindows(pcm, sampleRate, 1, seconds, hopSeconds)[0] ?? null;
 }

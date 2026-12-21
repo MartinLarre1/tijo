@@ -46,6 +46,15 @@ type Timing = { startedAt: number; transcribeStartedAt: number | null; baselineS
 
 type WakeLockLike = { release(): Promise<void> };
 
+/** "es" -> "español" (o "Spanish" con la interfaz en inglés); si el navegador no lo sabe, el código. */
+function languageName(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'language' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** Fallos que dependen del archivo: reintentar con el mismo no sirve, hay que elegir otro. */
 const FILE_PROBLEMS: ProcessingFailure[] = ['wrongFile', 'noAudio', 'cannotDecode', 'unreadable'];
 
@@ -110,6 +119,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
   /** Se recuerdan aparte: cada aviso de progreso reemplaza al anterior y solo algunos traen estos datos. */
   const [loadedModel, setLoadedModel] = useState<LoadedInfo | null>(null);
   const [resumed, setResumed] = useState<ProcessingProgress['resumed']>(undefined);
+  const [language, setLanguage] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [copied, setCopied] = useState<'idle' | 'ok' | 'failed'>('idle');
@@ -150,7 +160,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
   }, [running]);
 
   const start = useCallback(
-    async (file: File) => {
+    async (file: File | null) => {
       const abort = new AbortController();
       controller.current = abort;
       intent.current = 'pause';
@@ -161,6 +171,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
       setTiming({ startedAt, transcribeStartedAt: null, baselineSeconds: 0 });
       setProgress({ stage: 'read', fraction: 0 });
       setLoadedModel(null);
+      setLanguage(null);
       setResumed(undefined);
       setCopied('idle');
       setPhase({ kind: 'running' });
@@ -177,6 +188,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
             setProgress(next);
             if (next.model) setLoadedModel(next.model);
             if (next.resumed) setResumed(next.resumed);
+            if (next.language) setLanguage(next.language);
             if (next.audioSeconds) {
               const done = next.audioSeconds.done;
               setTiming((before) =>
@@ -279,7 +291,10 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
         })
       : null;
 
-  const canStart = file !== null;
+  // Si el audio ya está todo extraído, se puede seguir sin volver a elegir el video.
+  const resumable =
+    saved.audio !== null && saved.audio.total > 0 && saved.audio.done === saved.audio.total;
+  const canStart = file !== null || resumable;
   const startLabel =
     phase.kind === 'failed' || phase.kind === 'error'
       ? t('processing.retry')
@@ -364,6 +379,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
           <FileSource
             t={t}
             status={file ? 'ready' : source.status}
+            resumable={resumable && file === null}
             forcePick={phase.kind === 'failed' && FILE_PROBLEMS.includes(phase.failure)}
             onReconnect={() => void reconnect()}
             onPick={setChosen}
@@ -374,7 +390,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
               type="button"
               className="btn btn-primary btn-lg"
               disabled={!canStart}
-              onClick={() => file && void start(file)}
+              onClick={() => void start(file)}
             >
               {startLabel}
             </button>
@@ -478,6 +494,9 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
                     : t('processing.device.cpuOne')}
               </p>
             ) : null}
+            {language ? (
+              <p>{t('processing.language', { language: languageName(language, locale) })}</p>
+            ) : null}
             {audio ? (
               <p>
                 {t('processing.audioDone', {
@@ -538,6 +557,7 @@ function FileSource({
   t,
   status,
   forcePick,
+  resumable,
   onReconnect,
   onPick,
 }: {
@@ -545,6 +565,8 @@ function FileSource({
   status: ReturnType<typeof useVideoSource>['source']['status'];
   /** El archivo actual no sirve: hay que elegir otro aunque se haya podido abrir. */
   forcePick: boolean;
+  /** El audio ya está guardado: no hace falta el archivo para seguir. */
+  resumable: boolean;
   onReconnect: () => void;
   onPick: (file: File) => void;
 }) {
@@ -565,6 +587,13 @@ function FileSource({
           }}
         />
       </div>
+    );
+  }
+  if (resumable) {
+    return (
+      <p className="muted" role="status">
+        {t('processing.noFileNeeded')}
+      </p>
     );
   }
   if (status === 'ready' || status === 'none') return null;

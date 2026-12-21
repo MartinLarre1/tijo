@@ -9,8 +9,13 @@
 
 import { AudioReadError, type AudioFailure } from '@/audio/errors';
 import type { OpenedMedia } from '@/audio/extract';
-import { BLOCK_OVERLAP_SECONDS, BLOCK_SECONDS, planBlocks } from '@/core/audio-blocks';
-import { ENERGY_STEP_SECONDS, loudestWindow } from '@/core/audio-energy';
+import {
+  BLOCK_OVERLAP_SECONDS,
+  BLOCK_SECONDS,
+  planBlocks,
+  type AudioBlock,
+} from '@/core/audio-blocks';
+import { ENERGY_STEP_SECONDS, loudestWindows } from '@/core/audio-energy';
 import { floatToInt16, int16ToFloat } from '@/core/pcm';
 import type { ProcessingStage } from '@/core/processing-stages';
 import { buildTranscript, cleanWords, mergeBlocks, type TimedWord } from '@/core/transcript-merge';
@@ -64,7 +69,9 @@ export type ProcessingFailure =
   /** Se transcribió, pero no se oyó ninguna palabra. */
   | 'noSpeech'
   /** El proyecto no tiene un video o audio que procesar (es solo una transcripción). */
-  | 'notMedia';
+  | 'notMedia'
+  /** No hay archivo y el audio aún no está extraído por completo: hay que elegirlo otra vez. */
+  | 'needsFile';
 
 export type ProcessingOutcome =
   | { status: 'ok'; ideas: number; words: number }
@@ -116,9 +123,13 @@ export async function getProcessingState(projectId: string): Promise<ProcessingS
 /** Descarta lo avanzado (audio por bloques y transcripción por bloques) para empezar de cero. */
 export { discardProcessing };
 
+/**
+ * `file` es el video o audio. Puede ser `null` solo para **reanudar cuando el audio ya está todo extraído**: entonces
+ * no hace falta volver a elegir el archivo (se sigue desde la última etapa completa). Si no, devuelve `needsFile`.
+ */
 export async function processProject(
   projectId: string,
-  file: File,
+  file: File | null,
   options: ProcessingOptions,
 ): Promise<ProcessingOutcome> {
   const { deps, signal, onProgress } = options;
@@ -132,106 +143,167 @@ export async function processProject(
   if (project.source.kind === 'transcript') return { status: 'failed', reason: 'notMedia' };
   const provider = deps.createProvider(project.settings.engine);
   if (!provider) return { status: 'failed', reason: 'engineUnavailable' };
-  if (project.source.size > 0 && file.size !== project.source.size) {
+  if (file && project.source.size > 0 && file.size !== project.source.size) {
     return { status: 'failed', reason: 'wrongFile' };
   }
 
   let media: OpenedMedia | null = null;
   try {
-    // ---- 1. Leer el archivo ----
-    emit({ stage: 'read', fraction: 0 });
-    try {
-      media = await deps.openMedia(file);
-    } catch (error) {
-      if (error instanceof AudioReadError) {
-        return { status: 'failed', reason: error.reason, detail: error.detail };
+    let duration = 0;
+    let plan: AudioBlock[] = [];
+    if (file === null) {
+      // Sin archivo: solo se puede seguir si el audio ya está todo extraído (reanudar desde la última
+      // etapa completa). Todo lo que sigue sale de lo guardado.
+      const saved = await getAudioMeta(projectId);
+      if (
+        !saved ||
+        saved.blockCount === 0 ||
+        saved.blocksDone < saved.blockCount ||
+        saved.blockSeconds !== BLOCK_SECONDS
+      ) {
+        return { status: 'failed', reason: 'needsFile' };
       }
-      throw error;
-    }
-    throwIfAborted();
-    const { info } = media;
-    const plan = planBlocks(info.duration);
-    if (plan.length === 0) return { status: 'failed', reason: 'noAudio' };
-
-    // Datos del archivo que no se conocían al crear el proyecto (duración exacta, fotogramas por segundo...).
-    const source = project.source;
-    if (
-      Math.abs(source.duration - info.duration) > 0.5 ||
-      (info.fps !== undefined && source.fps !== info.fps)
-    ) {
-      await updateProject(projectId, {
-        source: {
-          ...source,
-          duration: info.duration,
-          ...(info.fps !== undefined ? { fps: info.fps } : {}),
-          ...(info.width !== undefined ? { width: info.width } : {}),
-          ...(info.height !== undefined ? { height: info.height } : {}),
-        },
-      });
-    }
-    emit({ stage: 'read', fraction: 1 });
-
-    // ---- 2. Extraer el audio, de a un bloque ----
-    let meta = await getAudioMeta(projectId);
-    const usable =
-      meta !== undefined &&
-      meta.fileSize === file.size &&
-      meta.blockSeconds === BLOCK_SECONDS &&
-      meta.blockCount === plan.length &&
-      Math.abs(meta.duration - info.duration) < 0.5;
-    if (!meta || !usable) {
-      const fresh: StoredAudio = {
-        projectId,
-        fileName: file.name,
-        fileSize: file.size,
-        duration: info.duration,
-        sampleRate: 16000,
-        blockSeconds: BLOCK_SECONDS,
-        overlapSeconds: BLOCK_OVERLAP_SECONDS,
-        blockCount: plan.length,
-        blocksDone: 0,
-        energyStepSeconds: ENERGY_STEP_SECONDS,
-        energy: new Float32Array(Math.ceil(info.duration / ENERGY_STEP_SECONDS) + 1),
-      };
-      await startAudio(fresh);
-      meta = fresh;
-    }
-
-    const previouslyTranscribed = (await listAsrBlocks(projectId)).length;
-    if (meta.blocksDone > 0 || previouslyTranscribed > 0) {
+      plan = planBlocks(saved.duration);
+      if (plan.length !== saved.blockCount) return { status: 'failed', reason: 'needsFile' };
+      duration = saved.duration;
+      emit({ stage: 'read', fraction: 1 });
       emit({
         stage: 'audio',
-        fraction: meta.blocksDone / plan.length,
+        fraction: 1,
         resumed: {
-          audioBlocks: meta.blocksDone,
-          transcribedBlocks: previouslyTranscribed,
-          totalBlocks: plan.length,
+          audioBlocks: saved.blocksDone,
+          transcribedBlocks: (await listAsrBlocks(projectId)).length,
+          totalBlocks: saved.blockCount,
         },
       });
-    }
+    } else {
+      // ---- 1. Leer el archivo ----
+      emit({ stage: 'read', fraction: 0 });
+      try {
+        media = await deps.openMedia(file);
+      } catch (error) {
+        if (error instanceof AudioReadError) {
+          return { status: 'failed', reason: error.reason, detail: error.detail };
+        }
+        throw error;
+      }
+      throwIfAborted();
+      const { info } = media;
+      duration = info.duration;
+      plan = planBlocks(info.duration);
+      if (plan.length === 0) return { status: 'failed', reason: 'noAudio' };
 
-    for (let index = meta.blocksDone; index < plan.length; index += 1) {
-      throwIfAborted();
-      const block = plan[index];
-      if (!block) break;
-      emit({ stage: 'audio', fraction: index / plan.length });
-      const { pcm, energy } = await media.readBlock(block, signal);
-      throwIfAborted();
-      await putAudioBlock(
-        projectId,
-        index,
-        floatToInt16(pcm),
-        energy,
-        Math.round(block.coreStart / ENERGY_STEP_SECONDS),
-      );
+      // Datos del archivo que no se conocían al crear el proyecto (duración exacta, fotogramas por segundo...).
+      const source = project.source;
+      if (
+        Math.abs(source.duration - info.duration) > 0.5 ||
+        (info.fps !== undefined && source.fps !== info.fps)
+      ) {
+        await updateProject(projectId, {
+          source: {
+            ...source,
+            duration: info.duration,
+            ...(info.fps !== undefined ? { fps: info.fps } : {}),
+            ...(info.width !== undefined ? { width: info.width } : {}),
+            ...(info.height !== undefined ? { height: info.height } : {}),
+          },
+        });
+      }
+      emit({ stage: 'read', fraction: 1 });
+
+      // ---- 2. Extraer el audio, de a un bloque ----
+      let meta = await getAudioMeta(projectId);
+      const usable =
+        meta !== undefined &&
+        meta.fileSize === file.size &&
+        meta.blockSeconds === BLOCK_SECONDS &&
+        meta.blockCount === plan.length &&
+        Math.abs(meta.duration - info.duration) < 0.5;
+      if (!meta || !usable) {
+        const fresh: StoredAudio = {
+          projectId,
+          fileName: file.name,
+          fileSize: file.size,
+          duration: info.duration,
+          sampleRate: 16000,
+          blockSeconds: BLOCK_SECONDS,
+          overlapSeconds: BLOCK_OVERLAP_SECONDS,
+          blockCount: plan.length,
+          blocksDone: 0,
+          energyStepSeconds: ENERGY_STEP_SECONDS,
+          energy: new Float32Array(Math.ceil(info.duration / ENERGY_STEP_SECONDS) + 1),
+        };
+        await startAudio(fresh);
+        meta = fresh;
+      }
+
+      const previouslyTranscribed = (await listAsrBlocks(projectId)).length;
+      if (meta.blocksDone > 0 || previouslyTranscribed > 0) {
+        emit({
+          stage: 'audio',
+          fraction: meta.blocksDone / plan.length,
+          resumed: {
+            audioBlocks: meta.blocksDone,
+            transcribedBlocks: previouslyTranscribed,
+            totalBlocks: plan.length,
+          },
+        });
+      }
+
+      for (let index = meta.blocksDone; index < plan.length; index += 1) {
+        throwIfAborted();
+        const block = plan[index];
+        if (!block) break;
+        emit({ stage: 'audio', fraction: index / plan.length });
+        const { pcm, energy } = await media.readBlock(block, signal);
+        throwIfAborted();
+        await putAudioBlock(
+          projectId,
+          index,
+          floatToInt16(pcm),
+          energy,
+          Math.round(block.coreStart / ENERGY_STEP_SECONDS),
+        );
+      }
+      emit({ stage: 'audio', fraction: 1 });
+      if (project.stage === 'created') await updateProject(projectId, { stage: 'audio' });
+      media.close();
+      media = null;
     }
-    emit({ stage: 'audio', fraction: 1 });
-    if (project.stage === 'created') await updateProject(projectId, { stage: 'audio' });
-    media.close();
-    media = null;
 
     // ---- 3. Transcribir, de a un bloque ----
     throwIfAborted();
+    const detectLanguageByVote = async (): Promise<string | null> => {
+      const detect = provider.detectLanguage?.bind(provider);
+      if (!detect) return null;
+      // Primer, medio y último bloque; con un solo bloque, las 3 partes con más voz de ese bloque.
+      const spread = [...new Set([0, Math.floor((plan.length - 1) / 2), plan.length - 1])];
+      const votes = new Map<string, number>();
+      for (const index of spread) {
+        const raw = await getAudioBlock(projectId, index);
+        if (!raw) continue;
+        for (const sample of loudestWindows(
+          int16ToFloat(raw),
+          16000,
+          spread.length === 1 ? 3 : 1,
+        )) {
+          throwIfAborted();
+          const heard = await detect(sample, { signal });
+          if (heard) votes.set(heard, (votes.get(heard) ?? 0) + 1);
+        }
+      }
+      // El más votado; con empate, el que apareció primero.
+      let best: string | null = null;
+      let bestVotes = 0;
+      for (const [heard, count] of votes) {
+        if (count > bestVotes) {
+          best = heard;
+          bestVotes = count;
+        }
+      }
+      return best;
+    };
+
     emit({ stage: 'transcribe', fraction: 0 });
     const loaded = await provider.prepare({
       signal,
@@ -249,14 +321,10 @@ export async function processProject(
     let language: string | null = forced ?? firstStored?.language ?? null;
     if (language === null) {
       // El motor local NO detecta el idioma solo (sin idioma asume inglés y el texto sale como galimatías): se le
-      // pregunta antes de empezar, con la parte del audio que más voz tiene. Si no logra decidir, se usa el
-      // idioma de la interfaz en vez de arriesgar el inglés.
-      throwIfAborted();
-      const first = await getAudioBlock(projectId, 0);
-      const sample = first ? loudestWindow(int16ToFloat(first), 16000) : null;
-      const detect = provider.detectLanguage?.bind(provider);
-      const detected = sample && detect ? await detect(sample, { signal }) : null;
-      language = detected ?? options.fallbackLanguage;
+      // pregunta antes de empezar. Se vota con una muestra de varios tramos del video (la parte con más voz de
+      // cada uno), no con una sola: una intro con música fuerte engañaría a una muestra única. Si no logra
+      // decidir, se usa el idioma de la interfaz en vez de arriesgar el inglés.
+      language = (await detectLanguageByVote()) ?? options.fallbackLanguage;
     }
     const doneIndexes = new Set(stored.map((block) => block.index));
 
@@ -274,8 +342,8 @@ export async function processProject(
     // velocidad, o el tiempo que falta saldría demasiado optimista.
     emit({
       stage: 'transcribe',
-      fraction: secondsDone() / info.duration,
-      audioSeconds: { done: secondsDone(), total: info.duration },
+      fraction: secondsDone() / duration,
+      audioSeconds: { done: secondsDone(), total: duration },
       model: loaded,
       language,
     });
@@ -293,10 +361,10 @@ export async function processProject(
         onProgress: (fraction) =>
           emit({
             stage: 'transcribe',
-            fraction: (base + fraction * coreSeconds(block.index)) / info.duration,
+            fraction: (base + fraction * coreSeconds(block.index)) / duration,
             audioSeconds: {
               done: base + fraction * coreSeconds(block.index),
-              total: info.duration,
+              total: duration,
             },
           }),
       });
@@ -323,8 +391,8 @@ export async function processProject(
       doneIndexes.add(block.index);
       emit({
         stage: 'transcribe',
-        fraction: secondsDone() / info.duration,
-        audioSeconds: { done: secondsDone(), total: info.duration },
+        fraction: secondsDone() / duration,
+        audioSeconds: { done: secondsDone(), total: duration },
       });
     }
     emit({ stage: 'transcribe', fraction: 1 });
@@ -347,7 +415,7 @@ export async function processProject(
     const transcript = buildTranscript({
       words,
       language,
-      duration: info.duration,
+      duration: duration,
       provider: provider.id,
       createdAt: (deps.now?.() ?? new Date()).toISOString(),
     });

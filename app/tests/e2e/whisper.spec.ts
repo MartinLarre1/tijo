@@ -97,7 +97,16 @@ async function storedTranscript(page: Page): Promise<StoredTranscript> {
   });
 }
 
-async function transcribe(page: Page, sample: string) {
+/** Textos del formulario en cada idioma de la interfaz (la prueba cruza idioma de audio e idioma de interfaz). */
+const UI = {
+  es: { name: 'Nombre del proyecto', analyze: 'Analizar' },
+  en: { name: 'Project name', analyze: 'Analyze' },
+} as const;
+type UiLocale = keyof typeof UI;
+
+async function transcribe(page: Page, sample: string, ui: UiLocale) {
+  // El idioma de la interfaz se guarda en localStorage (ver ui/state/preferences.ts).
+  await page.addInitScript((locale) => localStorage.setItem('tijo.locale', locale), ui);
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
@@ -109,8 +118,8 @@ async function transcribe(page: Page, sample: string) {
     .locator('input[type="file"]')
     .first()
     .setInputFiles(resolve(root, `samples/${sample}.mp4`));
-  await expect(page.getByLabel('Nombre del proyecto')).toHaveValue(sample);
-  await page.getByRole('button', { name: 'Analizar' }).click();
+  await expect(page.getByLabel(UI[ui].name)).toHaveValue(sample);
+  await page.getByRole('button', { name: UI[ui].analyze }).click();
   await expect(page).toHaveURL(/\/procesando$/);
   // Descarga del modelo, transcripción y búsqueda de ideas, de verdad. La pantalla termina sola.
   await expect(page).toHaveURL(/\/app\/p\/[^/]+$/, { timeout: 1_100_000 });
@@ -118,11 +127,11 @@ async function transcribe(page: Page, sample: string) {
   return { ...(await storedTranscript(page)), problems };
 }
 
-async function measure(page: Page, sample: string) {
+async function measure(page: Page, sample: string, ui: UiLocale = 'es') {
   const truth = JSON.parse(
     readFileSync(resolve(root, `samples/${sample}.truth.json`), 'utf8'),
   ) as Truth;
-  const { words, language, provider, problems } = await transcribe(page, sample);
+  const { words, language, provider, problems } = await transcribe(page, sample, ui);
 
   const reference: Token[] = truth.words.flatMap((word) =>
     normalize(word.text).map((key) => ({ key, start: word.start })),
@@ -137,6 +146,7 @@ async function measure(page: Page, sample: string) {
     referenceWords: reference.length,
     hypothesisWords: hypothesis.length,
     wer: distance / reference.length,
+    ui,
     language,
     provider,
     medianStartError: percentile(errors, 0.5),
@@ -190,4 +200,36 @@ test('5 min de voz (dos bloques): sin huecos ni palabras repetidas en el corte',
   expect(result.p90AbsStartError).toBeLessThan(0.3);
   expect(result.hypothesisWords).toBeGreaterThan(result.referenceWords * 0.9);
   expect(result.hypothesisWords).toBeLessThan(result.referenceWords * 1.1);
+});
+
+// El idioma tiene que venir del MODELO, no del idioma de la interfaz: si la detección devolviera `null`, el
+// respaldo (idioma de la interfaz) daría el idioma equivocado en estas dos pruebas y fallarían. (Con voz en
+// español y la interfaz en español, un respaldo silencioso daría el mismo resultado que una detección correcta.)
+const SAMPLE_EN = resolve(root, 'samples/speech-en-60s.mp4');
+
+test('el idioma lo detecta el modelo: voz en ESPAÑOL con la interfaz en INGLÉS', async ({
+  page,
+}) => {
+  test.skip(
+    !existsSync(SAMPLE_60S),
+    'Falta samples/speech-60s.mp4 (node scripts/make-speech-sample.mjs).',
+  );
+  const result = await measure(page, 'speech-60s', 'en');
+  expect(result.language).toBe('es');
+  expect(result.wer).toBeLessThan(0.2);
+});
+
+test('el idioma lo detecta el modelo: voz en INGLÉS con la interfaz en ESPAÑOL', async ({
+  page,
+}) => {
+  test.skip(
+    !existsSync(SAMPLE_EN),
+    'Falta samples/speech-en-60s.mp4 (node scripts/make-speech-sample.mjs).',
+  );
+  const result = await measure(page, 'speech-en-60s', 'es');
+  expect(result.language).toBe('en');
+  expect(result.wer).toBeLessThan(0.25);
+  // Muestra FUERA de la muestra con la que se calibró la corrección del retraso (voz distinta, idioma distinto):
+  // no se exige un tope fino, solo que no sea absurdo, y el número queda a la vista en el informe.
+  expect(Math.abs(result.medianStartError)).toBeLessThan(0.4);
 });

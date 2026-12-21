@@ -147,7 +147,7 @@
     },
     "slow": {
       "q": "¿Por qué tarda?",
-      "a": "Porque todo se procesa en tu propio equipo, no en un servidor. Transcribir una hora de video puede tardar entre media hora y una hora, según tu procesador (la primera vez se descarga el modelo). Tijo muestra el progreso real y puedes pausar y continuar después."
+      "a": "Porque todo se procesa en tu propio equipo, no en un servidor. Transcribir una hora de video puede tardar media hora en un equipo potente y bastante más en uno modesto (la primera vez se descarga el modelo). Tijo muestra el progreso real y puedes pausar y continuar después."
     },
     "privacy": {
       "q": "¿Mi video se sube a algún lado?",
@@ -773,7 +773,7 @@
     "runningTitle": "Progreso",
     "privacy": "Tu video no sale de tu navegador: todo se procesa en tu equipo.",
     "modelNote": "La primera vez se descarga el modelo de transcripción ({size}) y queda guardado en tu navegador. Después no vuelve a bajar.",
-    "howLong": "Puede tardar entre la mitad y lo mismo que dura el video, según tu equipo. Tijo va mostrando el avance real.",
+    "howLong": "En un equipo potente tarda más o menos la mitad de lo que dura el video; en uno modesto, bastante más. Tijo va mostrando el avance real.",
     "keepOpen": "Deja esta pestaña abierta mientras trabaja. Si sales, el trabajo se pausa y lo que ya se hizo queda guardado.",
     "start": "Empezar",
     "resume": "Reanudar",
@@ -827,7 +827,8 @@
       "wrongFile": "Este no es el archivo con el que se creó el proyecto (el tamaño es distinto). Elige el original.",
       "engineUnavailable": "Este motor de transcripción (Groq u OpenAI) todavía no está disponible. Puedes usar Whisper local, que corre en tu navegador.",
       "noSpeech": "No se oyó ninguna palabra. Si el video sí tiene voz, crea el proyecto otra vez eligiendo el idioma del audio.",
-      "notMedia": "Este proyecto es solo una transcripción: no hay audio que procesar."
+      "notMedia": "Este proyecto es solo una transcripción: no hay audio que procesar.",
+      "needsFile": "Para seguir hace falta el video otra vez: el audio todavía no estaba extraído por completo. Elígelo para continuar donde quedó."
     },
     "useLocal": "Usar Whisper local",
     "error": {
@@ -836,6 +837,8 @@
     },
     "copyDetails": "Copiar detalles técnicos",
     "copied": "Detalles copiados.",
-    "copyFailed": "No se pudo copiar. Selecciona el texto a mano."
+    "copyFailed": "No se pudo copiar. Selecciona el texto a mano.",
+    "noFileNeeded": "No hace falta elegir el video otra vez: el audio ya está guardado en tu navegador y se sigue desde ahí.",
+    "language": "Idioma del audio: {language}"
   }
 }

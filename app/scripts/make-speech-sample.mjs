@@ -5,6 +5,7 @@
 // Uso:  node scripts/make-speech-sample.mjs [--force]
 //   samples/speech-60s.mp4   + speech-60s.truth.json    (~1 min, voz Sabina, es-MX)
 //   samples/speech-5min.mp4  + speech-5min.truth.json   (~5 min, dos voces: Sabina y Helena, es-ES)
+//   samples/speech-en-60s.mp4 + speech-en-60s.truth.json (~1 min en INGLÉS, voz Zira, en-US)
 //
 // Un archivo `.truth.json` tiene: { language, duration, text, words: [{ text, start }] } con los tiempos
 // REALES de la síntesis (el motor avisa cuándo empieza cada palabra), no estimados.
@@ -34,6 +35,10 @@ if (ffmpeg.error || ffmpeg.status !== 0) {
 
 const SABINA = 'Microsoft Sabina Desktop';
 const HELENA = 'Microsoft Helena Desktop';
+const ZIRA = 'Microsoft Zira Desktop';
+
+// Un guion en inglés (mismo tema y estilo, con muletillas) para comprobar que el idioma lo detecta el modelo.
+const ENGLISH_SCRIPT = `Do you know the most common mistake when building a home studio? Most people spend over a thousand dollars on a camera and forget about the audio. And audio is the first thing the audience notices when something sounds wrong. I know this from experience, because I made that mistake for two years. Um, I was recording with my laptop microphone and wondering why nobody stayed until the end. A decent microphone costs about forty dollars and changes everything. Here are three things you can do today without spending almost anything. First, always record in a room with a carpet or curtains, because bare walls create echo. Second, put the microphone close to your mouth, about a hand's width away. Third, record ten seconds of silence at the start, so you can clean the background noise later. That is all it takes. Fix your audio first, and then think about the camera and the lights.`;
 const WAV_RATE = 16000;
 
 // El guion es el de la transcripción de ejemplo de 3 minutos (con sus muletillas), así es texto conocido.
@@ -58,6 +63,11 @@ function firstWords(minWords) {
 }
 
 const SAMPLES = [
+  {
+    name: 'speech-en-60s',
+    language: 'en',
+    parts: [{ voice: ZIRA, text: ENGLISH_SCRIPT }],
+  },
   {
     name: 'speech-60s',
     parts: [{ voice: SABINA, text: firstWords(150) }],
@@ -210,7 +220,7 @@ for (const sample of SAMPLES) {
     if (mux.status !== 0) throw new Error('ffmpeg falló al crear el video.');
 
     const truth = {
-      language: 'es',
+      language: sample.language ?? 'es',
       duration: Number(seconds.toFixed(3)),
       text: spoken.join(' '),
       words: words.map((word) => ({ text: word.text, start: Number(word.start.toFixed(3)) })),

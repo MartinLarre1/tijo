@@ -14,6 +14,8 @@ import { AbortedError } from '../../src/providers/transcription/types';
 import {
   closeDb,
   createProject,
+  exportProject,
+  importProjectFile,
   getAudioMeta,
   getEnergyTrack,
   getProject,
@@ -30,12 +32,13 @@ import {
   type ProcessingOptions,
   type ProcessingProgress,
 } from '../../src/storage/processing';
+import { parseProjectFile } from '../../src/core/project-file';
 import { newProjectInput } from '../helpers/builders';
 
 /** Como `processProject`, con el idioma de respaldo de la interfaz en español salvo que la prueba diga otro. */
 const processProject = (
   projectId: string,
-  file: File,
+  file: File | null,
   options: Omit<ProcessingOptions, 'fallbackLanguage'> & { fallbackLanguage?: string },
 ) => processProjectReal(projectId, file, { fallbackLanguage: 'es', ...options });
 
@@ -97,7 +100,7 @@ const SPANISH = ['la', 'casa', 'es', 'muy', 'grande', 'y', 'el', 'perro', 'come'
 type ProviderOptions = {
   failOnBlock?: number;
   /** Qué idioma "oye" el doble (null = no logra decidir). Por defecto español. */
-  detects?: string | null;
+  detects?: string | null | ((call: number) => string | null);
   /** Un motor sin detección de idioma (como los remotos). */
   noDetection?: boolean;
   abortOnBlock?: { block: number; controller: AbortController };
@@ -117,8 +120,12 @@ class FakeProvider implements TranscriptionProvider {
   }
 
   detectLanguage?: (audio: Float32Array) => Promise<string | null> = (audio) => {
+    const call = this.detectedSamples.length;
     this.detectedSamples.push(audio.length / 16000);
-    return Promise.resolve(this.options.detects === undefined ? 'es' : this.options.detects);
+    const heard = this.options.detects;
+    return Promise.resolve(
+      typeof heard === 'function' ? heard(call) : heard === undefined ? 'es' : heard,
+    );
   };
 
   prepare(options?: PrepareOptions) {
@@ -295,16 +302,50 @@ describe('processProject: idioma', () => {
       fallbackLanguage,
     });
 
-  it('con "autodetectar" le pregunta el idioma al motor UNA vez, con una muestra de hasta 30 s, y lo usa en todos los bloques', async () => {
+  it('con "autodetectar" vota con una muestra de cada tramo del video (primero, medio y último), de hasta 30 s', async () => {
     const project = await makeProject('local-base', 'auto');
     const provider = new FakeProvider({ detects: 'pt' });
     await run(project, provider);
-    expect(provider.detectedSamples).toHaveLength(1);
-    expect(provider.detectedSamples[0]).toBeGreaterThan(0);
-    expect(provider.detectedSamples[0]).toBeLessThanOrEqual(30);
+    expect(provider.detectedSamples).toHaveLength(3); // 3 bloques: 0, 1 y 2
+    for (const seconds of provider.detectedSamples) {
+      expect(seconds).toBeGreaterThan(0);
+      expect(seconds).toBeLessThanOrEqual(30);
+    }
     // El motor local asume inglés si no se le dice el idioma: nunca debe llegar un bloque sin idioma.
     expect(provider.languages).toEqual(['pt', 'pt', 'pt']);
     expect((await getStoredTranscript(project.id))?.parsed?.language).toBe('pt');
+  });
+
+  it('una muestra engañosa (una intro con música) no decide el idioma: gana el más votado', async () => {
+    const project = await makeProject('local-base', 'auto');
+    const provider = new FakeProvider({ detects: (call) => (call === 0 ? 'en' : 'es') });
+    await run(project, provider);
+    expect(provider.languages).toEqual(['es', 'es', 'es']);
+  });
+
+  it('con un empate gana el que apareció primero', async () => {
+    const project = await makeProject('local-base', 'auto');
+    const provider = new FakeProvider({ detects: (call) => (call === 0 ? 'fr' : 'de') });
+    // 400 s son 2 bloques: se vota con 2 muestras, una de cada uno.
+    await processProject(project.id, makeFile(), {
+      deps: deps(newLog(), provider, 400),
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+    });
+    expect(provider.detectedSamples).toHaveLength(2);
+    expect(provider.languages[0]).toBe('fr');
+  });
+
+  it('un video de un solo bloque vota con las 3 partes con más voz de ese bloque', async () => {
+    const project = await makeProject('local-base', 'auto');
+    const provider = new FakeProvider({ detects: 'it' });
+    await processProject(project.id, makeFile(), {
+      deps: deps(newLog(), provider, 200),
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+    });
+    expect(provider.detectedSamples).toHaveLength(3);
+    expect(provider.languages).toEqual(['it']);
   });
 
   it('con un idioma elegido lo usa en todos los bloques y no pregunta nada', async () => {
@@ -658,5 +699,131 @@ describe('getProcessingState', () => {
       words: [],
     });
     expect((await getProcessingState(project.id)).transcribedBlocks).toBe(1);
+  });
+});
+
+describe('una transcripción de Whisper por un archivo .tijo.json', () => {
+  it('sobrevive a exportar e importar: sin texto original, con su proveedor y con los tiempos de cada palabra', async () => {
+    const project = await makeProject();
+    await processProject(project.id, makeFile(), {
+      deps: deps(newLog(), new FakeProvider()),
+      signal: new AbortController().signal,
+    });
+    const original = (await getStoredTranscript(project.id))?.parsed;
+    expect(original?.provider).toBe('fake-whisper');
+
+    // Por el disco de verdad: a texto y de vuelta (zod descarta en silencio lo que no conoce).
+    const onDisk: unknown = JSON.parse(JSON.stringify(await exportProject(project.id)));
+    const parsed = parseProjectFile(onDisk);
+    if (!parsed.ok) throw new Error('el archivo exportado no es válido');
+    // Lo que importa la aplicación es lo que devolvió zod (no el JSON crudo): ahí se pierde lo que no se declaró.
+    const imported = await importProjectFile(parsed.file);
+
+    const copy = await getStoredTranscript(imported.id);
+    expect(copy?.raw).toBeUndefined();
+    expect(copy?.parsed).toEqual(original);
+    expect(copy?.parsed?.wordTimings).toBeUndefined(); // sigue siendo "exacto"
+    expect(copy?.parsed?.segments.flatMap((s) => s.words)).toHaveLength(DURATION);
+    expect((await listIdeas(imported.id)).length).toBe((await listIdeas(project.id)).length);
+  });
+});
+
+describe('processProject: reanudar sin volver a elegir el archivo', () => {
+  /** Deja el audio ya extraído y la transcripción a medias (falla en el bloque 1). */
+  async function projectWithAudioDone() {
+    const project = await makeProject();
+    await expect(
+      processProject(project.id, makeFile(), {
+        deps: deps(newLog(), new FakeProvider({ failOnBlock: 1 })),
+        signal: new AbortController().signal,
+      }),
+    ).rejects.toThrow('boom');
+    return project;
+  }
+
+  it('si el audio ya está todo extraído, sigue SIN el archivo y sin tocarlo', async () => {
+    const project = await projectWithAudioDone();
+    const log = newLog();
+    const provider = new FakeProvider();
+    let opened = 0;
+    const outcome = await processProject(project.id, null, {
+      deps: {
+        ...deps(log, provider),
+        openMedia: () => (opened++, Promise.reject(new Error('no debe abrirse'))),
+      },
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+    });
+    expect(outcome.status).toBe('ok');
+    expect(opened).toBe(0);
+    expect(log.blocks).toEqual([]);
+    expect(provider.transcribed).toEqual([1, 2]); // el bloque 0 ya estaba
+    expect(await transcriptStarts(project.id)).toEqual(
+      Array.from({ length: DURATION }, (_, i) => i),
+    );
+  });
+
+  it('informa qué había guardado y mantiene la duración del proyecto', async () => {
+    const project = await projectWithAudioDone();
+    const events: ProcessingProgress[] = [];
+    await processProject(project.id, null, {
+      deps: deps(newLog(), new FakeProvider()),
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+      onProgress: (event) => events.push(event),
+    });
+    expect(events.find((e) => e.resumed)?.resumed).toEqual({
+      audioBlocks: 3,
+      transcribedBlocks: 1,
+      totalBlocks: 3,
+    });
+    expect((await getStoredTranscript(project.id))?.parsed?.duration).toBe(DURATION);
+  });
+
+  it('si el audio NO está completo, pide el archivo y no escribe nada', async () => {
+    const project = await makeProject();
+    const controller = new AbortController();
+    const media = fakeMedia(newLog());
+    const original = media.readBlock.bind(media);
+    media.readBlock = async (block, signal) => {
+      const result = await original(block, signal);
+      if (block.index === 1) controller.abort(); // se corta con 1 de 3 bloques extraídos
+      return result;
+    };
+    await expect(
+      processProject(project.id, makeFile(), {
+        deps: { ...deps(newLog(), new FakeProvider()), openMedia: () => Promise.resolve(media) },
+        signal: controller.signal,
+      }),
+    ).rejects.toBeInstanceOf(AbortedError);
+    const before = await getProcessingState(project.id);
+
+    const outcome = await processProject(project.id, null, {
+      deps: deps(newLog(), new FakeProvider()),
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+    });
+    expect(outcome).toEqual({ status: 'failed', reason: 'needsFile' });
+    expect(await getProcessingState(project.id)).toEqual(before);
+  });
+
+  it('un proyecto que nunca se empezó también pide el archivo', async () => {
+    const project = await makeProject();
+    const outcome = await processProject(project.id, null, {
+      deps: deps(newLog(), new FakeProvider()),
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+    });
+    expect(outcome).toEqual({ status: 'failed', reason: 'needsFile' });
+  });
+
+  it('con el audio completo y un archivo EQUIVOCADO sigue pidiendo el correcto (no lo ignora)', async () => {
+    const project = await projectWithAudioDone();
+    const outcome = await processProject(project.id, makeFile(SIZE + 1), {
+      deps: deps(newLog(), new FakeProvider()),
+      signal: new AbortController().signal,
+      fallbackLanguage: 'es',
+    });
+    expect(outcome).toEqual({ status: 'failed', reason: 'wrongFile' });
   });
 });

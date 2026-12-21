@@ -147,7 +147,7 @@
     },
     "slow": {
       "q": "Why does it take a while?",
-      "a": "Because everything runs on your own computer, not on a server. Transcribing an hour of video can take between half an hour and an hour, depending on your processor (the model downloads the first time). Tijo shows real progress and you can pause and continue later."
+      "a": "Because everything runs on your own computer, not on a server. Transcribing an hour of video can take half an hour on a powerful computer and quite a bit more on a modest one (the model downloads the first time). Tijo shows real progress and you can pause and continue later."
     },
     "privacy": {
       "q": "Is my video uploaded anywhere?",
@@ -773,7 +773,7 @@
     "runningTitle": "Progress",
     "privacy": "Your video never leaves your browser: everything is processed on your computer.",
     "modelNote": "The first time, the transcription model ({size}) is downloaded and saved in your browser. It will not download again.",
-    "howLong": "It can take from half to about the same as the length of the video, depending on your computer. Tijo shows the real progress.",
+    "howLong": "On a powerful computer it takes about half the length of the video; on a modest one, quite a bit more. Tijo shows the real progress.",
     "keepOpen": "Keep this tab open while it works. If you leave, the work pauses and what is already done stays saved.",
     "start": "Start",
     "resume": "Resume",
@@ -827,7 +827,8 @@
       "wrongFile": "This is not the file the project was created with (the size is different). Choose the original.",
       "engineUnavailable": "This transcription engine (Groq or OpenAI) is not available yet. You can use local Whisper, which runs in your browser.",
       "noSpeech": "No words were heard. If the video does have speech, create the project again and choose the audio language.",
-      "notMedia": "This project is only a transcript: there is no audio to process."
+      "notMedia": "This project is only a transcript: there is no audio to process.",
+      "needsFile": "The video is needed again to continue: the audio was not fully extracted yet. Choose it to continue where it stopped."
     },
     "useLocal": "Use local Whisper",
     "error": {
@@ -836,6 +837,8 @@
     },
     "copyDetails": "Copy technical details",
     "copied": "Details copied.",
-    "copyFailed": "Could not copy. Select the text by hand."
+    "copyFailed": "Could not copy. Select the text by hand.",
+    "noFileNeeded": "You do not need to choose the video again: the audio is already saved in your browser and it continues from there.",
+    "language": "Audio language: {language}"
   }
 }
