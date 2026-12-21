@@ -10,7 +10,7 @@
 | 2. Datos y proyectos | **Hecha y verificada** (`npm run check` en verde; 211 unitarias + 123 e2e, 2 corridas completas seguidas sin fallos) |
 | 3. Transcripción y segmentación (sin IA) | **Hecha y verificada con un guion sintético** (`npm run check` en verde; 377 unitarias + 150 e2e, 2 corridas completas seguidas sin fallos). **La calidad de las ideas con habla real no está verificada** (ver "Lo que NO verifiqué en la Fase 3") |
 | 4. Audio y Whisper local | **Hecha y verificada con voz sintética y con el modelo real** (`npm run check` en verde; 536 unitarias + 164 e2e, 2 corridas completas seguidas sin fallos; otros 4 e2e con el modelo real son opcionales). **Con voz humana, con videos de una hora y en un Netlify real no está verificada** (ver "Lo que NO verifiqué en la Fase 4") |
-| 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 592 unitarias + 186 e2e). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
+| 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 593 unitarias + 186 e2e, 2 corridas completas seguidas sin fallos). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
 | 6. Exportación | Pendiente |
 | 7. IA opcional | Pendiente |
 | 8. Render de clips MP4 | Pendiente |
@@ -239,7 +239,7 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 
 | Comprobación | Resultado |
 |---|---|
-| Pruebas unitarias | 592 pasan: recorte, ajuste a palabras, encuadre, subtítulos y correcciones, historial, onda en el corte de dos bloques, duplicar y dividir sin perder palabras, exportar e importar ediciones |
+| Pruebas unitarias | 593 pasan: recorte, ajuste a palabras, encuadre, subtítulos y correcciones, historial, onda en el corte de dos bloques, duplicar y dividir sin perder palabras, exportar e importar ediciones |
 | e2e en Chrome real | 186 pasan (22 del editor); 4 omitidas, las opcionales con el modelo real de Whisper. Caminos: solo transcripción, video elegido a mano y audio ya extraído |
 | El criterio de la fase | Se recorta una idea, se guarda, se recarga la página, el recorte sigue ahí y sale en el `.tijo.json` exportado |
 | Accesibilidad (axe) | Editor sin violaciones en escritorio y móvil, oscuro y claro; también atajos, diálogo de salida y tarjetas (en oscuro) |

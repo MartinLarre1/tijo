@@ -57,6 +57,27 @@ describe('splitIdea', () => {
     expect(second?.edits).toBeUndefined();
   });
 
+  it('las dos partes conservan el encuadre, los subtítulos y las correcciones', () => {
+    const at = startOf('Un');
+    const custom = {
+      ...edits,
+      crop: { mode: 'manual', x: 0.3, ratio: '4:5' } as const,
+      captions: {
+        style: 'karaoke',
+        fontSize: 90,
+        position: 0.2,
+        lines: 1,
+        textOverrides: { [String(at + 1)]: 'micro' },
+      } as const,
+    };
+    const parts = splitIdea(idea, custom, at, context);
+    for (const part of [parts?.first, parts?.second.edits]) {
+      expect(part).toMatchObject({ crop: custom.crop, captions: custom.captions });
+    }
+    expect(parts?.first.hookText).toBe('Ojo con esto');
+    expect(parts?.second.edits).not.toHaveProperty('hookText');
+  });
+
   it('no divide si alguna parte quedaría vacía o demasiado corta', () => {
     expect(splitIdea(idea, edits, 0, context)).toBeNull();
     expect(splitIdea(idea, edits, 1, context)).toBeNull();
