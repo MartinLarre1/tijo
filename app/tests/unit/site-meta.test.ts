@@ -4,7 +4,19 @@ import {
   buildRobots,
   buildSitemap,
   resolveSiteUrl,
+  siteMeta,
 } from '../../vite-plugins/site-meta';
+
+describe('siteMeta (plugin de Vite)', () => {
+  it('sustituye __SITE_URL__ en el HTML por la URL que recibe', () => {
+    const transform = siteMeta('https://mio.test').transformIndexHtml as unknown as (
+      html: string,
+    ) => string;
+    expect(transform('<meta content="__SITE_URL__/og.png"><a href="__SITE_URL__/">')).toBe(
+      '<meta content="https://mio.test/og.png"><a href="https://mio.test/">',
+    );
+  });
+});
 
 describe('resolveSiteUrl', () => {
   it('prioridad: VITE_SITE_URL, luego URL de Netlify, luego el valor por defecto', () => {

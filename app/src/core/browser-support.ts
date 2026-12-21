@@ -4,7 +4,7 @@ export type BrowserEngine = 'chromium' | 'gecko' | 'webkit' | 'unknown';
 
 export type BrowserInfo = {
   /** Nombre para mostrar ("Chrome", "Firefox"...). Brave se identifica como Chrome. */
-  name: string;
+  name: string | null;
   /** Versión principal, o null si no se pudo leer. */
   version: number | null;
   engine: BrowserEngine;
@@ -52,7 +52,8 @@ export function parseUserAgent(ua: string): BrowserInfo {
   const safari = /Version\/(\d+)[\d.]*.*Safari\//.exec(ua);
   if (safari) return { name: 'Safari', version: major(safari), engine: 'webkit' };
 
-  return { name: 'desconocido', version: null, engine: 'unknown' };
+  // null (no un texto en español): cada pantalla pone su propia traducción de "navegador desconocido".
+  return { name: null, version: null, engine: 'unknown' };
 }
 
 export function assessSupport(

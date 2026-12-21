@@ -22,6 +22,7 @@
     "backHome": "Volver al inicio",
     "languageName": "English",
     "languageCode": "en",
+    "unknownBrowser": "navegador desconocido",
     "themeToLight": "Cambiar a tema claro",
     "themeToDark": "Cambiar a tema oscuro",
     "opensInNewTab": "(se abre en otra pestaña)"
@@ -232,7 +233,7 @@
       "cores": { "label": "Núcleos del procesador", "note": "Más núcleos, procesado más rápido." },
       "memory": {
         "label": "Memoria del equipo (aproximada)",
-        "note": "El navegador la redondea y la limita a 8 GB."
+        "note": "Es una estimación: el navegador la redondea."
       },
       "storage": {
         "label": "Espacio para guardar proyectos",
@@ -255,7 +256,7 @@
     "value": {
       "browser": "{name} {version}",
       "cores": "{n}",
-      "memory": "{n} GB o más",
+      "memory": "{n} GB aprox.",
       "storage": "{free} libres de {total}"
     },
     "copy": "Copiar detalles técnicos",

@@ -6,7 +6,7 @@
 
 | Fase | Estado |
 |---|---|
-| 1. Base, marca y páginas estáticas | **Hecha y verificada** (`npm run check` en verde; 105 pruebas unitarias + 72 e2e) |
+| 1. Base, marca y páginas estáticas | **Hecha y verificada** (`npm run check` en verde; 108 pruebas unitarias + 85 e2e, estables en corridas repetidas) |
 | 2. Datos y proyectos | Pendiente |
 | 3. Transcripción y segmentación (sin IA) | Pendiente |
 | 4. Audio y Whisper local | Pendiente |
@@ -31,19 +31,30 @@
 | Comprobación | Resultado |
 |---|---|
 | Tipos (`tsc` app y node) | Sin errores |
-| Pruebas unitarias (Vitest) | 105 pasan: i18n (paridad es/en, enlaces seguros), tokens idénticos a `brand/`, contraste WCAG de los pares reales en ambos temas, cabeceras/CSP, navegador, planes, tema, enlaces seguros, sitemap/robots |
+| Pruebas unitarias (Vitest) | 108 pasan: i18n (paridad es/en, enlaces seguros), tokens idénticos a `brand/`, contraste WCAG de los pares reales en ambos temas, cabeceras/CSP, navegador, planes, tema, enlaces seguros, sitemap/robots |
 | Prettier | Todo conforme |
 | Build de producción | Pasa; sin avisos |
-| e2e en Chrome real contra `dist/` servido con las cabeceras reales (72 en total: 22 de humo, 24 de axe, 26 capturas) | Navegación, tema, idioma, teclado, foco visible, menú móvil, "reducir movimiento", SEO, caché, 0 errores de consola/CSP, **0 peticiones externas**, **0 cookies** |
+| e2e en Chrome real contra `dist/` servido con las cabeceras reales (85 en total: 29 de humo, 24 de axe, 32 capturas; 2 corridas completas seguidas sin fallos, y 8 del bloque de humo) | Navegación, tema, idioma, teclado, foco visible, menú móvil, "reducir movimiento", SEO, caché, aviso de navegador (limitado y no compatible), pantalla de error con copia de detalles, 0 errores de consola/CSP, **0 peticiones externas**, **0 cookies** |
 | Accesibilidad automática (axe-core, WCAG 2.0/2.1 A y AA, con contraste) | 24 combinaciones sin violaciones: 6 rutas × 2 temas × escritorio/móvil |
-| Revisión visual de capturas (escritorio 1440 y móvil 375, ambos temas) | Hecha por mí; encontró y corregí 3 defectos (ver abajo) |
+| Revisión visual de capturas (escritorio 1440 y móvil 375, ambos temas) | Hecha por mí. Vi: landing completa en escritorio oscuro y en móvil oscuro (de arriba abajo), hero en claro (escritorio y móvil), planes, ayuda, diagnóstico (claro), 404 (móvil claro), menú móvil abierto (claro), aviso de Firefox (móvil), aviso de navegador no compatible (escritorio) y pantalla de error (móvil). **No abrí una por una** las demás combinaciones (p. ej. ayuda/planes en móvil, landing completa en claro escritorio); las cubren los tests de axe y de desbordamiento, no mis ojos. |
 | `_headers` y redirección con los analizadores oficiales de Netlify (`@netlify/headers-parser`, `@netlify/redirect-parser`) | 0 errores; la regla SPA no es `force`, así que los archivos reales se sirven primero |
 
-Defectos que cazaron las pruebas y la revisión visual (ya corregidos y cubiertos por pruebas):
-1. axe: el botón de idioma mostraba "EN" pero su nombre accesible era otro (WCAG 2.5.3). Ahora muestra "English"/"Español" con su propio `lang`.
-2. Revisión visual: la hamburguesa se veía en escritorio y el botón principal en móvil; el CSS global pisaba al del módulo por el orden de carga. Corregido el orden y la especificidad.
-3. Revisión visual: las líneas del menú móvil no ocupaban todo el ancho.
-4. Contraste: en tema claro el enlace en hover con `--gold-bright` no llegaba a 4.5:1; usa `--gold-deep`.
+Defectos encontrados y corregidos durante la fase, y qué cubre cada uno hoy:
+
+| # | Defecto | Cómo se encontró | Qué lo cubre |
+|---|---|---|---|
+| 1 | El botón de idioma mostraba "EN" pero su nombre accesible era otro (WCAG 2.5.3) | axe | axe en 24 combinaciones; ahora muestra "English"/"Español" con su `lang` |
+| 2 | La hamburguesa se veía en escritorio y el botón principal en móvil (el CSS global pisaba al del módulo) | revisión visual | e2e de visibilidad por ancho (859/860 px) |
+| 3 | Las líneas del menú móvil no ocupaban todo el ancho | revisión visual | e2e: ancho del enlace ≥ 330 px |
+| 4 | En tema claro el hover de enlaces/botón no llegaba a 4,5:1 | cálculo de contraste | test unitario que lee el CSS |
+| 5 | **La URL del sitio ignoraba `.env.local`**: og:url, og:image, sitemap y robots seguían en `tijo.netlify.app` (Vite no vuelca `.env*` a `process.env` al evaluar `vite.config.ts`). Afectaba a la Opción A de `DEPLOY.md` | revisión del asesor; reproducido con un experimento | **Solo verificación manual repetible** (build con `.env.local`, con variable de entorno y con `URL` de Netlify, comprobando og:url/sitemap) + un test unitario del plugin. No hay un test automático que construya con entorno distinto |
+| 6 | La prueba de `config` fallaba si existía un `.env.local` (justo lo que pido crear en la prueba manual) | mismo experimento | `buildLinks(env)` es una función pura probada con objetos explícitos |
+| 7 | Dije en la interfaz que el navegador "limita la memoria a 8 GB"; esta máquina reportó 16 GB | revisión visual de una captura | texto corregido (es solo una estimación) |
+| 8 | Un navegador desconocido mostraba "desconocido" (español) en la interfaz en inglés | revisión del código | e2e en inglés con user agent desconocido |
+| 9 | En `/app`, el `<h2>` del aviso de navegador salía antes del `<h1>` | revisión del asesor | e2e que fija el orden H1 → H2 |
+| 10 | Dos pruebas mías eran intermitentes (carrera con React; lectura del DOM antes de cargar una ruta bajo demanda) | corridas repetidas | reescritas de forma determinista; 8 corridas seguidas sin fallos |
+
+Hasta que se añadieron en esta revisión, **`BrowserNotice` y la pantalla de error nunca se habían renderizado en ninguna prueba** (con Chrome el aviso no aparece). Ahora tienen e2e con user agent de Firefox, un navegador simulado sin WebAssembly y un trozo de ruta que falla al cargar.
 
 Tamaño (landing): JS principal 362,8 KB sin comprimir y **115,1 KB en gzip**; CSS 18,2 KB / 4,6 KB gzip. El objetivo (< 250 KB) se cumple **en gzip**, no sin comprimir. Las demás páginas son trozos de 0,5 a 3,7 KB cargados bajo demanda.
 
@@ -53,7 +64,7 @@ Tamaño (landing): JS principal 362,8 KB sin comprimir y **115,1 KB en gzip**; C
 
 ## Lo que NO verifiqué
 
-- Firefox y Safari (solo probé Chrome 159). La app avisa de funciones limitadas, pero no la probé allí.
+- Firefox y Safari (solo probé Chrome 159). El aviso de "funciones limitadas" se probó **simulando** el user agent de Firefox sobre Chrome; no se abrió Tijo en un Firefox o Safari reales.
 - Un lector de pantalla real (NVDA, VoiceOver). axe es una comprobación automática, no la sustituye.
 - Lighthouse (queda para la Fase 9).
 - Un despliegue real en Netlify. Solo validé la configuración con sus analizadores. No verifiqué que `tijo.netlify.app` esté libre.

@@ -42,7 +42,7 @@ function buildGroups(r: CapabilityReport, t: TFunction): Group[] {
         {
           id: 'browser',
           text: t('diagnostics.value.browser', {
-            name: r.browser.name,
+            name: r.browser.name ?? t('common.unknownBrowser'),
             version: r.browser.version ?? '?',
           }),
         },

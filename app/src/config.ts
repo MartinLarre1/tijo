@@ -24,20 +24,31 @@ export function safeExternalUrl(value: string | undefined): string {
   }
 }
 
-const env = import.meta.env;
+export type LinkEnv = {
+  VITE_YOUTUBE_URL?: string;
+  VITE_INSTAGRAM_URL?: string;
+  VITE_TIKTOK_URL?: string;
+  VITE_X_URL?: string;
+  VITE_REPORT_URL?: string;
+};
 
 /**
- * Redes y enlaces del creador. Cadena vacía = aún no configurado: el pie de página lo muestra
- * como "próximamente" en lugar de un enlace roto.
+ * Arma los enlaces del creador a partir de variables de entorno. Cadena vacía = aún no configurado:
+ * el pie de página lo muestra como "próximamente" en lugar de un enlace roto.
+ * Es una función pura para poder probarla con objetos explícitos, sin depender del entorno real.
  */
-export const links = {
-  youtube: safeExternalUrl(env.VITE_YOUTUBE_URL),
-  instagram: safeExternalUrl(env.VITE_INSTAGRAM_URL),
-  tiktok: safeExternalUrl(env.VITE_TIKTOK_URL),
-  x: safeExternalUrl(env.VITE_X_URL),
-  /** Dónde reportar un problema (por ejemplo, los Issues de tu repositorio). */
-  report: safeExternalUrl(env.VITE_REPORT_URL),
-} as const;
+export function buildLinks(env: LinkEnv) {
+  return {
+    youtube: safeExternalUrl(env.VITE_YOUTUBE_URL),
+    instagram: safeExternalUrl(env.VITE_INSTAGRAM_URL),
+    tiktok: safeExternalUrl(env.VITE_TIKTOK_URL),
+    x: safeExternalUrl(env.VITE_X_URL),
+    /** Dónde reportar un problema (por ejemplo, los Issues de tu repositorio). */
+    report: safeExternalUrl(env.VITE_REPORT_URL),
+  } as const;
+}
+
+export const links = buildLinks(import.meta.env);
 
 /**
  * Páginas oficiales para sacar una clave de API (verificadas el 2026-12-20).

@@ -1,4 +1,20 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+
+const FIREFOX_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0';
+
+async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+    .analyze();
+  const summary = results.violations.map((v) => ({
+    id: v.id,
+    help: v.help,
+    nodes: v.nodes.length,
+  }));
+  expect(summary, JSON.stringify(summary, null, 2)).toEqual([]);
+}
 
 /** Recoge errores de consola y de página (incluye violaciones de CSP, que Chrome reporta como errores). */
 function collectProblems(page: Page): string[] {
@@ -145,14 +161,31 @@ test.describe('tema e idioma', () => {
     await expect(page.getByRole('button', { name: 'Cambiar a tema oscuro' })).toBeVisible();
   });
 
-  test('una preferencia guardada se aplica antes de pintar (sin parpadeo)', async ({ page }) => {
+  test('theme-init.js aplica el tema guardado antes de que cargue la app (sin parpadeo)', async ({
+    page,
+  }) => {
     await page.addInitScript(() => localStorage.setItem('tijo.theme', 'light'));
+
+    // Se retiene el bundle de la app: mientras no llegue, solo puede haber puesto el tema el script
+    // externo del <head> (theme-init.js). Es determinista, a diferencia de "correr" contra React.
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/assets/index-*.js', async (route) => {
+      await held;
+      await route.continue();
+    });
+
     await page.goto('/', { waitUntil: 'commit' });
-    // theme-init.js corre antes de que React exista: el atributo ya está puesto al empezar a leer el HTML.
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+      .toBe('light');
     expect(await page.evaluate(() => document.getElementById('root')?.childElementCount ?? 0)).toBe(
       0,
     );
+
+    release();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('"system" sigue al sistema operativo', async ({ browser }) => {
@@ -274,8 +307,107 @@ test.describe('encabezado según el ancho de pantalla', () => {
   });
 });
 
+test.describe('aviso de navegador', () => {
+  test.describe('Firefox (funciones limitadas)', () => {
+    test.use({ userAgent: FIREFOX_UA });
+
+    for (const path of ['/app', '/ayuda/diagnostico']) {
+      test(`${path} avisa, sin bloquear, y cumple accesibilidad`, async ({ page }) => {
+        await page.goto(path);
+        const notice = page.getByRole('region', { name: 'Tu navegador tiene funciones limitadas' });
+        await expect(notice).toBeVisible();
+        await expect(notice).toContainText('Estás usando Firefox');
+        await expect(notice.getByRole('link', { name: 'Ver el diagnóstico' })).toHaveAttribute(
+          'href',
+          '/ayuda/diagnostico',
+        );
+        // No es un error: no usa role="alert".
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        await expectNoAxeViolations(page);
+      });
+    }
+
+    test('el aviso va después del título de la página (orden de encabezados)', async ({ page }) => {
+      await page.goto('/app');
+      // La página se carga bajo demanda: se espera a que estén el título y el aviso antes de medir.
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Tu navegador tiene funciones limitadas' }),
+      ).toBeVisible();
+      const levels = await page.evaluate(() =>
+        [...document.querySelectorAll('main h1, main h2')].map((h) => h.tagName),
+      );
+      expect(levels).toEqual(['H1', 'H2']);
+    });
+  });
+
+  test.describe('navegador sin una función esencial', () => {
+    test('avisa con rol "alert", dice qué falta y cumple accesibilidad', async ({ page }) => {
+      // Simula un navegador sin WebAssembly.
+      await page.addInitScript(() => {
+        Object.defineProperty(window, 'WebAssembly', { value: undefined, configurable: true });
+      });
+      await page.goto('/app');
+      const alert = page.getByRole('alert');
+      await expect(alert).toContainText('Tu navegador no es compatible');
+      await expect(alert).toContainText('WebAssembly');
+      await expectNoAxeViolations(page);
+    });
+  });
+
+  test('en inglés, un navegador desconocido no deja texto en español', async ({ browser }) => {
+    const context = await browser.newContext({ userAgent: 'curl/8.0' });
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem('tijo.locale', 'en'));
+    await page.goto('/app');
+    const notice = page.getByRole('region', { name: 'Your browser has limited features' });
+    await expect(notice).toContainText('You are using unknown browser');
+    await expect(notice).not.toContainText('desconocido');
+    await context.close();
+  });
+});
+
+test.describe('pantalla de error', () => {
+  test('si falla la descarga de una página (despliegue nuevo), se muestra el error y se puede copiar el detalle', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.route('**/assets/Plans-*.js', (route) => route.abort());
+    await page.goto('/');
+    await page.locator('header').getByRole('link', { name: 'Planes' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Algo salió mal' })).toBeVisible();
+    // El encabezado y el pie siguen ahí: el error no tumba toda la aplicación.
+    await expect(page.locator('header')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('button', { name: 'Copiar detalles técnicos' }).click();
+    await expect(page.getByText('Copiado')).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain('Tijo 0.1.0');
+    expect(copied).toContain('Ruta: /planes');
+    // No lleva datos de la persona: ni video, ni transcripción, ni claves.
+    expect(copied).not.toMatch(/api[_-]?key|sk-|transcrip/i);
+  });
+});
+
 test.describe('menú en móvil', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  test('los enlaces del menú ocupan todo el ancho (líneas separadoras completas)', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+    const link = page
+      .getByRole('navigation', { name: 'Navegación principal' })
+      .getByRole('link', { name: 'Planes' });
+    const box = await link.boundingBox();
+    // 375 px de pantalla menos 2 × 20 px de margen = 335 px.
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(330);
+  });
 
   test('se abre, se cierra con Escape devolviendo el foco y se cierra al navegar', async ({
     page,

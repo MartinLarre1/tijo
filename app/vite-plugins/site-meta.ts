@@ -25,8 +25,8 @@ export function buildRobots(siteUrl: string): string {
   return `User-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 }
 
-export function siteMeta(): Plugin {
-  const siteUrl = resolveSiteUrl(process.env);
+/** Recibe la URL ya resuelta (ver `resolveSiteUrl`): el plugin no lee el entorno por su cuenta. */
+export function siteMeta(siteUrl: string): Plugin {
   return {
     name: 'tijo:site-meta',
     transformIndexHtml(html) {

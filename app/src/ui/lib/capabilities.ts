@@ -23,7 +23,7 @@ export type CapabilityReport = {
   opfs: boolean;
   fileAccess: boolean;
   cores: number | null;
-  /** Memoria aproximada en GB (Chrome la redondea y la limita a 8). */
+  /** Memoria aproximada en GB: el navegador la redondea, así que solo es una estimación. */
   memoryGb: number | null;
   storage: { usage: number; quota: number } | null;
 };
@@ -108,7 +108,7 @@ export function formatReport(report: CapabilityReport): string {
   const yn = (value: boolean | null) => (value === null ? 'desconocido' : value ? 'sí' : 'no');
   return [
     `Tijo ${__APP_VERSION__}`,
-    `Navegador: ${report.browser.name} ${report.browser.version ?? '?'} (${report.browser.engine})`,
+    `Navegador: ${report.browser.name ?? 'desconocido'} ${report.browser.version ?? '?'} (${report.browser.engine})`,
     `User agent: ${report.userAgent}`,
     `WebGPU: ${yn(report.webGpu)}`,
     `SharedArrayBuffer: ${yn(report.sharedArrayBuffer)}`,

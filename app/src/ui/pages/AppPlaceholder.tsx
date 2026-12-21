@@ -11,10 +11,11 @@ export function Component() {
   usePageTitle('pages.app');
   return (
     <div className={`container ${styles.center}`}>
-      <BrowserNotice />
       <h1 className={styles.title}>{t('app.placeholder.title')}</h1>
       <p className="lead">{t('app.placeholder.text')}</p>
-      <p className="chip">{t('app.placeholder.soon')}</p>
+      {/* Después del <h1>: el aviso lleva su propio <h2>, que no puede ir antes del título de la página. */}
+      <BrowserNotice />
+      <p className="muted">{t('app.placeholder.soon')}</p>
       <Link className="btn btn-primary" to="/">
         {t('common.backHome')}
       </Link>

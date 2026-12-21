@@ -34,7 +34,7 @@ export function BrowserNotice() {
         <p>
           {unsupported
             ? t('browser.unsupported.text', { missing })
-            : t('browser.limited.text', { browser: browser.name })}
+            : t('browser.limited.text', { browser: browser.name ?? t('common.unknownBrowser') })}
         </p>
         <Link to="/ayuda/diagnostico">
           {t(unsupported ? 'browser.unsupported.link' : 'browser.limited.link')}

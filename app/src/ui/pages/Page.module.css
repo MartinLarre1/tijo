@@ -161,6 +161,11 @@
   gap: 12px;
 }
 
+/* El espacio bajo el título ya lo da el `gap` de la tarjeta. */
+.linkCard .sectionTitle {
+  margin-bottom: 0;
+}
+
 /* ---------- Diagnóstico ---------- */
 .group {
   display: flex;

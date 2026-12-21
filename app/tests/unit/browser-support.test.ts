@@ -39,11 +39,11 @@ describe('parseUserAgent', () => {
 
   it('un user agent desconocido no rompe', () => {
     expect(parseUserAgent('curl/8.0')).toEqual({
-      name: 'desconocido',
+      name: null,
       version: null,
       engine: 'unknown',
     });
-    expect(parseUserAgent('')).toEqual({ name: 'desconocido', version: null, engine: 'unknown' });
+    expect(parseUserAgent('')).toEqual({ name: null, version: null, engine: 'unknown' });
   });
 });
 

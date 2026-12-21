@@ -22,6 +22,7 @@
     "backHome": "Back to home",
     "languageName": "Español",
     "languageCode": "es",
+    "unknownBrowser": "unknown browser",
     "themeToLight": "Switch to light theme",
     "themeToDark": "Switch to dark theme",
     "opensInNewTab": "(opens in a new tab)"
@@ -229,7 +230,7 @@
       "cores": { "label": "Processor cores", "note": "More cores, faster processing." },
       "memory": {
         "label": "Computer memory (approximate)",
-        "note": "The browser rounds it and caps it at 8 GB."
+        "note": "This is an estimate: the browser rounds it."
       },
       "storage": { "label": "Space to save projects", "note": "What the browser lets you use." },
       "indexedDB": { "label": "IndexedDB", "note": "Where your projects are saved." },
@@ -249,7 +250,7 @@
     "value": {
       "browser": "{name} {version}",
       "cores": "{n}",
-      "memory": "{n} GB or more",
+      "memory": "about {n} GB",
       "storage": "{free} free of {total}"
     },
     "copy": "Copy technical details",
