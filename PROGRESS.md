@@ -10,7 +10,7 @@
 | 2. Datos y proyectos | **Hecha y verificada** (`npm run check` en verde; 211 unitarias + 123 e2e, 2 corridas completas seguidas sin fallos) |
 | 3. Transcripción y segmentación (sin IA) | **Hecha y verificada con un guion sintético** (`npm run check` en verde; 377 unitarias + 150 e2e, 2 corridas completas seguidas sin fallos). **La calidad de las ideas con habla real no está verificada** (ver "Lo que NO verifiqué en la Fase 3") |
 | 4. Audio y Whisper local | **Hecha y verificada con voz sintética y con el modelo real** (`npm run check` en verde; 536 unitarias + 164 e2e, 2 corridas completas seguidas sin fallos; otros 4 e2e con el modelo real son opcionales). **Con voz humana, con videos de una hora y en un Netlify real no está verificada** (ver "Lo que NO verifiqué en la Fase 4") |
-| 5. Editor de clip | Pendiente |
+| 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 592 unitarias + 186 e2e). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
 | 6. Exportación | Pendiente |
 | 7. IA opcional | Pendiente |
 | 8. Render de clips MP4 | Pendiente |
@@ -228,6 +228,42 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 6. Si usas Firefox o Safari, abre `/ayuda/diagnostico` y cuéntame qué dice.
 7. Para repetir las mediciones con el modelo real: `node scripts/make-speech-sample.mjs` y luego `set TIJO_E2E_WHISPER=long` + `npm run test:e2e -- tests/e2e/whisper.spec.ts` (dentro de `app/`).
 
+## Fase 5: qué está hecho
+
+- **Editor** en `/app/p/:id/idea/:ideaId`, desde "Editar" en cada tarjeta. Vista previa en 9:16, 1:1 o 4:5 con subtítulos y gancho; recorte por palabras (ratón o teclado), por los bordes de la línea de tiempo o en tiempo exacto; onda del audio con acercar y alejar.
+- **Encuadre:** arrastrando la imagen o con el control, centrar, o ver todo el video con fondo desenfocado.
+- **Subtítulos:** limpio, palabra resaltada o karaoke; tamaño, altura, líneas y texto corregible. **Gancho** opcional, apagado por defecto.
+- Guardar, deshacer y rehacer, atajos, aviso de cambios sin guardar (tres opciones), agregar a exportación, volver al original, **duplicar** (también desde la tarjeta) y **dividir en dos**.
+
+### Qué verifiqué en la Fase 5 (2026-12-21)
+
+| Comprobación | Resultado |
+|---|---|
+| Pruebas unitarias | 592 pasan: recorte, ajuste a palabras, encuadre, subtítulos y correcciones, historial, onda en el corte de dos bloques, duplicar y dividir sin perder palabras, exportar e importar ediciones |
+| e2e en Chrome real | 186 pasan (22 del editor); 4 omitidas, las opcionales con el modelo real de Whisper. Caminos: solo transcripción, video elegido a mano y audio ya extraído |
+| El criterio de la fase | Se recorta una idea, se guarda, se recarga la página, el recorte sigue ahí y sale en el `.tijo.json` exportado |
+| Accesibilidad (axe) | Editor sin violaciones en escritorio y móvil, oscuro y claro; también atajos, diálogo de salida y tarjetas (en oscuro) |
+| Transcripción de unas 2 h (el guion de prueba repetido), sin video | Abre en 0,15 s, recortar tarda 17 ms, sin tareas largas en 4 s de reproducción. Una sola medición, con una prueba temporal que no quedó en el repositorio |
+| Revisión visual | Miré el editor completo en oscuro (escritorio y móvil) y claro (escritorio), karaoke, limpio y palabra resaltada, ver todo el video, 1:1, atajos, diálogo de salida (móvil) y tarjeta. **No miré** el claro en móvil, 4:5 ni la interfaz en inglés |
+
+Defectos encontrados y corregidos: las ideas ajustadas se ordenaban por el tramo viejo; dos controles ocupaban un alto enorme; "Ctrl+Shift+Z" se montaba sobre su descripción; el botón "Descartar" salía con el gris del navegador (venía de la Fase 3); al pasar de las ideas al editor había que elegir el video otra vez.
+
+### Lo que NO verifiqué en la Fase 5
+
+- **Un video real de una persona hablando**: si los cortes suenan bien depende de los tiempos de palabra de Whisper con voz humana, que tampoco están verificados.
+- El sonido: comprobé que el video se detiene al final del clip, no lo escuché.
+- La onda leída del archivo en un video de una hora o más, ni la pantalla táctil de un móvil real.
+- Firefox y Safari.
+
+**Mejora pendiente para la Fase 6:** a veces un subtítulo queda con una sola palabra ("audio.", "canal.") porque la frase no cabe por poco. Conviene repartir mejor las líneas al hacer el SRT.
+
+### Pruebas manuales que te pido (Fase 5)
+
+1. Abre un proyecto con **un video tuyo**, entra en "Editar" y recorta por palabras. **¿El corte empieza y termina limpio, sin comerse sílabas?**
+2. Arrastra la imagen para encuadrar a la persona y prueba los tres estilos de subtítulos. ¿Cuál prefieres como predeterminado?
+3. Corrige un subtítulo, guarda, recarga y confirma que sigue ahí.
+4. Pruébalo en tu **celular**: ¿puedes elegir palabras y mover los bordes con el dedo?
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -243,7 +279,8 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 
 | Dónde | Qué falta |
 |---|---|
-| `src/ui/components/IdeaCard.tsx` | Fase 5: editar el recorte (inicio/fin, encuadre) y dividir una idea en dos |
+| `src/ui/editor/FramePanel.tsx` | Fase 9: "seguir al rostro" |
+| (sin código todavía) | Fase 9: alinear con el audio una transcripción sin tiempos |
 | `src/ui/pages/Settings.tsx` | Fase 7: prueba de conexión de cada proveedor y revisar el texto de privacidad de las claves según la decisión sobre `llm-proxy` |
 | `src/ui/pages/Diagnostics.tsx` | Fase 8: prueba real de ffmpeg.wasm |
 | `public/_headers` | Fase 7: APIs de IA en `connect-src`; Fase 8: comprobar qué pide ffmpeg.wasm |

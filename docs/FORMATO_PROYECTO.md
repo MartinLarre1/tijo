@@ -35,7 +35,7 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
       "size": 1500000,               // bytes
       "duration": 4324,              // segundos (0 si es solo una transcripción)
       "width": 1920, "height": 1080, // opcionales
-      "fps": 30                      // opcional (aún no se detecta; TODO(fase 4))
+      "fps": 30                      // opcional: se mide al procesar el video
     },
     "settings": {
       "language": "auto",            // "auto" o un código ("es", "en"…)
@@ -65,7 +65,7 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
       "status": "new",               // new | favorite (heredado, ver abajo) | selected | discarded
       "favorite": true,              // opcional: marca de favorita, independiente del estado
       "origin": "heuristic",         // heuristic | ai | manual
-      "edits": { /* ClipEdits, opcional: recorte, encuadre, subtítulos, gancho */ }
+      "edits": { /* opcional: ver "Ediciones de clip" */ }
     }
   ]
 }
@@ -92,6 +92,33 @@ Las ideas del modo sin IA guardan **códigos** con prefijo `@` (por ejemplo `@ho
 ### Favoritas y estado
 
 `favorite` es una marca aparte del `status`: una idea puede ser favorita **y** estar en la cola de exportación (`status: "selected"`). El estado `"favorite"` viene de la primera versión del formato; se sigue leyendo como favorita pero ya no se escribe. Una idea cuenta como "tocada" (y no se reemplaza al cambiar la sensibilidad) si es favorita, está elegida o descartada, tiene `edits`, o su `title` ya no coincide con el que sale de su `hook`.
+
+### Ediciones de clip (`edits`)
+
+Lo que la persona ajustó en el editor. Si falta, el clip es el que propuso Tijo con los valores de partida. `start` y `end` de la **idea** nunca cambian al editar: son la propuesta original. **Cualquier exportador debe leer el tramo con `clipRange(idea)`** (`app/src/core/clip.ts`), no con `idea.start/end`.
+
+```jsonc
+"edits": {
+  "start": 726.1, "end": 761.4,      // segundos del video original; end > start
+  "crop": {
+    "mode": "manual",                // center | manual | contain (todo el video, con fondo desenfocado)
+    "x": 0.31,                       // CENTRO del encuadre, de 0 a 1 del ancho del video. Solo cuenta con "manual"
+    "ratio": "9:16"                  // 9:16 (1080×1920) | 1:1 (1080×1080) | 4:5 (1080×1350)
+  },
+  "captions": {
+    "style": "highlight",            // clean | highlight (la palabra que suena) | karaoke
+    "fontSize": 72,                  // píxeles sobre una salida de 1080 de ancho
+    "position": 0.75,                // 0 = arriba, 1 = abajo, del recorrido vertical disponible
+    "lines": 2,                      // líneas en pantalla como máximo (1 a 3)
+    "textOverrides": { "12": "corregida", "13": "" }   // opcional
+  },
+  "hookText": "Mira esto"            // opcional: texto grande los primeros 3 s. Ausente = sin gancho
+}
+```
+
+- `textOverrides`: la clave es el **índice de la palabra en toda la transcripción** (empezando en 0) y el valor, el texto que la reemplaza: puede tener varias palabras, y `""` significa que no se muestra. Los tiempos no cambian. Al ir por palabra, la corrección sigue en su sitio aunque se mueva el recorte o cambie el agrupado.
+- En vertical el encuadre siempre va centrado; `crop.x` es el centro, así que al cambiar de formato se sigue viendo lo mismo.
+- Los valores fuera de rango de un archivo importado se ajustan al abrir el editor.
 
 ## Reglas de validación
 
