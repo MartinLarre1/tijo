@@ -1,0 +1,137 @@
+.figure {
+  margin: 0;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+}
+
+.track {
+  position: relative;
+  height: 44px;
+  margin: 14px 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+}
+
+.mark {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 1.4%;
+  min-width: 6px;
+  border-radius: 3px;
+  background: var(--gold);
+}
+
+.markDim {
+  background: var(--ink-muted);
+  opacity: 0.45;
+}
+
+.markBest {
+  background: var(--accent);
+}
+
+.ideas {
+  display: flex;
+  flex-direction: column;
+}
+
+.idea {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+
+.idea:first-child {
+  margin-top: 8px;
+}
+
+.ideaTitle {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 6px;
+}
+
+.time {
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+}
+
+/* La idea mejor puntuada lleva el acento esmeralda (uso mínimo de marca). */
+.best {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: var(--lh-caption);
+}
+
+.ring {
+  width: 44px;
+  height: 44px;
+}
+
+.ringTrack,
+.ringValue,
+.ringBest {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ringTrack {
+  stroke: var(--border);
+}
+
+.ringValue {
+  stroke: var(--gold);
+  stroke-linecap: round;
+}
+
+.ringBest {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.ringText {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.caption {
+  margin-top: 12px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  text-align: center;
+}

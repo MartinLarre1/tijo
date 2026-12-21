@@ -1,0 +1,297 @@
+{
+  "meta": {
+    "title": "Tijo: from one long video, many Shorts",
+    "description": "Upload a long video and Tijo suggests the best moments for Shorts, with a title, a hook and a score. Everything runs in your browser. Free, no account."
+  },
+  "pages": {
+    "plans": "Plans",
+    "help": "Help",
+    "diagnostics": "Diagnostics",
+    "app": "Your workspace",
+    "notFound": "Page not found",
+    "error": "Something went wrong"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "mainNavigation": "Main navigation",
+    "footerNavigation": "Footer links",
+    "homeLink": "Tijo, go to the home page",
+    "tryTijo": "Try Tijo",
+    "backHome": "Back to home",
+    "languageName": "Español",
+    "languageCode": "es",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme",
+    "opensInNewTab": "(opens in a new tab)"
+  },
+  "nav": {
+    "how": "How it works",
+    "plans": "Plans",
+    "help": "Help",
+    "diagnostics": "Diagnostics"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Free beta",
+      "title": "From one long video, many Shorts.",
+      "subtitle": "Upload your long video. Tijo shows you the best moments for Shorts, with a title, a hook and why they work. You choose, then take it to your editor.",
+      "ctaPrimary": "Try Tijo",
+      "ctaSecondary": "How it works",
+      "note": "Free in beta. No account, no card, no forms."
+    },
+    "mock": {
+      "caption": "Example of ideas found in a 1 h 12 min video",
+      "file": "podcast_ep42.mp4",
+      "duration": "1:12:04",
+      "best": "Best one",
+      "a": {
+        "title": "The mistake almost everyone makes at the start",
+        "time": "00:12:05",
+        "tag": "Strong hook"
+      },
+      "b": {
+        "title": "What setting up your studio really costs",
+        "time": "00:31:40",
+        "tag": "Concrete number"
+      },
+      "c": {
+        "title": "What I would do differently if I started today",
+        "time": "00:54:12",
+        "tag": "Clear ending"
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "lead": "Three steps, no account, and nothing to wait for while it uploads.",
+      "step1": {
+        "title": "Add your video",
+        "text": "Drag in a long video or audio file, or paste a transcript you already have."
+      },
+      "step2": {
+        "title": "Tijo finds the moments",
+        "text": "It transcribes in your browser and suggests ideas with a start and end, a title, a hook and a score. Each one explains why it was picked."
+      },
+      "step3": {
+        "title": "Adjust and export",
+        "text": "Trim by text, pick captions and export the timeline to your editor, or MP4 clips with SRT."
+      }
+    },
+    "exports": {
+      "title": "Straight to your editor",
+      "lead": "Export the timeline with your cuts and keep working in the tool you already use.",
+      "premiere": { "name": "Premiere Pro", "detail": "Final Cut 7 XML or EDL" },
+      "resolve": { "name": "DaVinci Resolve", "detail": "Final Cut 7 XML or EDL" },
+      "finalcut": { "name": "Final Cut Pro", "detail": "FCPXML (experimental)" },
+      "capcut": { "name": "CapCut", "detail": "MP4 clips and SRT captions" },
+      "note": "XML and EDL files carry your cuts and a basic crop. Animated captions and effects do not travel in that format: that is what the MP4 clips and SRT files are for."
+    },
+    "privacy": {
+      "title": "Your video never leaves your browser",
+      "lead": "Tijo does everything on your own computer. There is no server that receives your video.",
+      "p1": {
+        "title": "No account or email",
+        "text": "We do not ask for personal data. There are no forms."
+      },
+      "p2": {
+        "title": "No cookies or analytics",
+        "text": "We do not track what you do. Your projects live in your browser."
+      },
+      "p3": {
+        "title": "AI only if you want it",
+        "text": "If you use your own key, only the transcript text is sent to the provider you choose. Never the video."
+      },
+      "p4": {
+        "title": "You decide what leaves",
+        "text": "Transcribing with a remote service sends the audio. Tijo warns you and asks you to confirm first."
+      }
+    },
+    "beta": {
+      "title": "Free during the beta",
+      "text": "No account, no card, no email. There are limits to protect your browser's memory: you can see them on the plans page.",
+      "cta": "See plans and limits"
+    },
+    "faq": { "title": "Frequently asked questions" },
+    "final": { "title": "Try Tijo with one of your own videos", "cta": "Try Tijo" }
+  },
+  "faq": {
+    "formats": {
+      "q": "Which formats does it accept?",
+      "a": "MP4, MOV, MKV and WEBM video, and MP3, WAV or M4A audio. If you already have a transcript you can paste it (SRT, VTT or plain text). If your browser cannot read the file, Tijo tells you before you start."
+    },
+    "slow": {
+      "q": "Why does it take a while?",
+      "a": "Because everything runs on your own computer, not on a server. Transcribing an hour of video can take several minutes, longer if your browser has no WebGPU. Tijo shows real progress and you can pause and continue later."
+    },
+    "privacy": {
+      "q": "Is my video uploaded anywhere?",
+      "a": "No. Your video stays in your browser. Text only leaves if you choose it: if you use AI with your own key, the transcript (text) is sent to the provider you picked. If you choose to transcribe with Groq or OpenAI, the audio is sent; Tijo warns you and asks you to confirm first."
+    },
+    "free": {
+      "q": "How much does it cost?",
+      "a": "Nothing. Tijo is free during the beta, with no account, no email and no card. You can see the current limits on [Plans](/planes)."
+    },
+    "browser": {
+      "q": "Which browser does it work in?",
+      "a": "Best in recent Chrome, Edge or Brave, which is where it is tested. In Firefox and Safari some features may be limited or slower. The [diagnostics page](/ayuda/diagnostico) shows what yours allows."
+    },
+    "xml": {
+      "q": "Why doesn't the timeline include my animated captions?",
+      "a": "XML and EDL files only store cuts, timings and a basic crop. Animated captions and effects do not travel in that format. For those, export MP4 clips with captions, or the .srt files and style them in your editor. CapCut does not import XML: for CapCut use MP4 clips plus SRT."
+    },
+    "aiKeys": {
+      "q": "How do I get a free AI key?",
+      "a": "AI is optional: without a key, Tijo uses a local rule-based mode. If you want AI, [Groq](https://console.groq.com/keys) and [Google Gemini](https://aistudio.google.com/apikey) have a free tier with limits (check their current terms; on Gemini's free tier, Google may use the content to improve its products). [OpenAI](https://platform.openai.com/api-keys) and [Anthropic](https://console.anthropic.com/settings/keys) usually ask for paid credit. Your key stays in your browser and is never sent to Tijo."
+    },
+    "memory": {
+      "q": "Why does my browser run out of memory with long videos?",
+      "a": "Browsers limit how much memory each tab can use. Tijo processes audio in chunks to save memory, but rendering MP4 clips from a very long video may not fit. In that case, export the timeline and render in your editor. If things feel slow, close other heavy tabs."
+    }
+  },
+  "footer": {
+    "tagline": "From one long video, many Shorts.",
+    "product": "Product",
+    "help": "Help",
+    "follow": "Follow",
+    "soon": "coming soon",
+    "privacyLine": "No cookies, no analytics, no accounts.",
+    "copyright": "© {year} Tijo. Free beta."
+  },
+  "plans": {
+    "title": "Plans",
+    "intro": "Tijo is free during the beta. There are no charges or accounts: the other plans are informational only.",
+    "price": { "free": "Free", "soon": "Coming soon" },
+    "status": { "active": "Active now", "soon": "Coming soon" },
+    "description": {
+      "beta": "All of Tijo, at no cost, while the beta lasts.",
+      "creator": "Designed for creators with a lot of content.",
+      "pro": "Designed for channels and teams."
+    },
+    "limits": {
+      "title": "Beta limits",
+      "projects": "Projects saved in your browser",
+      "minutes": "Maximum length per video",
+      "minutesValue": "{n} minutes",
+      "ideas": "Ideas per project",
+      "render": "MP4 clips rendered in your browser",
+      "yes": "Yes",
+      "no": "No",
+      "explain": "These limits exist because everything runs in your browser, which has limited memory, and because Tijo has no accounts yet: they apply on your own computer. They may change during the beta."
+    }
+  },
+  "help": {
+    "title": "Help",
+    "intro": "What you need to get started and what to do if something fails.",
+    "start": {
+      "title": "Get started in 3 steps",
+      "step1": "Add a long video or paste a transcript.",
+      "step2": "Review the ideas Tijo suggests and pick the ones you like.",
+      "step3": "Adjust each clip and export to your editor."
+    },
+    "faq": { "title": "Frequently asked questions" },
+    "report": {
+      "title": "Report a problem",
+      "text": "If something does not work, open the diagnostics, copy the technical details and tell us what happened. The details do not include your video or your transcript.",
+      "link": "Report a problem",
+      "missing": "The link for reporting problems is not configured yet."
+    },
+    "diagnostics": {
+      "title": "Browser diagnostics",
+      "text": "Check what your browser allows: WebGPU, memory, storage and more.",
+      "link": "Open diagnostics"
+    }
+  },
+  "diagnostics": {
+    "title": "Diagnostics",
+    "intro": "This is what your browser allows today. Everything is calculated on your computer and nothing is sent anywhere.",
+    "loading": "Checking your browser…",
+    "group": {
+      "browser": "Browser",
+      "processing": "Processing",
+      "storage": "Files and memory"
+    },
+    "status": { "yes": "Yes", "no": "No", "unknown": "Could not tell", "pending": "Pending" },
+    "row": {
+      "browser": { "label": "Browser", "note": "Version reported by the browser." },
+      "webGpu": { "label": "WebGPU", "note": "Speeds up local transcription with Whisper." },
+      "sharedArrayBuffer": {
+        "label": "SharedArrayBuffer",
+        "note": "Lets ffmpeg use several threads."
+      },
+      "isolated": {
+        "label": "Cross-origin isolation",
+        "note": "Will be turned on together with ffmpeg and local transcription."
+      },
+      "webAssembly": { "label": "WebAssembly", "note": "Required by ffmpeg and local Whisper." },
+      "workers": { "label": "Web Workers", "note": "Keep the screen smooth while processing." },
+      "webCodecs": { "label": "WebCodecs", "note": "Fast video reading in the browser." },
+      "cores": { "label": "Processor cores", "note": "More cores, faster processing." },
+      "memory": {
+        "label": "Computer memory (approximate)",
+        "note": "The browser rounds it and caps it at 8 GB."
+      },
+      "storage": { "label": "Space to save projects", "note": "What the browser lets you use." },
+      "indexedDB": { "label": "IndexedDB", "note": "Where your projects are saved." },
+      "opfs": {
+        "label": "Private file system (OPFS)",
+        "note": "To store extracted audio without filling memory."
+      },
+      "fileAccess": {
+        "label": "Open files without copying them",
+        "note": "Lets Tijo remember your video between sessions."
+      },
+      "ffmpeg": {
+        "label": "ffmpeg.wasm test",
+        "note": "Available once MP4 clip export arrives."
+      }
+    },
+    "value": {
+      "browser": "{name} {version}",
+      "cores": "{n}",
+      "memory": "{n} GB or more",
+      "storage": "{free} free of {total}"
+    },
+    "copy": "Copy technical details",
+    "copied": "Copied",
+    "copyError": "Could not copy. Select the text by hand.",
+    "copyHint": "The details include browser data, not your video or your transcript."
+  },
+  "browser": {
+    "limited": {
+      "title": "Your browser has limited features",
+      "text": "You are using {browser}. Tijo is mostly tested on recent Chrome, Edge and Brave; here some features may be missing or slower.",
+      "link": "See diagnostics"
+    },
+    "unsupported": {
+      "title": "Your browser is not supported",
+      "text": "It lacks something essential for processing video: {missing}. Update your browser or try Chrome, Edge or Brave.",
+      "link": "See diagnostics"
+    },
+    "feature": {
+      "webAssembly": "WebAssembly",
+      "workers": "Web Workers",
+      "indexedDB": "IndexedDB"
+    }
+  },
+  "app": {
+    "placeholder": {
+      "title": "Your workspace will live here",
+      "text": "We are finishing this part of Tijo. For now you can explore how it works, the plans and the help pages.",
+      "soon": "Coming soon: projects, video import and transcription."
+    }
+  },
+  "notFound": {
+    "title": "We could not find that page",
+    "text": "The link may be mistyped or the page may no longer exist."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "Tijo hit an unexpected problem. You can try again; your saved projects are untouched.",
+    "retry": "Try again",
+    "copy": "Copy technical details",
+    "copied": "Copied",
+    "copyError": "Could not copy. Select the text by hand.",
+    "hint": "The technical details do not include your video or your transcript."
+  }
+}

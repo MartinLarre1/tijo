@@ -1,0 +1,248 @@
+/* Estilos compartidos por las páginas internas: planes, ayuda, diagnóstico, 404, error, /app provisional. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-block: clamp(36px, 6vw, 72px) 96px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 64ch;
+}
+
+.title {
+  font-size: clamp(28px, 4vw, 36px);
+  line-height: 1.15;
+}
+
+.sectionTitle {
+  margin-bottom: 20px;
+  font-size: var(--fs-heading);
+  line-height: var(--lh-heading);
+}
+
+.narrow {
+  max-width: 860px;
+}
+
+/* Apila bloques con más aire entre ellos (grupos de diagnóstico). */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* ---------- Planes ---------- */
+.plans {
+  display: grid;
+  gap: 16px;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.planActive {
+  border-color: var(--gold);
+}
+
+.planTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.planName {
+  font-size: var(--fs-heading);
+  line-height: var(--lh-heading);
+}
+
+.price {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.statusActive,
+.statusSoon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.statusActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.statusActive::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (min-width: 860px) {
+  .plans {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Lista de límites: etiqueta a la izquierda, valor a la derecha. */
+.facts {
+  border-top: 1px solid var(--border);
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.factValue {
+  font-weight: 700;
+}
+
+.explain {
+  max-width: 72ch;
+  margin-top: 20px;
+}
+
+/* ---------- Ayuda ---------- */
+.startSteps {
+  display: grid;
+  gap: 16px;
+  counter-reset: start;
+}
+
+.startStep {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 16px;
+  align-items: center;
+  counter-increment: start;
+}
+
+.startStep::before {
+  content: counter(start);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* ---------- Diagnóstico ---------- */
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.rows {
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  display: grid;
+  gap: 6px 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rowLabel {
+  font-weight: 700;
+}
+
+.rowNote {
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.rowValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.valueYes {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.valueMuted {
+  color: var(--ink-muted);
+}
+
+.copyBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+@media (min-width: 720px) {
+  .row {
+    grid-template-columns: 1fr minmax(180px, auto);
+    align-items: center;
+  }
+
+  .rowValue {
+    justify-content: flex-end;
+    text-align: right;
+  }
+}
+
+/* ---------- Páginas centradas: 404, error, /app provisional ---------- */
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 60ch;
+  padding-block: clamp(56px, 10vw, 128px);
+}
+
+.code {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: clamp(56px, 12vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

@@ -1,0 +1,97 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  headersForPath,
+  matchesPattern,
+  parseHeadersFile,
+} from '../../vite-plugins/netlify-headers';
+
+const file = readFileSync(resolve(import.meta.dirname, '../../public/_headers'), 'utf8');
+const rules = parseHeadersFile(file);
+
+const SAMPLE_PATHS = [
+  '/',
+  '/planes',
+  '/app/nuevo',
+  '/assets/index-abc.js',
+  '/fonts/a.woff2',
+  '/brand/x.svg',
+];
+
+describe('parseHeadersFile / matchesPattern', () => {
+  it('lee rutas y cabeceras, ignorando comentarios y líneas vacías', () => {
+    const parsed = parseHeadersFile(
+      '# comentario\n\n/a/*\n  X-One: 1\n  X-Two: valor: con dos puntos\n/b\n  X-Three: 3\n',
+    );
+    expect(parsed).toEqual([
+      { pattern: '/a/*', headers: { 'X-One': '1', 'X-Two': 'valor: con dos puntos' } },
+      { pattern: '/b', headers: { 'X-Three': '3' } },
+    ]);
+  });
+
+  it('falla con un mensaje claro si hay una cabecera sin ruta', () => {
+    expect(() => parseHeadersFile('  X-Orphan: 1\n')).toThrow(/sin ruta/);
+  });
+
+  it('el comodín * cubre subrutas; una ruta sin comodín solo coincide exacta', () => {
+    expect(matchesPattern('/*', '/cualquier/cosa')).toBe(true);
+    expect(matchesPattern('/assets/*', '/assets/x.js')).toBe(true);
+    expect(matchesPattern('/assets/*', '/otra/x.js')).toBe(false);
+    expect(matchesPattern('/planes', '/planes')).toBe(true);
+    expect(matchesPattern('/planes', '/planes/x')).toBe(false);
+    expect(matchesPattern('/a.b', '/aXb')).toBe(false); // el punto es literal
+  });
+});
+
+describe('public/_headers (fuente única de cabeceras)', () => {
+  it('ninguna cabecera se define en dos reglas que coincidan con la misma ruta', () => {
+    for (const path of SAMPLE_PATHS) {
+      const seen = new Set<string>();
+      for (const rule of rules.filter((r) => matchesPattern(r.pattern, path))) {
+        for (const name of Object.keys(rule.headers)) {
+          expect(seen.has(name.toLowerCase()), `${name} repetida en ${path}`).toBe(false);
+          seen.add(name.toLowerCase());
+        }
+      }
+    }
+  });
+
+  it('toda ruta lleva las cabeceras de seguridad básicas', () => {
+    for (const path of SAMPLE_PATHS) {
+      const headers = headersForPath(rules, path);
+      expect(headers['X-Content-Type-Options']).toBe('nosniff');
+      expect(headers['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
+      expect(headers['X-Frame-Options']).toBe('DENY');
+      expect(headers['Permissions-Policy']).toContain('camera=()');
+      expect(headers['Content-Security-Policy']).toBeTruthy();
+    }
+  });
+
+  it('la CSP es estricta: solo mismo origen, sin scripts en línea ni eval, sin CDN externos', () => {
+    const csp = headersForPath(rules, '/')['Content-Security-Policy'] ?? '';
+    const directives = Object.fromEntries(
+      csp.split(';').map((d) => {
+        const [name, ...values] = d.trim().split(/\s+/);
+        return [name, values];
+      }),
+    ) as Record<string, string[]>;
+
+    expect(directives['default-src']).toEqual(["'self'"]);
+    expect(directives['script-src']).toEqual(["'self'"]);
+    expect(directives['frame-ancestors']).toEqual(["'none'"]);
+    expect(directives['object-src']).toEqual(["'none'"]);
+    expect(directives['worker-src']).toContain('blob:');
+    expect(csp).not.toContain("'unsafe-inline'");
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp).not.toMatch(/https?:/); // TODO(fase 4/7): se añadirán Hugging Face y APIs de IA, verificados
+  });
+
+  it('los archivos con hash tienen caché inmutable de un año y el HTML no recibe caché larga', () => {
+    expect(headersForPath(rules, '/assets/index-abc.js')['Cache-Control']).toBe(
+      'public, max-age=31536000, immutable',
+    );
+    expect(headersForPath(rules, '/')['Cache-Control']).toBeUndefined();
+    expect(headersForPath(rules, '/planes')['Cache-Control']).toBeUndefined();
+  });
+});

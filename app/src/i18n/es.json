@@ -1,0 +1,303 @@
+{
+  "meta": {
+    "title": "Tijo: de un video largo, muchos Shorts",
+    "description": "Sube un video largo y Tijo te propone los mejores momentos para Shorts, con título, gancho y puntaje. Todo se procesa en tu navegador. Gratis, sin cuenta."
+  },
+  "pages": {
+    "plans": "Planes",
+    "help": "Ayuda",
+    "diagnostics": "Diagnóstico",
+    "app": "Tu espacio de trabajo",
+    "notFound": "Página no encontrada",
+    "error": "Algo salió mal"
+  },
+  "common": {
+    "skipToContent": "Saltar al contenido",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "mainNavigation": "Navegación principal",
+    "footerNavigation": "Enlaces del pie de página",
+    "homeLink": "Tijo, ir al inicio",
+    "tryTijo": "Probar Tijo",
+    "backHome": "Volver al inicio",
+    "languageName": "English",
+    "languageCode": "en",
+    "themeToLight": "Cambiar a tema claro",
+    "themeToDark": "Cambiar a tema oscuro",
+    "opensInNewTab": "(se abre en otra pestaña)"
+  },
+  "nav": {
+    "how": "Cómo funciona",
+    "plans": "Planes",
+    "help": "Ayuda",
+    "diagnostics": "Diagnóstico"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Beta gratuita",
+      "title": "De un video largo, muchos Shorts.",
+      "subtitle": "Sube tu video largo. Tijo te muestra los mejores momentos para Shorts, con título, gancho y por qué funcionan. Tú eliges y lo llevas a tu editor.",
+      "ctaPrimary": "Probar Tijo",
+      "ctaSecondary": "Cómo funciona",
+      "note": "Gratis en beta. Sin cuenta, sin tarjeta, sin formularios."
+    },
+    "mock": {
+      "caption": "Ejemplo de ideas encontradas en un video de 1 h 12 min",
+      "file": "podcast_ep42.mp4",
+      "duration": "1:12:04",
+      "best": "La mejor",
+      "a": {
+        "title": "El error que casi todos cometen al empezar",
+        "time": "00:12:05",
+        "tag": "Gancho fuerte"
+      },
+      "b": {
+        "title": "Cuánto cuesta de verdad montar tu estudio",
+        "time": "00:31:40",
+        "tag": "Cifra concreta"
+      },
+      "c": {
+        "title": "Lo que haría distinto si empezara hoy",
+        "time": "00:54:12",
+        "tag": "Cierre claro"
+      }
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "lead": "Tres pasos, sin cuenta y sin esperar a que se suba nada.",
+      "step1": {
+        "title": "Sube tu video",
+        "text": "Arrastra un video o un audio largo, o pega una transcripción que ya tengas."
+      },
+      "step2": {
+        "title": "Tijo busca los momentos",
+        "text": "Transcribe en tu navegador y propone ideas con inicio y fin, título, gancho y puntaje. Cada una explica por qué fue elegida."
+      },
+      "step3": {
+        "title": "Ajusta y exporta",
+        "text": "Recorta por texto, elige subtítulos y exporta la línea de tiempo a tu editor, o clips MP4 con SRT."
+      }
+    },
+    "exports": {
+      "title": "Sale directo a tu editor",
+      "lead": "Exporta la línea de tiempo con tus cortes y sigue trabajando en la herramienta que ya usas.",
+      "premiere": { "name": "Premiere Pro", "detail": "XML de Final Cut 7 o EDL" },
+      "resolve": { "name": "DaVinci Resolve", "detail": "XML de Final Cut 7 o EDL" },
+      "finalcut": { "name": "Final Cut Pro", "detail": "FCPXML (experimental)" },
+      "capcut": { "name": "CapCut", "detail": "Clips MP4 y subtítulos SRT" },
+      "note": "Los XML y EDL llevan tus cortes y un encuadre básico. Los subtítulos animados y los efectos no viajan en ese formato: para eso están los clips MP4 y los archivos SRT."
+    },
+    "privacy": {
+      "title": "Tu video no sale de tu navegador",
+      "lead": "Tijo procesa todo en tu equipo. No hay un servidor que reciba tu video.",
+      "p1": {
+        "title": "Sin cuenta ni correo",
+        "text": "No pedimos datos personales. No hay formularios."
+      },
+      "p2": {
+        "title": "Sin cookies ni analítica",
+        "text": "No medimos lo que haces. Tus proyectos viven en tu navegador."
+      },
+      "p3": {
+        "title": "IA solo si tú quieres",
+        "text": "Si usas tu propia clave, se envía solo el texto de la transcripción al proveedor que elijas. Nunca el video."
+      },
+      "p4": {
+        "title": "Tú decides lo que sale",
+        "text": "Transcribir con un servicio remoto envía el audio. Tijo te avisa y te pide confirmar antes."
+      }
+    },
+    "beta": {
+      "title": "Gratis durante la beta",
+      "text": "Sin cuenta, sin tarjeta, sin correo. Hay límites para cuidar la memoria de tu navegador: los ves en la página de planes.",
+      "cta": "Ver planes y límites"
+    },
+    "faq": { "title": "Preguntas frecuentes" },
+    "final": { "title": "Prueba Tijo con un video tuyo", "cta": "Probar Tijo" }
+  },
+  "faq": {
+    "formats": {
+      "q": "¿Qué formatos acepta?",
+      "a": "Videos MP4, MOV, MKV y WEBM, y audio MP3, WAV o M4A. Si ya tienes la transcripción, puedes pegarla (SRT, VTT o texto). Si tu navegador no puede leer el archivo, Tijo te lo dice antes de empezar."
+    },
+    "slow": {
+      "q": "¿Por qué tarda?",
+      "a": "Porque todo se procesa en tu propio equipo, no en un servidor. Transcribir una hora de video puede tardar varios minutos, más si tu navegador no tiene WebGPU. Tijo muestra el progreso real y puedes pausar y continuar después."
+    },
+    "privacy": {
+      "q": "¿Mi video se sube a algún lado?",
+      "a": "No. El video se queda en tu navegador. Solo sale texto si tú lo eliges: si usas IA con tu propia clave, se envía la transcripción (texto) al proveedor que escogiste. Si eliges transcribir con Groq u OpenAI, se envía el audio; Tijo te lo avisa y te pide confirmar antes."
+    },
+    "free": {
+      "q": "¿Cuánto cuesta?",
+      "a": "Nada. Tijo es gratis durante la beta, sin cuenta, sin correo y sin tarjeta. En [Planes](/planes) ves los límites actuales."
+    },
+    "browser": {
+      "q": "¿En qué navegador funciona?",
+      "a": "Mejor en Chrome, Edge o Brave recientes, que es donde se prueba. En Firefox y Safari algunas funciones pueden estar limitadas o ir más lento. En el [diagnóstico](/ayuda/diagnostico) ves qué permite el tuyo."
+    },
+    "xml": {
+      "q": "¿Por qué la línea de tiempo no trae mis subtítulos animados?",
+      "a": "Los archivos XML y EDL solo guardan cortes, tiempos y un encuadre básico. Los subtítulos animados y los efectos no viajan en ese formato. Para eso exporta los clips MP4 con subtítulos, o los .srt y dales estilo en tu editor. CapCut no importa XML: para CapCut usa clips MP4 más SRT."
+    },
+    "aiKeys": {
+      "q": "¿Cómo consigo una clave de IA gratis?",
+      "a": "La IA es opcional: sin clave, Tijo usa un modo local basado en reglas. Si quieres IA, [Groq](https://console.groq.com/keys) y [Google Gemini](https://aistudio.google.com/apikey) tienen una capa gratuita con límites (revisa sus condiciones actuales; en la capa gratuita de Gemini, Google puede usar el contenido para mejorar sus productos). [OpenAI](https://platform.openai.com/api-keys) y [Anthropic](https://console.anthropic.com/settings/keys) suelen pedir saldo de pago. Tu clave se queda en tu navegador y no se envía a Tijo."
+    },
+    "memory": {
+      "q": "¿Por qué mi navegador se queda sin memoria con videos largos?",
+      "a": "El navegador limita la memoria que puede usar cada pestaña. Tijo procesa el audio por bloques para ahorrar memoria, pero renderizar clips MP4 de un video muy largo puede no caber. En ese caso exporta la línea de tiempo y renderiza en tu editor. Si ves lentitud, cierra otras pestañas pesadas."
+    }
+  },
+  "footer": {
+    "tagline": "De un video largo, muchos Shorts.",
+    "product": "Producto",
+    "help": "Ayuda",
+    "follow": "Síguenos",
+    "soon": "próximamente",
+    "privacyLine": "Sin cookies, sin analítica, sin cuentas.",
+    "copyright": "© {year} Tijo. Beta gratuita."
+  },
+  "plans": {
+    "title": "Planes",
+    "intro": "Tijo es gratis durante la beta. No hay cobros ni cuentas: los demás planes son solo informativos.",
+    "price": { "free": "Gratis", "soon": "Próximamente" },
+    "status": { "active": "Activo ahora", "soon": "Próximamente" },
+    "description": {
+      "beta": "Todo Tijo, sin costo, mientras dure la beta.",
+      "creator": "Pensado para creadores con mucho contenido.",
+      "pro": "Pensado para canales y equipos."
+    },
+    "limits": {
+      "title": "Límites de la beta",
+      "projects": "Proyectos guardados en tu navegador",
+      "minutes": "Duración máxima por video",
+      "minutesValue": "{n} minutos",
+      "ideas": "Ideas por proyecto",
+      "render": "Clips MP4 renderizados en tu navegador",
+      "yes": "Sí",
+      "no": "No",
+      "explain": "Estos límites existen porque todo se procesa en tu navegador, que tiene memoria limitada, y porque Tijo aún no tiene cuentas: se aplican en tu propio equipo. Pueden cambiar durante la beta."
+    }
+  },
+  "help": {
+    "title": "Ayuda",
+    "intro": "Lo que necesitas para empezar y qué hacer si algo falla.",
+    "start": {
+      "title": "Empieza en 3 pasos",
+      "step1": "Sube un video largo o pega una transcripción.",
+      "step2": "Revisa las ideas que propone Tijo y elige las que te gusten.",
+      "step3": "Ajusta cada clip y exporta a tu editor."
+    },
+    "faq": { "title": "Preguntas frecuentes" },
+    "report": {
+      "title": "Reportar un problema",
+      "text": "Si algo no funciona, abre el diagnóstico, copia los detalles técnicos y cuéntanos qué pasó. Los detalles no incluyen tu video ni tu transcripción.",
+      "link": "Reportar un problema",
+      "missing": "El enlace para reportar problemas aún no está configurado."
+    },
+    "diagnostics": {
+      "title": "Diagnóstico del navegador",
+      "text": "Revisa qué permite tu navegador: WebGPU, memoria, almacenamiento y más.",
+      "link": "Abrir el diagnóstico"
+    }
+  },
+  "diagnostics": {
+    "title": "Diagnóstico",
+    "intro": "Esto es lo que tu navegador permite hoy. Todo se calcula en tu equipo y no se envía a ningún lado.",
+    "loading": "Revisando tu navegador…",
+    "group": {
+      "browser": "Navegador",
+      "processing": "Procesamiento",
+      "storage": "Archivos y memoria"
+    },
+    "status": { "yes": "Sí", "no": "No", "unknown": "No se pudo saber", "pending": "Pendiente" },
+    "row": {
+      "browser": { "label": "Navegador", "note": "Versión detectada por el navegador." },
+      "webGpu": { "label": "WebGPU", "note": "Acelera la transcripción local con Whisper." },
+      "sharedArrayBuffer": {
+        "label": "SharedArrayBuffer",
+        "note": "Permite usar varios hilos en ffmpeg."
+      },
+      "isolated": {
+        "label": "Aislamiento entre orígenes",
+        "note": "Se activará junto con ffmpeg y la transcripción local."
+      },
+      "webAssembly": { "label": "WebAssembly", "note": "Necesario para ffmpeg y Whisper local." },
+      "workers": {
+        "label": "Web Workers",
+        "note": "Mantienen la pantalla fluida mientras se procesa."
+      },
+      "webCodecs": { "label": "WebCodecs", "note": "Lectura rápida de video en el navegador." },
+      "cores": { "label": "Núcleos del procesador", "note": "Más núcleos, procesado más rápido." },
+      "memory": {
+        "label": "Memoria del equipo (aproximada)",
+        "note": "El navegador la redondea y la limita a 8 GB."
+      },
+      "storage": {
+        "label": "Espacio para guardar proyectos",
+        "note": "Lo que el navegador te deja usar."
+      },
+      "indexedDB": { "label": "IndexedDB", "note": "Donde se guardan tus proyectos." },
+      "opfs": {
+        "label": "Sistema de archivos privado (OPFS)",
+        "note": "Para guardar audio extraído sin llenar la memoria."
+      },
+      "fileAccess": {
+        "label": "Abrir archivos sin copiarlos",
+        "note": "Permite recordar tu video entre sesiones."
+      },
+      "ffmpeg": {
+        "label": "Prueba de ffmpeg.wasm",
+        "note": "Disponible cuando llegue la exportación de clips MP4."
+      }
+    },
+    "value": {
+      "browser": "{name} {version}",
+      "cores": "{n}",
+      "memory": "{n} GB o más",
+      "storage": "{free} libres de {total}"
+    },
+    "copy": "Copiar detalles técnicos",
+    "copied": "Copiado",
+    "copyError": "No se pudo copiar. Selecciona el texto a mano.",
+    "copyHint": "Los detalles incluyen datos de tu navegador, no tu video ni tu transcripción."
+  },
+  "browser": {
+    "limited": {
+      "title": "Tu navegador tiene funciones limitadas",
+      "text": "Estás usando {browser}. Tijo se prueba sobre todo en Chrome, Edge y Brave recientes; aquí algunas funciones pueden faltar o ir más lento.",
+      "link": "Ver el diagnóstico"
+    },
+    "unsupported": {
+      "title": "Tu navegador no es compatible",
+      "text": "Le falta algo esencial para procesar video: {missing}. Actualiza tu navegador o prueba con Chrome, Edge o Brave.",
+      "link": "Ver el diagnóstico"
+    },
+    "feature": {
+      "webAssembly": "WebAssembly",
+      "workers": "Web Workers",
+      "indexedDB": "IndexedDB"
+    }
+  },
+  "app": {
+    "placeholder": {
+      "title": "Aquí vivirá tu espacio de trabajo",
+      "text": "Estamos terminando esta parte de Tijo. Por ahora puedes explorar cómo funciona, los planes y la ayuda.",
+      "soon": "Llega pronto: proyectos, importar video y transcripción."
+    }
+  },
+  "notFound": {
+    "title": "No encontramos esa página",
+    "text": "Puede que el enlace esté mal escrito o que la página ya no exista."
+  },
+  "error": {
+    "title": "Algo salió mal",
+    "text": "Tijo tuvo un problema inesperado. Puedes reintentar; tus proyectos guardados no se tocan.",
+    "retry": "Reintentar",
+    "copy": "Copiar detalles técnicos",
+    "copied": "Copiado",
+    "copyError": "No se pudo copiar. Selecciona el texto a mano.",
+    "hint": "Los detalles técnicos no incluyen tu video ni tu transcripción."
+  }
+}

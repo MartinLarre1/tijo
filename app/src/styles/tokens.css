@@ -1,0 +1,61 @@
+/* GENERADO por scripts/sync-brand.mjs desde brand/tokens.css. No lo edites a mano. */
+/* Tijo - tokens de marca. Generado desde tokens.json. El tema OSCURO es el principal. */
+@font-face {
+  font-family: 'Fascinate';
+  src: url('/fonts/Fascinate-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #17110a; /* Fondo de página. El tema oscuro es el principal de la marca. */
+  --bg-deep: #0e0a05; /* Fondo más profundo: barras, zonas detrás de las superficies. */
+  --surface: #221a0f; /* Tarjetas y paneles sobre bg. */
+  --surface-raised: #2d2315; /* Elementos elevados: menús, modales, hover de tarjeta. */
+  --border: #43331d; /* Bordes y divisores. */
+  --ink: #f6efd9; /* Texto principal sobre bg y surface. */
+  --ink-muted: #bfae86; /* Texto secundario, timecodes, etiquetas. */
+  --gold: #dab04a; /* Color primario: botones, enlaces, foco. Texto sobre él: on-gold. */
+  --gold-bright: #f1e27b; /* Brillo y estados hover del primario; punta del degradado del logo. */
+  --gold-deep: #a26a17; /* Base del degradado del logo y estados pressed. */
+  --earth: #6d380e; /* Marrón tierra: bloques de marca y fondos cálidos. No es color de texto. */
+  --on-gold: #17110a; /* Texto sobre gold. */
+  --accent: #2bd08f; /* Acento esmeralda: el acento de la ó, éxito, momentos destacados. Usar poco (5%). */
+  --on-accent: #0e0a05; /* Texto sobre accent. */
+  --danger: #f0645a; /* Solo errores y descartar. No es color de marca. */
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fffae6;
+  --bg-deep: #fff3c9;
+  --surface: #ffffff;
+  --surface-raised: #fff1c2;
+  --border: #e6d6a0;
+  --ink: #2a1a08;
+  --ink-muted: #7a6340;
+  --gold: #926429;
+  --gold-bright: #a26a17;
+  --gold-deep: #6d380e;
+  --earth: #6d380e;
+  --on-gold: #fffae6;
+  --accent: #0a6b49;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+}
+
+:root {
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --font-display: 'Fascinate', 'DM Sans', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

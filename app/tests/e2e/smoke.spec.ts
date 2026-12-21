@@ -1,0 +1,365 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Recoge errores de consola y de página (incluye violaciones de CSP, que Chrome reporta como errores). */
+function collectProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(`console.error: ${message.text()}`);
+  });
+  return problems;
+}
+
+test.describe('landing y navegación', () => {
+  test('la landing carga sin errores, con las cabeceras de seguridad y sin pedir nada externo', async ({
+    page,
+    baseURL,
+  }) => {
+    const problems = collectProblems(page);
+    const external: string[] = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.origin !== new URL(baseURL ?? '').origin && url.protocol.startsWith('http')) {
+        external.push(request.url());
+      }
+    });
+
+    const response = await page.goto('/');
+    expect(response?.status()).toBe(200);
+    const headers = response?.headers() ?? {};
+    expect(headers['content-security-policy']).toContain("default-src 'self'");
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['x-frame-options']).toBe('DENY');
+
+    await expect(page).toHaveTitle('Tijo: de un video largo, muchos Shorts');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'De un video largo, muchos Shorts.',
+    );
+    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await page.waitForLoadState('networkidle');
+
+    expect(external, 'peticiones a otros dominios (CDN, analítica...)').toEqual([]);
+    expect(problems, 'errores de consola o de CSP').toEqual([]);
+    expect(await page.context().cookies(), 'cookies').toEqual([]);
+  });
+
+  test('las fuentes de la marca se cargan desde el propio sitio', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        dmSans: document.fonts.check('16px "DM Sans"'),
+        fascinate: document.fonts.check('48px Fascinate'),
+        mono: document.fonts.check('13px "JetBrains Mono"'),
+      };
+    });
+    expect(loaded).toEqual({ dmSans: true, fascinate: true, mono: true });
+  });
+
+  test('"Probar Tijo" lleva a /app y el menú principal recorre planes y ayuda', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const header = page.locator('header');
+
+    await header.getByRole('link', { name: 'Probar Tijo' }).click();
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Aquí vivirá tu espacio de trabajo',
+    );
+
+    await header.getByRole('link', { name: 'Planes' }).click();
+    await expect(page).toHaveURL(/\/planes$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes');
+    await expect(page.getByText('Activo ahora')).toBeVisible();
+
+    await header.getByRole('link', { name: 'Ayuda' }).click();
+    await expect(page).toHaveURL(/\/ayuda$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayuda');
+
+    // La página actual queda marcada para lectores de pantalla.
+    await expect(header.getByRole('link', { name: 'Ayuda' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  test('el diagnóstico muestra el estado real del navegador', async ({ page }) => {
+    await page.goto('/ayuda/diagnostico');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagnóstico');
+    await expect(page.getByText('WebGPU', { exact: true })).toBeVisible();
+    await expect(page.getByText('SharedArrayBuffer', { exact: true })).toBeVisible();
+    await expect(page.getByText('Prueba de ffmpeg.wasm')).toBeVisible();
+    // En la Fase 1 el aislamiento entre orígenes aún no está activo (COOP/COEP llegan con la Fase 4/8).
+    const row = page.getByRole('listitem').filter({ hasText: 'Aislamiento entre orígenes' });
+    await expect(row).toContainText('No');
+    await expect(page.getByRole('button', { name: 'Copiar detalles técnicos' })).toBeVisible();
+  });
+
+  test('una ruta que no existe muestra la 404 de la marca', async ({ page }) => {
+    await page.goto('/esto-no-existe');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('No encontramos esa página');
+    await page.getByRole('link', { name: 'Volver al inicio' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('enlazar directo a una subruta funciona (redirección SPA)', async ({ page }) => {
+    const response = await page.goto('/ayuda/diagnostico');
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Diagnóstico');
+  });
+
+  test('"Cómo funciona" lleva a la sección, también desde otra página', async ({ page }) => {
+    await page.goto('/planes');
+    await page.locator('header').getByRole('link', { name: 'Cómo funciona' }).click();
+    await expect(page).toHaveURL(/\/#como-funciona$/);
+    const section = page.locator('#como-funciona');
+    await expect(section).toBeInViewport();
+  });
+
+  test('las preguntas frecuentes se abren con el teclado', async ({ page }) => {
+    await page.goto('/');
+    // El elemento enfocable es el <summary>, no el texto que lleva dentro.
+    const summary = page.locator('summary', { hasText: '¿Qué formatos acepta?' });
+    await summary.focus();
+    await expect(summary).toBeFocused();
+    const details = page.locator('details').first();
+    await expect(details).not.toHaveAttribute('open', '');
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await expect(page.getByText('Videos MP4, MOV, MKV y WEBM')).toBeVisible();
+  });
+});
+
+test.describe('tema e idioma', () => {
+  test('abre en oscuro, cambia a claro, y lo recuerda al recargar', async ({ page }) => {
+    await page.goto('/');
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+
+    await page.getByRole('button', { name: 'Cambiar a tema claro' }).click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(page.getByRole('button', { name: 'Cambiar a tema oscuro' })).toBeVisible();
+  });
+
+  test('una preferencia guardada se aplica antes de pintar (sin parpadeo)', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tijo.theme', 'light'));
+    await page.goto('/', { waitUntil: 'commit' });
+    // theme-init.js corre antes de que React exista: el atributo ya está puesto al empezar a leer el HTML.
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    expect(await page.evaluate(() => document.getElementById('root')?.childElementCount ?? 0)).toBe(
+      0,
+    );
+  });
+
+  test('"system" sigue al sistema operativo', async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: 'light' });
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem('tijo.theme', 'system'));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await context.close();
+  });
+
+  test('un valor basura guardado en el almacenamiento cae al tema oscuro', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tijo.theme', 'fucsia'));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('el idioma cambia a inglés, actualiza <html lang> y persiste', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'From one long video, many Shorts.',
+    );
+    await expect(page).toHaveTitle('Tijo: from one long video, many Shorts');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'From one long video, many Shorts.',
+    );
+    await page.getByRole('button', { name: 'Español' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  });
+});
+
+test.describe('accesibilidad por teclado', () => {
+  test('el primer Tab llega al enlace "Saltar al contenido" y lo lleva al contenido', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Saltar al contenido' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main')).toBeFocused();
+  });
+
+  test('todo elemento enfocable muestra el anillo de foco dorado', async ({ page }) => {
+    await page.goto('/');
+    const gold = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--gold)';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+
+    for (let step = 0; step < 14; step += 1) {
+      await page.keyboard.press('Tab');
+      const ring = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        const style = getComputedStyle(el);
+        return {
+          name: `${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 30)}`,
+          width: style.outlineWidth,
+          style: style.outlineStyle,
+          color: style.outlineColor,
+        };
+      });
+      expect(ring, `Tab ${step + 1}`).not.toBeNull();
+      expect(ring?.style, ring?.name).toBe('solid');
+      expect(ring?.width, ring?.name).toBe('2px');
+      expect(ring?.color, ring?.name).toBe(gold);
+    }
+  });
+
+  test('con "reducir movimiento" no hay animaciones ni desplazamiento suave', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('/');
+    const motion = await page.evaluate(() => ({
+      scroll: getComputedStyle(document.documentElement).scrollBehavior,
+      transition: getComputedStyle(document.querySelector('.btn') as Element).transitionDuration,
+    }));
+    expect(motion.scroll).toBe('auto');
+    expect(parseFloat(motion.transition.split(',')[0] ?? '1')).toBeLessThan(0.001);
+    await context.close();
+  });
+});
+
+test.describe('encabezado según el ancho de pantalla', () => {
+  test('en escritorio: navegación y botón principal visibles, sin hamburguesa', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const header = page.locator('header');
+    await expect(header.getByRole('link', { name: 'Planes' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Probar Tijo' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
+  });
+
+  test('justo bajo el punto de corte (859 px): hamburguesa y sin botón principal en la barra', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 859, height: 900 });
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeVisible();
+    await expect(page.locator('header').getByRole('link', { name: 'Probar Tijo' })).toBeHidden();
+    await page.setViewportSize({ width: 860, height: 900 });
+    await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
+    await expect(page.locator('header').getByRole('link', { name: 'Probar Tijo' })).toBeVisible();
+  });
+});
+
+test.describe('menú en móvil', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
+
+  test('se abre, se cierra con Escape devolviendo el foco y se cierra al navegar', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: 'Abrir menú' });
+    const nav = page.getByRole('navigation', { name: 'Navegación principal' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(nav.getByRole('link', { name: 'Planes' })).toBeHidden();
+
+    await toggle.click();
+    await expect(page.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(nav.getByRole('link', { name: 'Planes' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(nav.getByRole('link', { name: 'Planes' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+    await nav.getByRole('link', { name: 'Ayuda' }).click();
+    await expect(page).toHaveURL(/\/ayuda$/);
+    await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Ayuda' })).toBeHidden();
+  });
+
+  test('no hay desbordamiento horizontal en ninguna página', async ({ page }) => {
+    for (const path of ['/', '/planes', '/ayuda', '/ayuda/diagnostico', '/app', '/nada']) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `desbordamiento en ${path}`).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
+test.describe('SEO y recursos estáticos', () => {
+  test('metadatos sociales con URL absoluta y recursos que existen', async ({ page, request }) => {
+    await page.goto('/');
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og).toMatch(/^https:\/\/.+\/og-image\.png$/);
+    expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toMatch(
+      /^https:\/\//,
+    );
+    expect(await page.locator('html').getAttribute('lang')).toBe('es');
+
+    for (const path of [
+      '/favicon.ico',
+      '/favicon.svg',
+      '/favicon-32.png',
+      '/apple-touch-icon.png',
+      '/icon-192.png',
+      '/icon-512.png',
+      '/og-image.png',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/brand/tijo-logo-dark.svg',
+      '/brand/tijo-logo-light.svg',
+    ]) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+    }
+
+    const manifest = (await (await request.get('/manifest.webmanifest')).json()) as {
+      name: string;
+      icons: { src: string }[];
+    };
+    expect(manifest.name).toBe('Tijo');
+    for (const icon of manifest.icons) {
+      expect((await request.get(icon.src)).status(), icon.src).toBe(200);
+    }
+  });
+
+  test('los archivos con hash tienen caché inmutable y el HTML no', async ({ page, request }) => {
+    await page.goto('/');
+    const asset = await page.locator('script[type="module"]').first().getAttribute('src');
+    expect(asset).toMatch(/^\/assets\//);
+    const res = await request.get(asset ?? '');
+    expect(res.headers()['cache-control']).toContain('immutable');
+    const html = await request.get('/');
+    expect(html.headers()['cache-control'] ?? '').not.toContain('immutable');
+  });
+});

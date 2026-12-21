@@ -1,0 +1,135 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--header-h);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+  border-radius: var(--radius-sm);
+}
+
+.nav {
+  margin-right: auto;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+/* React Router marca el enlace de la página actual con aria-current="page". */
+.link[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.actionsCta {
+  margin-left: 8px;
+}
+
+/* Se muestran u ocultan según el ancho. Llevan el prefijo .actions para ganar en especificidad a las
+   clases globales .btn e .icon-btn (que fijan display), sin depender del orden de los archivos CSS. */
+.actions .menuButton,
+.navCta {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .actions .actionsCta {
+    display: none;
+  }
+
+  .actions .menuButton {
+    display: inline-flex;
+  }
+
+  .nav {
+    position: absolute;
+    top: var(--header-h);
+    right: 0;
+    left: 0;
+    display: none;
+    padding: 8px var(--gutter) 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-deep);
+  }
+
+  .navOpen {
+    display: block;
+  }
+
+  .links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .link {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .link[aria-current='page'] {
+    border-bottom-color: var(--border);
+    color: var(--gold);
+  }
+
+  .navCta {
+    display: block;
+    margin-top: 20px;
+  }
+
+  .navCta :global(.btn) {
+    width: 100%;
+  }
+
+  .nav {
+    margin-right: 0;
+  }
+
+  .bar {
+    justify-content: space-between;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}
