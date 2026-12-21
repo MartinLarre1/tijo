@@ -77,3 +77,68 @@ describe('resolveHandle', () => {
     expect(result).toEqual({ status: 'denied' });
   });
 });
+
+describe('resolveHandle sin interacción (al cargar la página)', () => {
+  const quiet = { interactive: false };
+
+  it('con permiso ya concedido devuelve el archivo sin preguntar nada', async () => {
+    let asked = 0;
+    const result = await resolveHandle(
+      handle({
+        queryPermission: () => Promise.resolve('granted'),
+        requestPermission: () => {
+          asked += 1;
+          return Promise.resolve('granted');
+        },
+      }),
+      quiet,
+    );
+    expect(result).toEqual({ status: 'ok', file });
+    expect(asked).toBe(0);
+  });
+
+  it('con el permiso pendiente NO lo pide: avisa que hace falta un clic', async () => {
+    let asked = 0;
+    let read = 0;
+    const result = await resolveHandle(
+      handle({
+        getFile: () => {
+          read += 1;
+          return Promise.resolve(file);
+        },
+        queryPermission: () => Promise.resolve('prompt'),
+        requestPermission: () => {
+          asked += 1;
+          return Promise.resolve('granted');
+        },
+      }),
+      quiet,
+    );
+    expect(result).toEqual({ status: 'needsPermission' });
+    expect(asked).toBe(0);
+    expect(read).toBe(0);
+  });
+
+  it('con el permiso denegado: "denied"', async () => {
+    const result = await resolveHandle(
+      handle({ queryPermission: () => Promise.resolve('denied') }),
+      quiet,
+    );
+    expect(result).toEqual({ status: 'denied' });
+  });
+
+  it('si consultar el permiso lanza un error, no revienta: "unsupported"', async () => {
+    const result = await resolveHandle(
+      handle({ queryPermission: () => Promise.reject(new Error('handle de otra sesión')) }),
+      quiet,
+    );
+    expect(result).toEqual({ status: 'unsupported' });
+  });
+
+  it('también en modo interactivo, un permiso que lanza un error no revienta', async () => {
+    const result = await resolveHandle(
+      handle({ queryPermission: () => Promise.reject(new Error('roto')) }),
+    );
+    expect(result).toEqual({ status: 'unsupported' });
+  });
+});

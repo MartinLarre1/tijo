@@ -3,6 +3,7 @@
 // Nada sale a ningún servidor.
 
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { IdeaPatch } from '@/core/idea-actions';
 import { newId } from '@/core/id';
 import {
   buildProjectFile,
@@ -244,6 +245,33 @@ export async function putParsedTranscript(projectId: string, parsed: Transcript)
   const current = await tx.store.get(projectId);
   await tx.store.put({ ...current, projectId, parsed });
   await tx.done;
+}
+
+/** Guarda el texto original y/o la transcripción interpretada, conservando lo que ya hubiera. */
+export async function saveTranscript(
+  projectId: string,
+  patch: { raw?: RawTranscript; parsed?: Transcript },
+): Promise<StoredTranscript> {
+  const db = await getDb();
+  const tx = db.transaction('transcripts', 'readwrite');
+  const merged: StoredTranscript = { ...(await tx.store.get(projectId)), ...patch, projectId };
+  await tx.store.put(merged);
+  await tx.done;
+  return merged;
+}
+
+export type { IdeaPatch };
+
+/** Cambia el título, el estado, la marca de favorita o las ediciones de una idea. */
+export async function updateIdea(id: string, patch: IdeaPatch): Promise<Idea> {
+  const db = await getDb();
+  const tx = db.transaction('ideas', 'readwrite');
+  const current = await tx.store.get(id);
+  if (!current) throw new NotFoundError(id);
+  const updated: Idea = { ...current, ...patch };
+  await tx.store.put(updated);
+  await tx.done;
+  return updated;
 }
 
 export async function listIdeas(projectId: string): Promise<Idea[]> {
