@@ -52,6 +52,38 @@ describe('buildCandidates', () => {
     expect(middle?.endsCut).toBe(false);
   });
 
+  it('un tramo que termina en puntos suspensivos cuenta como cortado', () => {
+    const trailing = sentencesFrom([
+      'This is the first full sentence about microphones.',
+      'And then he said, did you say...',
+      'Anyway, the second idea is about lights.',
+    ]);
+    const candidates = buildCandidates(trailing, 'en', { minLen: 1, maxLen: 60 });
+    const endsOn = (last: number) => candidates.filter((c) => c.last === last);
+    expect(endsOn(1).length).toBeGreaterThan(0);
+    expect(endsOn(1).every((c) => c.endsCut)).toBe(true);
+    expect(endsOn(2).every((c) => !c.endsCut)).toBe(true);
+  });
+
+  it('unas pocas palabras sueltas al final, sin pausa antes de lo que sigue, cuentan como cortado', () => {
+    // sentencesFrom deja 0,4 s entre oraciones; con pausas de 0,1 s la respuesta sigue de corrido.
+    const tight = sentencesFrom(
+      [
+        'This is the first full sentence about microphones and audio.',
+        'Did you say?',
+        'Yes, forty dollars is enough for a good one.',
+      ],
+      { gap: 0.1 },
+    );
+    const candidates = buildCandidates(tight, 'en', { minLen: 1, maxLen: 60 });
+    const pick = (first: number, last: number) =>
+      candidates.find((c) => c.first === first && c.last === last);
+    expect(pick(0, 1)?.endsCut).toBe(true);
+    expect(pick(0, 2)?.endsCut).toBe(false);
+    // Sola, la pregunta sí es un clip entero.
+    expect(pick(1, 1)?.endsCut).toBe(false);
+  });
+
   it('si la transcripción entera es más corta que el mínimo, se ofrece completa', () => {
     const short = sentencesFrom([
       'Una frase corta pero completa que dura unos segundos y se entiende sin ningún contexto adicional.',

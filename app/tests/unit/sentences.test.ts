@@ -59,6 +59,23 @@ describe('splitSentences', () => {
     expect(splitSentences(short)).toHaveLength(1);
   });
 
+  it('unos puntos suspensivos no cierran la oración si la frase sigue en minúscula', () => {
+    const texts = (text: string) => splitSentences(wordsFrom([text])).map((s) => s.text);
+    expect(texts('So did you say... that we should go? Yes.')).toEqual([
+      'So did you say... that we should go?',
+      'Yes.',
+    ]);
+    expect(texts('Y entonces… bueno, no sé. Otra cosa.')).toEqual([
+      'Y entonces… bueno, no sé.',
+      'Otra cosa.',
+    ]);
+    // Seguido de mayúscula, sí cierra.
+    expect(texts('I was thinking... Anyway, here we go.')).toEqual([
+      'I was thinking...',
+      'Anyway, here we go.',
+    ]);
+  });
+
   it('parte una oración interminable (más de 40 palabras) por su mayor pausa', () => {
     const tokens = Array.from({ length: 60 }, (_, i) => `palabra${i}`);
     const words = wordsFrom([tokens.join(' ')]);

@@ -22,6 +22,15 @@ const TERMINAL = /[.!?…]["')»\]]*$/;
 
 export const hasTerminalPunctuation = (word: string) => TERMINAL.test(word);
 
+/**
+ * Puntos suspensivos al final: la frase quedó en el aire ("did you say..."). Whisper los pone cuando la persona
+ * duda y sigue, así que no cierran una oración si lo que viene empieza en minúscula, y un clip que termina así
+ * está cortado.
+ */
+const TRAILING = /(\.\.\.|…)["')»\]]*$/;
+export const trailsOff = (word: string) => TRAILING.test(word);
+const continues = (next: string | undefined) => next !== undefined && /^\p{Ll}/u.test(next);
+
 export function flattenWords(transcript: Transcript): FlatWord[] {
   return transcript.segments.flatMap((segment) =>
     segment.words.map((word) => ({ ...word, segmentId: segment.id })),
@@ -55,7 +64,7 @@ export function splitSentences(
     group.push(word);
     const next = words[i + 1];
     const endsSentence =
-      hasTerminalPunctuation(word.text) ||
+      (hasTerminalPunctuation(word.text) && !(trailsOff(word.text) && continues(next?.text))) ||
       (next !== undefined && group.length >= 3 && next.start - word.end > pause) ||
       (next !== undefined && /^[¿¡]/.test(next.text) && !/[,;:]$/.test(word.text));
     if (endsSentence || next === undefined) {

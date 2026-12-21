@@ -1,8 +1,8 @@
 // Candidatos a Short: ventanas de oraciones consecutivas cuya duración cae dentro del rango pedido.
 // Determinista y sin IA. Cada ventana empieza donde empieza una oración y termina donde termina otra.
 
-import { endsCut, startsMidIdea, type Lang } from './language';
-import { hasTerminalPunctuation, type Sentence } from './sentences';
+import { endsCut, isClosingPhrase, startsMidIdea, type Lang } from './language';
+import { hasTerminalPunctuation, trailsOff, type Sentence } from './sentences';
 
 export type Candidate = {
   /** Índices (inclusivos) de la primera y la última oración. */
@@ -26,6 +26,8 @@ export type LengthRange = { minLen: number; maxLen: number };
 
 /** Una transcripción más corta que esto no produce candidatos (no hay un Short posible). */
 export const MIN_USEFUL_SECONDS = 5;
+const DANGLING_WORDS = 4;
+const DANGLING_PAUSE_SECONDS = 0.4;
 
 export function makeCandidate(
   sentences: readonly Sentence[],
@@ -37,6 +39,14 @@ export function makeCandidate(
   const tail = sentences[last];
   if (!head || !tail) return null;
   const lastWord = tail.words[tail.words.length - 1]?.text ?? '';
+  const pauseAfter = sentences[last + 1]?.pauseBefore ?? Infinity;
+  // Unas pocas palabras sueltas al final, dichas de corrido con lo que sigue ("Did you say?" + respuesta), son el
+  // arranque de otra cosa y no un cierre, salvo que sean una frase de conclusión.
+  const dangling =
+    last > first &&
+    tail.words.length <= DANGLING_WORDS &&
+    pauseAfter < DANGLING_PAUSE_SECONDS &&
+    !isClosingPhrase(lang, tail.text);
   return {
     first,
     last,
@@ -48,9 +58,10 @@ export function makeCandidate(
       lang,
       head.words.slice(0, 2).map((w) => w.text),
     ),
-    endsCut: endsCut(lang, lastWord, hasTerminalPunctuation(lastWord)),
+    endsCut:
+      endsCut(lang, lastWord, hasTerminalPunctuation(lastWord)) || trailsOff(lastWord) || dangling,
     pauseBefore: first === 0 ? Infinity : head.pauseBefore,
-    pauseAfter: sentences[last + 1]?.pauseBefore ?? Infinity,
+    pauseAfter,
   };
 }
 
