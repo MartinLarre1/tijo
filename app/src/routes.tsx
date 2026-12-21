@@ -26,7 +26,8 @@ export const router = createBrowserRouter([
               { index: true, lazy: () => import('@/ui/pages/Projects') },
               { path: 'nuevo', lazy: () => import('@/ui/pages/NewProject') },
               { path: 'ajustes', lazy: () => import('@/ui/pages/Settings') },
-              // TODO(fase 3): `/app/p/:id` pasa a ser la pantalla de ideas; hoy solo muestra los datos.
+              // La pantalla de ideas. TODO(fase 4): una ruta propia `p/:id/procesando` para la transcripción
+              // (hoy el análisis de ideas corre dentro de esta pantalla, con progreso y cancelación).
               { path: 'p/:id', lazy: () => import('@/ui/pages/ProjectView') },
               { path: '*', lazy: () => import('@/ui/pages/NotFound') },
             ],

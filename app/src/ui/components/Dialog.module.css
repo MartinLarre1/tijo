@@ -23,6 +23,17 @@
   line-height: var(--lh-heading);
 }
 
+/* Formulario dentro de un diálogo: bloques separados en vertical. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form .actions {
+  margin-top: 8px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

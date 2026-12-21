@@ -1,36 +1,79 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { formatBytes, formatDuration } from '@/core/format';
-import { useLocale, useT } from '@/i18n/use-t';
-import { getProject } from '@/storage/db';
+import { formatDuration } from '@/core/format';
+import {
+  discard,
+  isDiscarded,
+  restore,
+  toggleFavorite,
+  toggleSelected,
+  type IdeaPatch,
+} from '@/core/idea-actions';
+import {
+  availableTags,
+  bestIdeaId,
+  corpusCounts,
+  DEFAULT_FILTER,
+  filterIdeas,
+  ideaText,
+  stepActiveId,
+  type IdeaFilter,
+  type SortKey,
+  type StatusFilter,
+} from '@/core/idea-filters';
+import { DEFAULT_SENSITIVITY_LEVEL, SENSITIVITY_LEVELS, resolveLanguage } from '@/core/ideas';
+import { flattenWords } from '@/core/sentences';
+import type { Idea, Project, Transcript } from '@/core/types';
+import { useT } from '@/i18n/use-t';
+import type { IdeaProgress } from '@/providers/ideas/types';
+import { importTranscriptText, runAnalysis, type AnalysisMode } from '@/storage/analysis';
+import { getProject, getStoredTranscript, listIdeas, updateIdea } from '@/storage/db';
+import { GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
+import { IdeaCard } from '@/ui/components/IdeaCard';
+import { PromptDialog } from '@/ui/components/Dialog';
+import { ShortcutsDialog } from '@/ui/components/ShortcutsDialog';
+import { TranscriptImport, type TranscriptSubmit } from '@/ui/components/TranscriptImport';
+import { VideoPanel, type VideoPanelHandle } from '@/ui/components/VideoPanel';
+import { tagLabel } from '@/ui/lib/idea-labels';
 import { useAsync } from '@/ui/lib/use-async';
 import { usePageTitle } from '@/ui/lib/use-page-title';
-import styles from './App.module.css';
+import { useVideoSource } from '@/ui/lib/use-video-source';
+import styles from './Ideas.module.css';
 
-// TODO(fase 3): aquí va la pantalla de ideas (lista, filtros, reproductor con marcadores).
-// TODO(fase 3): reabrir el video con `getHandle(id)` + `resolveHandle()` (storage/file-handles.ts), desde un
-// clic. Si da `denied`, `missing` o `unsupported`, pedir que elija el archivo otra vez. Un proyecto que solo
-// tiene transcripción (`source.kind === 'transcript'`) necesita un estado "sin video" en el reproductor.
-// Por ahora muestra los datos del proyecto y avisa con honestidad de que el análisis aún no existe.
+type Loaded = { project: Project; transcript?: Transcript; hasRaw: boolean; ideas: Idea[] };
+
+type Analysis =
+  { kind: 'idle' } | { kind: 'running'; fraction: number; stage: IdeaProgress['stage'] };
+type Message = { kind: 'ok' | 'error'; text: string };
+type View = 'list' | 'grid';
+
+const SENSITIVITY_APPLY_DELAY_MS = 450;
+const isWide = () => window.matchMedia('(min-width: 1000px)').matches;
+
+/** Pantalla de un proyecto: carga lo guardado y deja que `IdeasScreen` se encargue del resto. */
 export function Component() {
   const t = useT();
-  const locale = useLocale();
   const { id = '' } = useParams();
   usePageTitle('pages.project');
 
-  const load = useCallback(() => getProject(id), [id]);
-  const { data: project, error, loading } = useAsync(load);
+  const load = useCallback(async (): Promise<Loaded | null> => {
+    const project = await getProject(id);
+    if (!project) return null;
+    const [stored, ideas] = await Promise.all([getStoredTranscript(id), listIdeas(id)]);
+    return { project, transcript: stored?.parsed, hasRaw: stored?.raw !== undefined, ideas };
+  }, [id]);
+  const { data, error, reload } = useAsync(load);
 
-  if (error) {
+  if (error && data === undefined) {
     return (
-      <p className={`${styles.bar} ${styles.barError}`} role="alert">
+      <p className={`${styles.status} ${styles.statusError}`} role="alert">
         {t('common.loadError')}
       </p>
     );
   }
-  if (loading && !project) return <p role="status">{t('common.loading')}</p>;
+  if (data === undefined) return <p role="status">{t('common.loading')}</p>;
 
-  if (!project) {
+  if (data === null) {
     return (
       <div className={styles.empty}>
         <h1 className={styles.title}>{t('projectView.notFoundTitle')}</h1>
@@ -41,46 +84,545 @@ export function Component() {
       </div>
     );
   }
+  return <IdeasScreen key={data.project.id} data={data} reload={reload} />;
+}
 
-  const created = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
-    new Date(project.createdAt),
+function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
+  const t = useT();
+  const { project, transcript } = data;
+
+  // ---------- Datos locales: las acciones se ven al instante y se guardan en segundo plano ----------
+  const [ideas, setIdeas] = useState(data.ideas);
+  const [seen, setSeen] = useState(data);
+  if (seen !== data) {
+    setSeen(data);
+    setIdeas(data.ideas);
+  }
+
+  const [filter, setFilter] = useState<IdeaFilter>(DEFAULT_FILTER);
+  const [view, setView] = useState<View>('list');
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [level, setLevel] = useState(DEFAULT_SENSITIVITY_LEVEL);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [analysis, setAnalysis] = useState<Analysis>({ kind: 'idle' });
+  const [importOpen, setImportOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [renameTarget, setRenameTarget] = useState<Idea | null>(null);
+
+  const panel = useRef<VideoPanelHandle>(null);
+  const side = useRef<HTMLDivElement>(null);
+  const controller = useRef<AbortController | null>(null);
+  const sensitivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoStarted = useRef(false);
+  const { source, reconnect, pickFile } = useVideoSource(project);
+
+  // ---------- Transcripción derivada ----------
+  const words = useMemo(() => (transcript ? flattenWords(transcript) : []), [transcript]);
+  const lang = useMemo(() => (transcript ? resolveLanguage(transcript) : 'und'), [transcript]);
+  const corpus = useMemo(() => corpusCounts(words, lang), [words, lang]);
+  const textOf = useCallback((idea: Idea) => ideaText(idea, words), [words]);
+
+  const duration = project.source.duration || transcript?.duration || 0;
+  const visible = useMemo(() => filterIdeas(ideas, filter, textOf), [ideas, filter, textOf]);
+  const best = useMemo(() => bestIdeaId(ideas), [ideas]);
+  const tags = useMemo(() => availableTags(ideas), [ideas]);
+  const activeCount = ideas.filter((idea) => !isDiscarded(idea)).length;
+  const filtered =
+    filter.status !== DEFAULT_FILTER.status || filter.tag !== null || filter.query.trim() !== '';
+  const activeIdea = ideas.find((idea) => idea.id === activeId);
+
+  // ---------- Análisis ----------
+  const execute = useCallback(
+    async (mode: AnalysisMode, options: { level?: number; source?: TranscriptSubmit } = {}) => {
+      if (controller.current) return;
+      const abort = new AbortController();
+      controller.current = abort;
+      setMessage(null);
+      setAnalysis({ kind: 'running', fraction: 0, stage: 'segmenting' });
+      try {
+        let importedNote: string | null = null;
+        if (options.source) {
+          const imported = await importTranscriptText(
+            project.id,
+            options.source.text,
+            options.source.fileName,
+          );
+          if (!imported.ok) {
+            setMessage({ kind: 'error', text: t(`transcriptImport.error.${imported.error}`) });
+            return;
+          }
+          const warnings = imported.warnings.map((code) => t(`transcriptImport.warning.${code}`));
+          importedNote = [
+            t('projectView.imported', { n: imported.transcript.segments.length }),
+            ...warnings,
+          ].join(' ');
+        }
+        const outcome = await runAnalysis(project.id, {
+          mode,
+          sensitivityLevel: options.level,
+          signal: abort.signal,
+          onProgress: (progress) =>
+            setAnalysis({ kind: 'running', fraction: progress.fraction, stage: progress.stage }),
+        });
+        if (outcome.status !== 'ok') {
+          const code = outcome.status === 'noTranscript' ? 'empty' : outcome.status;
+          setMessage({ kind: 'error', text: t(`transcriptImport.error.${code}`) });
+        } else if (importedNote) {
+          setMessage({ kind: 'ok', text: importedNote });
+        } else if (mode === 'more') {
+          setMessage({
+            kind: 'ok',
+            text:
+              outcome.added === 0
+                ? t('projectView.moreNone')
+                : outcome.added === 1
+                  ? t('projectView.moreAddedOne')
+                  : t('projectView.moreAddedMany', { n: outcome.added }),
+          });
+        } else if (options.level !== undefined) {
+          setMessage({ kind: 'ok', text: t('projectView.refreshed') });
+        }
+      } catch (failure) {
+        const cancelled = failure instanceof DOMException && failure.name === 'AbortError';
+        setMessage(
+          cancelled
+            ? { kind: 'ok', text: t('projectView.cancelled') }
+            : {
+                kind: 'error',
+                text: t('projectView.failed', {
+                  details: failure instanceof Error ? failure.message : String(failure),
+                }),
+              },
+        );
+      } finally {
+        controller.current = null;
+        setAnalysis({ kind: 'idle' });
+        reload();
+      }
+    },
+    [project.id, reload, t],
   );
+
+  // Un proyecto creado con el texto pegado trae la transcripción sin interpretar: se analiza al abrirlo (una vez).
+  useEffect(() => {
+    if (autoStarted.current || data.transcript || !data.hasRaw) return;
+    autoStarted.current = true;
+    void execute('replace');
+  }, [data.transcript, data.hasRaw, execute]);
+
+  // Al salir de la pantalla se cancela lo que esté corriendo y se descartan los cambios de sensibilidad pendientes.
+  useEffect(
+    () => () => {
+      controller.current?.abort();
+      if (sensitivityTimer.current) clearTimeout(sensitivityTimer.current);
+    },
+    [],
+  );
+
+  function changeSensitivity(next: number) {
+    setLevel(next);
+    if (sensitivityTimer.current) clearTimeout(sensitivityTimer.current);
+    sensitivityTimer.current = setTimeout(() => {
+      void execute('replace', { level: next });
+    }, SENSITIVITY_APPLY_DELAY_MS);
+  }
+
+  // ---------- Acciones sobre las ideas ----------
+  const patchIdea = useCallback(
+    async (idea: Idea, patch: IdeaPatch) => {
+      setIdeas((list) => list.map((item) => (item.id === idea.id ? { ...item, ...patch } : item)));
+      try {
+        await updateIdea(idea.id, patch);
+      } catch {
+        setIdeas((list) => list.map((item) => (item.id === idea.id ? idea : item)));
+        setMessage({ kind: 'error', text: t('ideas.actionError') });
+      }
+    },
+    [t],
+  );
+  const onFavorite = useCallback(
+    (idea: Idea) => void patchIdea(idea, toggleFavorite(idea)),
+    [patchIdea],
+  );
+  const onSelect = useCallback(
+    (idea: Idea) => void patchIdea(idea, toggleSelected(idea)),
+    [patchIdea],
+  );
+  const onDiscard = useCallback(
+    (idea: Idea) => void patchIdea(idea, isDiscarded(idea) ? restore() : discard()),
+    [patchIdea],
+  );
+
+  const activate = useCallback((idea: Idea) => {
+    setActiveId(idea.id);
+    panel.current?.seek(idea.edits?.start ?? idea.start);
+  }, []);
+  const preview = useCallback((idea: Idea) => {
+    setActiveId(idea.id);
+    panel.current?.preview(idea);
+    // En pantallas angostas el video queda arriba de la lista: se lleva a la vista.
+    if (!isWide()) side.current?.scrollIntoView({ block: 'start' });
+  }, []);
+  const selectFromMarker = useCallback(
+    (id: string) => {
+      const idea = ideas.find((item) => item.id === id);
+      if (!idea) return;
+      activate(idea);
+      document.getElementById(`idea-${id}`)?.scrollIntoView({ block: 'nearest' });
+    },
+    [ideas, activate],
+  );
+
+  // ---------- Atajos de teclado ----------
+  useEffect(() => {
+    function step(delta: 1 | -1) {
+      const id = stepActiveId(visible, activeId, delta);
+      if (id) selectFromMarker(id);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+      const key = event.key.toLowerCase();
+      if (key === ' ') {
+        // Con el foco en un botón, un enlace o el propio video, Espacio ya hace lo suyo.
+        if (target?.closest('button, a, summary, video, [role="button"], [role="slider"]')) return;
+        event.preventDefault();
+        panel.current?.togglePlay();
+      } else if (key === 'j') step(1);
+      else if (key === 'k') step(-1);
+      else if (key === '?') {
+        event.preventDefault();
+        setShortcutsOpen(true);
+      } else if (activeIdea) {
+        if (key === 'f') void patchIdea(activeIdea, toggleFavorite(activeIdea));
+        else if (key === 'e') void patchIdea(activeIdea, toggleSelected(activeIdea));
+        else if (key === 'd')
+          void patchIdea(activeIdea, isDiscarded(activeIdea) ? restore() : discard());
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [visible, activeId, activeIdea, selectFromMarker, patchIdea]);
+
+  // ---------- Pintado ----------
+  const running = analysis.kind === 'running';
+  const hasTranscript = transcript !== undefined;
+  const summary =
+    activeCount === 0
+      ? t('projectView.summaryNone')
+      : activeCount === 1
+        ? t('projectView.summaryOne', { duration: formatDuration(duration) })
+        : t('projectView.summaryMany', { n: activeCount, duration: formatDuration(duration) });
+
+  const setFilterField = <K extends keyof IdeaFilter>(key: K, value: IdeaFilter[K]) =>
+    setFilter((previous) => ({ ...previous, [key]: value }));
+
   return (
-    <div className={styles.stack}>
-      <div className={styles.headText}>
-        <h1 className={styles.title}>{project.name}</h1>
+    <div className={styles.screen}>
+      <div className={styles.head}>
+        <div className={styles.headText}>
+          <div>
+            <Link className="btn btn-secondary btn-sm" to="/app">
+              {t('projectView.back')}
+            </Link>
+          </div>
+          <h1 className={styles.title}>{project.name}</h1>
+          <p className="muted">
+            {t(`projects.kind.${project.source.kind}`)} ·{' '}
+            <span className="mono">{project.source.fileName}</span>
+          </p>
+          <p className={styles.summary} role="status">
+            {summary}
+          </p>
+        </div>
+        <div className={styles.headActions}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setShortcutsOpen(true)}
+          >
+            <KeyboardIcon size={16} /> {t('ideas.shortcuts')}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={running}
+            onClick={() => setImportOpen(true)}
+          >
+            {hasTranscript ? t('projectView.replaceTranscript') : t('projectView.addTranscript')}
+          </button>
+        </div>
       </div>
 
-      <dl className={`${styles.detail} ${styles.narrow}`}>
-        <dt>{t('projectView.file')}</dt>
-        <dd>
-          {t(`projects.kind.${project.source.kind}`)} ·{' '}
-          <span className="mono">{project.source.fileName}</span> (
-          {formatBytes(project.source.size)})
-        </dd>
-        {project.source.duration > 0 ? (
-          <>
-            <dt>{t('projectView.duration')}</dt>
-            <dd>{formatDuration(project.source.duration)}</dd>
-          </>
-        ) : null}
-        <dt>{t('projectView.created')}</dt>
-        <dd>{created}</dd>
-        <dt>{t('projectView.stage')}</dt>
-        <dd>{t(`projects.stage.${project.stage}`)}</dd>
-      </dl>
+      {message ? (
+        <p
+          className={`${styles.status} ${message.kind === 'error' ? styles.statusError : ''}`}
+          role={message.kind === 'error' ? 'alert' : 'status'}
+        >
+          {message.text}
+        </p>
+      ) : null}
 
-      <section className={`${styles.section} ${styles.narrow}`} aria-labelledby="soon-title">
-        <h2 id="soon-title" className={styles.sectionTitle}>
-          {t('projectView.soonTitle')}
-        </h2>
-        <p className="muted">{t('projectView.soonText')}</p>
-        <div>
-          <Link className="btn btn-secondary" to="/app">
-            {t('projectView.back')}
-          </Link>
+      <div className={styles.layout}>
+        <section className={styles.main} aria-labelledby="ideas-heading">
+          <h2 id="ideas-heading" className="sr-only">
+            {t('ideas.listLabel')}
+          </h2>
+          {running ? (
+            <div className={styles.working} role="group" aria-labelledby="analysis-title">
+              <h2 id="analysis-title" className="sr-only">
+                {t('projectView.analyzingTitle')}
+              </h2>
+              <p>{t(`projectView.stage.${analysis.stage}`)}</p>
+              <progress
+                max={100}
+                value={Math.round(analysis.fraction * 100)}
+                aria-label={t('projectView.analyzingLabel')}
+              />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => controller.current?.abort()}
+              >
+                {t('projectView.cancelAnalysis')}
+              </button>
+            </div>
+          ) : null}
+
+          {!hasTranscript && !running && !data.hasRaw ? (
+            <div className={styles.empty}>
+              <h2 className={styles.ideaTitle}>{t('projectView.noTranscriptTitle')}</h2>
+              <p className="muted">{t('projectView.noTranscriptText')}</p>
+              <button type="button" className="btn btn-primary" onClick={() => setImportOpen(true)}>
+                {t('projectView.addTranscript')}
+              </button>
+            </div>
+          ) : null}
+
+          {hasTranscript || ideas.length > 0 ? (
+            <>
+              <div className={styles.controls} role="group" aria-label={t('ideas.filters')}>
+                <div className={styles.control}>
+                  <label className="field-label" htmlFor="sort">
+                    {t('ideas.sort.label')}
+                  </label>
+                  <select
+                    id="sort"
+                    className="field"
+                    value={filter.sort}
+                    onChange={(event) => setFilterField('sort', event.target.value as SortKey)}
+                  >
+                    <option value="score">{t('ideas.sort.score')}</option>
+                    <option value="order">{t('ideas.sort.order')}</option>
+                    <option value="duration">{t('ideas.sort.duration')}</option>
+                  </select>
+                </div>
+                <div className={styles.control}>
+                  <label className="field-label" htmlFor="show">
+                    {t('ideas.show.label')}
+                  </label>
+                  <select
+                    id="show"
+                    className="field"
+                    value={filter.status}
+                    onChange={(event) =>
+                      setFilterField('status', event.target.value as StatusFilter)
+                    }
+                  >
+                    <option value="active">{t('ideas.show.active')}</option>
+                    <option value="all">{t('ideas.show.all')}</option>
+                    <option value="favorites">{t('ideas.show.favorites')}</option>
+                    <option value="selected">{t('ideas.show.selected')}</option>
+                    <option value="discarded">{t('ideas.show.discarded')}</option>
+                  </select>
+                </div>
+                {tags.length > 0 ? (
+                  <div className={styles.control}>
+                    <label className="field-label" htmlFor="tag">
+                      {t('ideas.tag.label')}
+                    </label>
+                    <select
+                      id="tag"
+                      className="field"
+                      value={filter.tag ?? ''}
+                      onChange={(event) => setFilterField('tag', event.target.value || null)}
+                    >
+                      <option value="">{t('ideas.tag.all')}</option>
+                      {tags.map((tag) => (
+                        <option key={tag} value={tag}>
+                          {tagLabel(t, tag)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
+                <div className={`${styles.control} ${styles.controlWide}`}>
+                  <label className="field-label" htmlFor="search">
+                    {t('ideas.search.label')}
+                  </label>
+                  <input
+                    id="search"
+                    className="field"
+                    type="search"
+                    value={filter.query}
+                    placeholder={t('ideas.search.placeholder')}
+                    onChange={(event) => setFilterField('query', event.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className={styles.controlsRow}>
+                <div className={styles.viewToggle} role="group" aria-label={t('ideas.view.label')}>
+                  <button
+                    type="button"
+                    className={styles.viewButton}
+                    aria-pressed={view === 'list'}
+                    onClick={() => setView('list')}
+                  >
+                    <ListIcon size={16} /> {t('ideas.view.list')}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.viewButton}
+                    aria-pressed={view === 'grid'}
+                    onClick={() => setView('grid')}
+                  >
+                    <GridIcon size={16} /> {t('ideas.view.grid')}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={running || !hasTranscript}
+                  onClick={() => void execute('more')}
+                >
+                  <PlusIcon size={16} /> {t('ideas.more')}
+                </button>
+                <div className={styles.sensitivity}>
+                  <label className="field-label" htmlFor="sensitivity">
+                    {t('ideas.sensitivity.label')}
+                  </label>
+                  <input
+                    id="sensitivity"
+                    type="range"
+                    min={0}
+                    max={SENSITIVITY_LEVELS - 1}
+                    step={1}
+                    value={level}
+                    disabled={!hasTranscript}
+                    aria-valuetext={t('ideas.sensitivity.value', {
+                      level: level + 1,
+                      max: SENSITIVITY_LEVELS,
+                    })}
+                    aria-describedby="sensitivity-hint"
+                    onChange={(event) => changeSensitivity(Number(event.target.value))}
+                  />
+                  <div className={styles.sensitivityScale} aria-hidden="true">
+                    <span>{t('ideas.sensitivity.low')}</span>
+                    <span>{t('ideas.sensitivity.high')}</span>
+                  </div>
+                  <p id="sensitivity-hint" className="field-hint">
+                    {t('ideas.sensitivity.hint')}
+                  </p>
+                </div>
+              </div>
+
+              {filtered ? (
+                <p className={styles.shown}>
+                  {t('projectView.shown', { shown: visible.length, total: ideas.length })}
+                </p>
+              ) : null}
+
+              {visible.length > 0 ? (
+                <ol className={styles.list} data-view={view} aria-label={t('ideas.listLabel')}>
+                  {visible.map((idea) => (
+                    <IdeaCard
+                      key={idea.id}
+                      idea={idea}
+                      best={idea.id === best}
+                      active={idea.id === activeId}
+                      words={words}
+                      lang={lang}
+                      corpus={corpus}
+                      query={filter.query}
+                      onActivate={activate}
+                      onPreview={preview}
+                      onFavorite={onFavorite}
+                      onSelect={onSelect}
+                      onDiscard={onDiscard}
+                      onRename={setRenameTarget}
+                    />
+                  ))}
+                </ol>
+              ) : ideas.length > 0 ? (
+                <div className={styles.empty}>
+                  <p>{t('ideas.noMatch')}</p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setFilter(DEFAULT_FILTER)}
+                  >
+                    {t('ideas.clearFilters')}
+                  </button>
+                </div>
+              ) : !running ? (
+                <div className={styles.empty}>
+                  <h2 className={styles.ideaTitle}>{t('projectView.noIdeasTitle')}</h2>
+                  <p className="muted">{t('projectView.noIdeasText')}</p>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </section>
+
+        <div className={styles.side} ref={side}>
+          <VideoPanel
+            ref={panel}
+            source={source}
+            onReconnect={() => void reconnect()}
+            onPick={pickFile}
+            ideas={ideas}
+            activeId={activeId}
+            bestId={best}
+            duration={duration}
+            segments={transcript?.segments}
+            language={transcript?.language ?? 'auto'}
+            timingsEstimated={transcript?.wordTimings === 'estimated'}
+            onSelectIdea={selectFromMarker}
+          />
         </div>
-      </section>
+      </div>
+
+      <p className="sr-only" role="status">
+        {activeIdea?.title ?? ''}
+      </p>
+
+      <TranscriptImport
+        open={importOpen}
+        hasTranscript={hasTranscript}
+        busy={running}
+        onCancel={() => setImportOpen(false)}
+        onSubmit={(submitted) => {
+          setImportOpen(false);
+          void execute('replace', { source: submitted });
+        }}
+      />
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <PromptDialog
+        open={renameTarget !== null}
+        title={t('ideas.renameTitle')}
+        label={t('ideas.renameLabel')}
+        initialValue={renameTarget?.title ?? ''}
+        confirmLabel={t('ideas.renameConfirm')}
+        onCancel={() => setRenameTarget(null)}
+        onSubmit={(value) => {
+          if (renameTarget) void patchIdea(renameTarget, { title: value });
+          setRenameTarget(null);
+        }}
+      />
     </div>
   );
 }

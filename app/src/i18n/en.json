@@ -88,10 +88,22 @@
     "exports": {
       "title": "Straight to your editor",
       "lead": "Export the timeline with your cuts and keep working in the tool you already use.",
-      "premiere": { "name": "Premiere Pro", "detail": "Final Cut 7 XML or EDL" },
-      "resolve": { "name": "DaVinci Resolve", "detail": "Final Cut 7 XML or EDL" },
-      "finalcut": { "name": "Final Cut Pro", "detail": "FCPXML (experimental)" },
-      "capcut": { "name": "CapCut", "detail": "MP4 clips and SRT captions" },
+      "premiere": {
+        "name": "Premiere Pro",
+        "detail": "Final Cut 7 XML or EDL"
+      },
+      "resolve": {
+        "name": "DaVinci Resolve",
+        "detail": "Final Cut 7 XML or EDL"
+      },
+      "finalcut": {
+        "name": "Final Cut Pro",
+        "detail": "FCPXML (experimental)"
+      },
+      "capcut": {
+        "name": "CapCut",
+        "detail": "MP4 clips and SRT captions"
+      },
       "note": "XML and EDL files carry your cuts and a basic crop. Animated captions and effects do not travel in that format: that is what the MP4 clips and SRT files are for."
     },
     "privacy": {
@@ -119,8 +131,13 @@
       "text": "No account, no card, no email. There are limits to protect your browser's memory: you can see them on the plans page.",
       "cta": "See plans and limits"
     },
-    "faq": { "title": "Frequently asked questions" },
-    "final": { "title": "Try Tijo with one of your own videos", "cta": "Try Tijo" }
+    "faq": {
+      "title": "Frequently asked questions"
+    },
+    "final": {
+      "title": "Try Tijo with one of your own videos",
+      "cta": "Try Tijo"
+    }
   },
   "faq": {
     "formats": {
@@ -168,8 +185,14 @@
   "plans": {
     "title": "Plans",
     "intro": "Tijo is free during the beta. There are no charges or accounts: the other plans are informational only.",
-    "price": { "free": "Free", "soon": "Coming soon" },
-    "status": { "active": "Active now", "soon": "Coming soon" },
+    "price": {
+      "free": "Free",
+      "soon": "Coming soon"
+    },
+    "status": {
+      "active": "Active now",
+      "soon": "Coming soon"
+    },
     "description": {
       "beta": "All of Tijo, at no cost, while the beta lasts.",
       "creator": "Designed for creators with a lot of content.",
@@ -196,7 +219,9 @@
       "step2": "Review the ideas Tijo suggests and pick the ones you like.",
       "step3": "Adjust each clip and export to your editor."
     },
-    "faq": { "title": "Frequently asked questions" },
+    "faq": {
+      "title": "Frequently asked questions"
+    },
     "report": {
       "title": "Report a problem",
       "text": "If something does not work, open the diagnostics, copy the technical details and tell us what happened. The details do not include your video or your transcript.",
@@ -218,10 +243,21 @@
       "processing": "Processing",
       "storage": "Files and memory"
     },
-    "status": { "yes": "Yes", "no": "No", "unknown": "Could not tell", "pending": "Pending" },
+    "status": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Could not tell",
+      "pending": "Pending"
+    },
     "row": {
-      "browser": { "label": "Browser", "note": "Version reported by the browser." },
-      "webGpu": { "label": "WebGPU", "note": "Speeds up local transcription with Whisper." },
+      "browser": {
+        "label": "Browser",
+        "note": "Version reported by the browser."
+      },
+      "webGpu": {
+        "label": "WebGPU",
+        "note": "Speeds up local transcription with Whisper."
+      },
       "sharedArrayBuffer": {
         "label": "SharedArrayBuffer",
         "note": "Lets ffmpeg use several threads."
@@ -230,16 +266,34 @@
         "label": "Cross-origin isolation",
         "note": "Will be turned on together with ffmpeg and local transcription."
       },
-      "webAssembly": { "label": "WebAssembly", "note": "Required by ffmpeg and local Whisper." },
-      "workers": { "label": "Web Workers", "note": "Keep the screen smooth while processing." },
-      "webCodecs": { "label": "WebCodecs", "note": "Fast video reading in the browser." },
-      "cores": { "label": "Processor cores", "note": "More cores, faster processing." },
+      "webAssembly": {
+        "label": "WebAssembly",
+        "note": "Required by ffmpeg and local Whisper."
+      },
+      "workers": {
+        "label": "Web Workers",
+        "note": "Keep the screen smooth while processing."
+      },
+      "webCodecs": {
+        "label": "WebCodecs",
+        "note": "Fast video reading in the browser."
+      },
+      "cores": {
+        "label": "Processor cores",
+        "note": "More cores, faster processing."
+      },
       "memory": {
         "label": "Computer memory (approximate)",
         "note": "This is an estimate: the browser rounds it."
       },
-      "storage": { "label": "Space to save projects", "note": "What the browser lets you use." },
-      "indexedDB": { "label": "IndexedDB", "note": "Where your projects are saved." },
+      "storage": {
+        "label": "Space to save projects",
+        "note": "What the browser lets you use."
+      },
+      "indexedDB": {
+        "label": "IndexedDB",
+        "note": "Where your projects are saved."
+      },
       "opfs": {
         "label": "Private file system (OPFS)",
         "note": "To store extracted audio without filling memory."
@@ -311,7 +365,11 @@
     "ideasNone": "No ideas yet",
     "ideasOne": "1 idea",
     "ideasMany": "{n} ideas",
-    "kind": { "video": "Video", "audio": "Audio", "transcript": "Transcript" },
+    "kind": {
+      "video": "Video",
+      "audio": "Audio",
+      "transcript": "Transcript"
+    },
     "stage": {
       "created": "Created",
       "audio": "Audio ready",
@@ -319,7 +377,11 @@
       "ideated": "With ideas",
       "done": "Done"
     },
-    "renameDialog": { "title": "Rename project", "label": "Project name", "confirm": "Save name" },
+    "renameDialog": {
+      "title": "Rename project",
+      "label": "Project name",
+      "confirm": "Save name"
+    },
     "deleteDialog": {
       "title": "Delete this project?",
       "text": "“{name}”, its ideas and its transcript will be erased from this browser. This cannot be undone. Your original video is not touched.",
@@ -345,7 +407,7 @@
   "newProject": {
     "title": "New project",
     "intro": "Pick a video, an audio file or a transcript. Everything stays in your browser.",
-    "soon": "For now Tijo only saves the project; the analysis (transcription and ideas) arrives in the next phases.",
+    "soon": "If you bring a transcript as SRT or VTT, Tijo suggests ideas when the project opens. Automatic transcription of a video or audio file is coming in a later phase.",
     "source": {
       "label": "What do you want to use?",
       "media": "Video or audio",
@@ -429,11 +491,192 @@
     "notFoundTitle": "We could not find that project",
     "notFoundText": "You may have deleted it, or it may belong to another browser.",
     "file": "File",
-    "duration": "Duration",
-    "created": "Created",
-    "stage": "Stage",
-    "soonTitle": "The analysis is coming soon",
-    "soonText": "Your project is already saved in this browser. Transcription and ideas arrive in the next phases."
+    "summaryNone": "No ideas in this project yet",
+    "summaryOne": "1 idea found in {duration}",
+    "summaryMany": "{n} ideas found in {duration}",
+    "shown": "Showing {shown} of {total}",
+    "noTranscriptTitle": "No transcript yet",
+    "noTranscriptText": "To suggest ideas, Tijo needs to know what is said and when. For now you can bring a transcript as SRT or VTT. Automatic transcription inside your browser is coming in a later phase.",
+    "addTranscript": "Add a transcript",
+    "replaceTranscript": "Change transcript",
+    "analyzingTitle": "Looking for ideas…",
+    "analyzingLabel": "Analysis progress",
+    "stage": {
+      "segmenting": "Finding where ideas start and end",
+      "scoring": "Scoring each fragment",
+      "selecting": "Picking the best ones",
+      "done": "Done"
+    },
+    "cancelAnalysis": "Cancel analysis",
+    "cancelled": "Analysis cancelled. Your previous ideas are unchanged.",
+    "failed": "The transcript could not be analyzed: {details}",
+    "retry": "Try again",
+    "noIdeasTitle": "We found no ideas with these settings",
+    "noIdeasText": "Try raising the sensitivity or asking for more ideas.",
+    "moreAddedOne": "Added 1 new idea.",
+    "moreAddedMany": "Added {n} new ideas.",
+    "moreNone": "I could not find more ideas that do not overlap with the ones you already have.",
+    "refreshed": "Ideas updated. Your favorites, picked, discarded and renamed ideas stayed as they were.",
+    "imported": "Transcript imported: {n} captions."
+  },
+  "ideas": {
+    "listLabel": "Video ideas",
+    "filters": "Filters and sorting",
+    "sort": {
+      "label": "Sort by",
+      "score": "Best score",
+      "order": "Order in the video",
+      "duration": "Longest first"
+    },
+    "show": {
+      "label": "Show",
+      "active": "Active",
+      "all": "All",
+      "favorites": "Favorites",
+      "selected": "To export",
+      "discarded": "Discarded"
+    },
+    "tag": {
+      "label": "Tag",
+      "all": "All"
+    },
+    "search": {
+      "label": "Search the ideas",
+      "placeholder": "A word or phrase"
+    },
+    "view": {
+      "label": "View",
+      "list": "List",
+      "grid": "Grid"
+    },
+    "more": "Ask for more ideas",
+    "sensitivity": {
+      "label": "Sensitivity",
+      "low": "Fewer, but better",
+      "high": "More ideas",
+      "value": "Level {level} of {max}",
+      "hint": "Changing it redoes only the ideas you have not touched."
+    },
+    "shortcuts": "Keyboard shortcuts",
+    "noMatch": "No ideas match the filters.",
+    "clearFilters": "Clear filters",
+    "score": "Score {score} out of 100",
+    "best": "Best idea",
+    "range": "From {start} to {end}",
+    "why": "Why",
+    "tagsLabel": "Tags",
+    "excerptLabel": "Excerpt",
+    "preview": "Preview",
+    "favorite": "Favorite",
+    "select": "To export",
+    "discard": "Discard",
+    "restore": "Restore",
+    "rename": "Rename",
+    "renameTitle": "Rename the idea",
+    "renameLabel": "Idea title",
+    "renameConfirm": "Save",
+    "badge": {
+      "selected": "In the export queue",
+      "discarded": "Discarded"
+    },
+    "actionError": "The change could not be saved. Try again."
+  },
+  "video": {
+    "label": "Video",
+    "markers": "Ideas on the timeline",
+    "loading": "Opening the video…",
+    "needsPermission": "To open your video again, the browser needs your permission.",
+    "reconnect": "Reconnect the video",
+    "denied": "Permission to open the video was not granted.",
+    "missing": "We could not find the video file. It may have been moved or renamed.",
+    "unsupported": "This browser does not remember where your files are, so you need to pick the video again.",
+    "pick": "Pick the video",
+    "none": "This project only has a transcript, no video. You can review the ideas, but not preview them.",
+    "private": "Your video never leaves your browser.",
+    "noIdea": "Pick an idea to see that moment.",
+    "previewing": "Previewing: {title}",
+    "error": "The video could not be played. Try another file.",
+    "transcript": {
+      "title": "Transcript",
+      "empty": "No transcript.",
+      "estimated": "Word timings are approximate: they were calculated from the subtitle file."
+    }
+  },
+  "transcriptImport": {
+    "title": "Add a transcript",
+    "replaceWarning": "This replaces the current transcript and redoes the ideas: the ones you had in this project are lost.",
+    "intro": "Paste the contents of an SRT or VTT file, or pick the file.",
+    "chooseFile": "Pick a file",
+    "textLabel": "Transcript text",
+    "placeholder": "1\n00:00:01,000 --> 00:00:04,000\nHello everyone…",
+    "detected": "Detected format: {format}",
+    "empty": "No text yet.",
+    "submit": "Import and find ideas",
+    "working": "Importing…",
+    "error": {
+      "empty": "The text is empty.",
+      "noTimings": "This text has no timestamps (for example 00:01:05,000 --> 00:01:09,500), so I cannot tell when each sentence is said. Use an SRT or VTT file. Aligning text without timestamps to the audio comes with the editor.",
+      "noCues": "I found timestamps, but no captions with text.",
+      "generic": "Could not import: {details}"
+    },
+    "warning": {
+      "nonSpeechDropped": "Captions that are not speech, such as [Music], were skipped.",
+      "zeroDurationFixed": "Some captions had no duration and were given a minimum one.",
+      "overlapsFixed": "Overlapping captions were fixed.",
+      "rollingCaptionsMerged": "Captions that repeated the previous line were merged."
+    }
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "intro": "They work when you are not typing in a field.",
+    "next": "Next idea",
+    "prev": "Previous idea",
+    "play": "Play or pause the video",
+    "favorite": "Mark or unmark as favorite",
+    "export": "Pick for export or remove",
+    "discard": "Discard or restore",
+    "help": "Show this help",
+    "close": "Close",
+    "spaceKey": "Space"
+  },
+  "reasons": {
+    "hook": {
+      "question": "Opens with a question",
+      "claim": "Opens with a strong statement",
+      "number": "Opens with a number"
+    },
+    "density": {
+      "high": "Packed with useful information"
+    },
+    "number": {
+      "concrete": "Has concrete numbers"
+    },
+    "closing": {
+      "conclusion": "Ends with a conclusion",
+      "question": "Ends with a question that makes you think"
+    },
+    "boundary": {
+      "clean": "Starts and ends on a natural pause"
+    },
+    "pace": {
+      "steady": "Even speaking pace"
+    },
+    "speech": {
+      "clean": "Clean speech, almost no filler words or long pauses"
+    },
+    "autonomy": {
+      "standalone": "Makes sense without what came before"
+    },
+    "duration": {
+      "ideal": "Runs about as long as works best"
+    }
+  },
+  "tags": {
+    "question": "Question",
+    "claim": "Statement",
+    "number": "Numbers",
+    "conclusion": "Conclusion",
+    "list": "List"
   },
   "settings": {
     "title": "Settings",
@@ -446,7 +689,9 @@
       "system": "System",
       "language": "Interface language"
     },
-    "transcription": { "title": "Transcription" },
+    "transcription": {
+      "title": "Transcription"
+    },
     "ideas": {
       "title": "Ideas with AI (optional)",
       "provider": "Ideas provider",
@@ -462,7 +707,9 @@
       "help": "Do not have one? See the [help page](/ayuda).",
       "soon": "Each provider's connection test arrives with the AI feature."
     },
-    "defaults": { "title": "Default Shorts length" },
+    "defaults": {
+      "title": "Default Shorts length"
+    },
     "save": "Save changes",
     "saved": "Changes saved.",
     "data": {

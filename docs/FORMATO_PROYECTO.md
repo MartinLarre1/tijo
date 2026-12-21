@@ -48,8 +48,9 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
   },
   "transcript": {                    // o null si el proyecto aún no tiene
     "raw": { "text": "…", "format": "srt", "fileName": "charla.srt" },   // opcional
-    "parsed": {                      // opcional (llega con la Fase 3/4)
-      "language": "es", "duration": 4324, "provider": "…", "createdAt": "…",
+    "parsed": {                      // opcional: la transcripción interpretada, con tiempos
+      "language": "es", "duration": 4324, "provider": "import-srt", "createdAt": "…",
+      "wordTimings": "estimated",    // opcional: "exact" (los dio el motor) o "estimated" (ver abajo). Ausente = exact
       "segments": [
         { "id": "s1", "start": 0, "end": 3, "text": "Hola a todos.", "speaker": "…",
           "words": [ { "text": "Hola", "start": 0, "end": 0.5, "confidence": 0.99 } ] }
@@ -59,9 +60,10 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
   "ideas": [
     {
       "id": "…", "start": 725, "end": 768, "title": "…", "hook": "…",
-      "why": ["Abre con una pregunta"], "tags": ["gancho"],
+      "why": ["@hook.question", "@number.concrete"], "tags": ["@question", "@number"],   // ver "Razones y etiquetas"
       "score": 92, "scoreBreakdown": { "hook": 0.8 },      // scoreBreakdown opcional
-      "status": "new",               // new | favorite | selected | discarded
+      "status": "new",               // new | favorite (heredado, ver abajo) | selected | discarded
+      "favorite": true,              // opcional: marca de favorita, independiente del estado
       "origin": "heuristic",         // heuristic | ai | manual
       "edits": { /* ClipEdits, opcional: recorte, encuadre, subtítulos, gancho */ }
     }
@@ -70,6 +72,18 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
 ```
 
 Todos los tiempos están en **segundos**. Las ideas no llevan `projectId` en el archivo (se asigna al importar).
+
+### Tiempos de palabra estimados (`wordTimings`)
+
+Una transcripción importada de un SRT o VTT solo trae tiempos por subtítulo (cue), no por palabra. Tijo reparte la duración de cada cue entre sus palabras según su largo y marca la transcripción con `"wordTimings": "estimated"`. Sirve para ubicar ideas y mostrar el texto, pero un corte a mitad de cue puede errar por décimas de segundo. Las transcripciones de Whisper (Fase 4) traen tiempos reales y no llevan la marca.
+
+### Razones y etiquetas (`why` y `tags`)
+
+Las ideas del modo sin IA guardan **códigos** con prefijo `@` (por ejemplo `@hook.claim`, `@closing.conclusion`, `@number.concrete`; etiquetas como `@question`, `@claim`, `@number`, `@conclusion`, `@list`) y la interfaz los traduce al idioma de quien los ve. La lista vive en `app/src/core/reasons.ts`. Un texto **sin** `@` (por ejemplo, el que escriba un modelo de IA en la Fase 7) se muestra tal cual. Un código desconocido se muestra sin el `@`.
+
+### Favoritas y estado
+
+`favorite` es una marca aparte del `status`: una idea puede ser favorita **y** estar en la cola de exportación (`status: "selected"`). El estado `"favorite"` viene de la primera versión del formato; se sigue leyendo como favorita pero ya no se escribe. Una idea cuenta como "tocada" (y no se reemplaza al cambiar la sensibilidad) si es favorita, está elegida o descartada, tiene `edits`, o su `title` ya no coincide con el que sale de su `hook`.
 
 ## Reglas de validación
 

@@ -6,7 +6,7 @@ De un video largo, muchos Shorts. Tijo toma un video largo (podcast, stream, tut
 - **Gratis, sin cuenta, sin tarjeta, sin analítica.** Se despliega en el plan gratuito de Netlify.
 - Solo TypeScript. Sin backend propio (como mucho, una función mínima de Netlify para llamadas a IA).
 
-> Estado: **Fase 1 de 9** (base, marca y páginas estáticas). Mira [`PROGRESS.md`](PROGRESS.md).
+> Estado: **Fase 3 de 9** (proyectos, transcripción SRT/VTT e ideas sin IA). Mira [`PROGRESS.md`](PROGRESS.md).
 
 ## Cómo correrlo
 

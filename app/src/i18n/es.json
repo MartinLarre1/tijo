@@ -88,10 +88,22 @@
     "exports": {
       "title": "Sale directo a tu editor",
       "lead": "Exporta la línea de tiempo con tus cortes y sigue trabajando en la herramienta que ya usas.",
-      "premiere": { "name": "Premiere Pro", "detail": "XML de Final Cut 7 o EDL" },
-      "resolve": { "name": "DaVinci Resolve", "detail": "XML de Final Cut 7 o EDL" },
-      "finalcut": { "name": "Final Cut Pro", "detail": "FCPXML (experimental)" },
-      "capcut": { "name": "CapCut", "detail": "Clips MP4 y subtítulos SRT" },
+      "premiere": {
+        "name": "Premiere Pro",
+        "detail": "XML de Final Cut 7 o EDL"
+      },
+      "resolve": {
+        "name": "DaVinci Resolve",
+        "detail": "XML de Final Cut 7 o EDL"
+      },
+      "finalcut": {
+        "name": "Final Cut Pro",
+        "detail": "FCPXML (experimental)"
+      },
+      "capcut": {
+        "name": "CapCut",
+        "detail": "Clips MP4 y subtítulos SRT"
+      },
       "note": "Los XML y EDL llevan tus cortes y un encuadre básico. Los subtítulos animados y los efectos no viajan en ese formato: para eso están los clips MP4 y los archivos SRT."
     },
     "privacy": {
@@ -119,8 +131,13 @@
       "text": "Sin cuenta, sin tarjeta, sin correo. Hay límites para cuidar la memoria de tu navegador: los ves en la página de planes.",
       "cta": "Ver planes y límites"
     },
-    "faq": { "title": "Preguntas frecuentes" },
-    "final": { "title": "Prueba Tijo con un video tuyo", "cta": "Probar Tijo" }
+    "faq": {
+      "title": "Preguntas frecuentes"
+    },
+    "final": {
+      "title": "Prueba Tijo con un video tuyo",
+      "cta": "Probar Tijo"
+    }
   },
   "faq": {
     "formats": {
@@ -168,8 +185,14 @@
   "plans": {
     "title": "Planes",
     "intro": "Tijo es gratis durante la beta. No hay cobros ni cuentas: los demás planes son solo informativos.",
-    "price": { "free": "Gratis", "soon": "Próximamente" },
-    "status": { "active": "Activo ahora", "soon": "Próximamente" },
+    "price": {
+      "free": "Gratis",
+      "soon": "Próximamente"
+    },
+    "status": {
+      "active": "Activo ahora",
+      "soon": "Próximamente"
+    },
     "description": {
       "beta": "Todo Tijo, sin costo, mientras dure la beta.",
       "creator": "Pensado para creadores con mucho contenido.",
@@ -196,7 +219,9 @@
       "step2": "Revisa las ideas que propone Tijo y elige las que te gusten.",
       "step3": "Ajusta cada clip y exporta a tu editor."
     },
-    "faq": { "title": "Preguntas frecuentes" },
+    "faq": {
+      "title": "Preguntas frecuentes"
+    },
     "report": {
       "title": "Reportar un problema",
       "text": "Si algo no funciona, abre el diagnóstico, copia los detalles técnicos y cuéntanos qué pasó. Los detalles no incluyen tu video ni tu transcripción.",
@@ -218,10 +243,21 @@
       "processing": "Procesamiento",
       "storage": "Archivos y memoria"
     },
-    "status": { "yes": "Sí", "no": "No", "unknown": "No se pudo saber", "pending": "Pendiente" },
+    "status": {
+      "yes": "Sí",
+      "no": "No",
+      "unknown": "No se pudo saber",
+      "pending": "Pendiente"
+    },
     "row": {
-      "browser": { "label": "Navegador", "note": "Versión detectada por el navegador." },
-      "webGpu": { "label": "WebGPU", "note": "Acelera la transcripción local con Whisper." },
+      "browser": {
+        "label": "Navegador",
+        "note": "Versión detectada por el navegador."
+      },
+      "webGpu": {
+        "label": "WebGPU",
+        "note": "Acelera la transcripción local con Whisper."
+      },
       "sharedArrayBuffer": {
         "label": "SharedArrayBuffer",
         "note": "Permite usar varios hilos en ffmpeg."
@@ -230,13 +266,22 @@
         "label": "Aislamiento entre orígenes",
         "note": "Se activará junto con ffmpeg y la transcripción local."
       },
-      "webAssembly": { "label": "WebAssembly", "note": "Necesario para ffmpeg y Whisper local." },
+      "webAssembly": {
+        "label": "WebAssembly",
+        "note": "Necesario para ffmpeg y Whisper local."
+      },
       "workers": {
         "label": "Web Workers",
         "note": "Mantienen la pantalla fluida mientras se procesa."
       },
-      "webCodecs": { "label": "WebCodecs", "note": "Lectura rápida de video en el navegador." },
-      "cores": { "label": "Núcleos del procesador", "note": "Más núcleos, procesado más rápido." },
+      "webCodecs": {
+        "label": "WebCodecs",
+        "note": "Lectura rápida de video en el navegador."
+      },
+      "cores": {
+        "label": "Núcleos del procesador",
+        "note": "Más núcleos, procesado más rápido."
+      },
       "memory": {
         "label": "Memoria del equipo (aproximada)",
         "note": "Es una estimación: el navegador la redondea."
@@ -245,7 +290,10 @@
         "label": "Espacio para guardar proyectos",
         "note": "Lo que el navegador te deja usar."
       },
-      "indexedDB": { "label": "IndexedDB", "note": "Donde se guardan tus proyectos." },
+      "indexedDB": {
+        "label": "IndexedDB",
+        "note": "Donde se guardan tus proyectos."
+      },
       "opfs": {
         "label": "Sistema de archivos privado (OPFS)",
         "note": "Para guardar audio extraído sin llenar la memoria."
@@ -317,7 +365,11 @@
     "ideasNone": "Sin ideas todavía",
     "ideasOne": "1 idea",
     "ideasMany": "{n} ideas",
-    "kind": { "video": "Video", "audio": "Audio", "transcript": "Transcripción" },
+    "kind": {
+      "video": "Video",
+      "audio": "Audio",
+      "transcript": "Transcripción"
+    },
     "stage": {
       "created": "Creado",
       "audio": "Audio listo",
@@ -355,7 +407,7 @@
   "newProject": {
     "title": "Nuevo proyecto",
     "intro": "Elige un video, un audio o una transcripción. Todo se queda en tu navegador.",
-    "soon": "Por ahora Tijo solo guarda el proyecto; el análisis (transcripción e ideas) llega en las próximas fases.",
+    "soon": "Si traes una transcripción en SRT o VTT, Tijo propone ideas al abrir el proyecto. La transcripción automática de un video o un audio llega en una fase próxima.",
     "source": {
       "label": "¿Qué quieres usar?",
       "media": "Video o audio",
@@ -439,11 +491,192 @@
     "notFoundTitle": "No encontramos ese proyecto",
     "notFoundText": "Puede que lo hayas eliminado o que sea de otro navegador.",
     "file": "Archivo",
-    "duration": "Duración",
-    "created": "Creado",
-    "stage": "Etapa",
-    "soonTitle": "El análisis llega pronto",
-    "soonText": "Tu proyecto ya quedó guardado en este navegador. La transcripción y las ideas llegan en las próximas fases."
+    "summaryNone": "Todavía no hay ideas en este proyecto",
+    "summaryOne": "1 idea encontrada en {duration}",
+    "summaryMany": "{n} ideas encontradas en {duration}",
+    "shown": "Mostrando {shown} de {total}",
+    "noTranscriptTitle": "Todavía no hay transcripción",
+    "noTranscriptText": "Para proponer ideas, Tijo necesita saber qué se dice y en qué momento. Por ahora puedes traer una transcripción en SRT o VTT. La transcripción automática dentro de tu navegador llega en una fase próxima.",
+    "addTranscript": "Añadir transcripción",
+    "replaceTranscript": "Cambiar transcripción",
+    "analyzingTitle": "Buscando ideas…",
+    "analyzingLabel": "Progreso del análisis",
+    "stage": {
+      "segmenting": "Buscando dónde empiezan y terminan las ideas",
+      "scoring": "Puntuando cada fragmento",
+      "selecting": "Eligiendo las mejores",
+      "done": "Listo"
+    },
+    "cancelAnalysis": "Cancelar análisis",
+    "cancelled": "Análisis cancelado. Tus ideas anteriores siguen como estaban.",
+    "failed": "No se pudo analizar la transcripción: {details}",
+    "retry": "Intentar de nuevo",
+    "noIdeasTitle": "No encontramos ideas con estos ajustes",
+    "noIdeasText": "Prueba subiendo la sensibilidad o pidiendo más ideas.",
+    "moreAddedOne": "Se añadió 1 idea nueva.",
+    "moreAddedMany": "Se añadieron {n} ideas nuevas.",
+    "moreNone": "No encontré más ideas que no se solapen con las que ya tienes.",
+    "refreshed": "Ideas actualizadas. Tus favoritas, elegidas, descartadas y renombradas se quedaron como estaban.",
+    "imported": "Transcripción importada: {n} subtítulos."
+  },
+  "ideas": {
+    "listLabel": "Ideas del video",
+    "filters": "Filtros y orden",
+    "sort": {
+      "label": "Ordenar por",
+      "score": "Mejor puntaje",
+      "order": "Orden en el video",
+      "duration": "Más largas primero"
+    },
+    "show": {
+      "label": "Mostrar",
+      "active": "Activas",
+      "all": "Todas",
+      "favorites": "Favoritas",
+      "selected": "Para exportar",
+      "discarded": "Descartadas"
+    },
+    "tag": {
+      "label": "Etiqueta",
+      "all": "Todas"
+    },
+    "search": {
+      "label": "Buscar en las ideas",
+      "placeholder": "Palabra o frase"
+    },
+    "view": {
+      "label": "Vista",
+      "list": "Lista",
+      "grid": "Cuadrícula"
+    },
+    "more": "Pedir más ideas",
+    "sensitivity": {
+      "label": "Sensibilidad",
+      "low": "Menos, pero mejores",
+      "high": "Más ideas",
+      "value": "Nivel {level} de {max}",
+      "hint": "Al cambiarla se rehacen solo las ideas que no has tocado."
+    },
+    "shortcuts": "Atajos de teclado",
+    "noMatch": "Ninguna idea coincide con los filtros.",
+    "clearFilters": "Quitar filtros",
+    "score": "Puntaje {score} de 100",
+    "best": "Mejor idea",
+    "range": "De {start} a {end}",
+    "why": "Por qué",
+    "tagsLabel": "Etiquetas",
+    "excerptLabel": "Fragmento",
+    "preview": "Previsualizar",
+    "favorite": "Favorita",
+    "select": "Para exportar",
+    "discard": "Descartar",
+    "restore": "Recuperar",
+    "rename": "Renombrar",
+    "renameTitle": "Renombrar la idea",
+    "renameLabel": "Título de la idea",
+    "renameConfirm": "Guardar",
+    "badge": {
+      "selected": "En la cola de exportación",
+      "discarded": "Descartada"
+    },
+    "actionError": "No se pudo guardar el cambio. Inténtalo de nuevo."
+  },
+  "video": {
+    "label": "Video",
+    "markers": "Ideas en la línea de tiempo",
+    "loading": "Abriendo el video…",
+    "needsPermission": "Para volver a abrir tu video, el navegador necesita tu permiso.",
+    "reconnect": "Reconectar el video",
+    "denied": "No diste permiso para abrir el video.",
+    "missing": "No encontramos el archivo del video. Puede que lo hayas movido o renombrado.",
+    "unsupported": "Este navegador no guarda la ubicación de tus archivos, así que hay que elegir el video otra vez.",
+    "pick": "Elegir el video",
+    "none": "Este proyecto solo tiene transcripción, sin video. Puedes revisar las ideas, pero no previsualizarlas.",
+    "private": "Tu video no sale de tu navegador.",
+    "noIdea": "Elige una idea para ver ese momento.",
+    "previewing": "Previsualizando: {title}",
+    "error": "No se pudo reproducir el video. Prueba con otro archivo.",
+    "transcript": {
+      "title": "Transcripción",
+      "empty": "Sin transcripción.",
+      "estimated": "Los tiempos de cada palabra son aproximados: se calcularon a partir del archivo de subtítulos."
+    }
+  },
+  "transcriptImport": {
+    "title": "Añadir transcripción",
+    "replaceWarning": "Esto reemplaza la transcripción actual y rehace las ideas: las que tenías en este proyecto se pierden.",
+    "intro": "Pega el contenido de un archivo SRT o VTT, o elige el archivo.",
+    "chooseFile": "Elegir archivo",
+    "textLabel": "Texto de la transcripción",
+    "placeholder": "1\n00:00:01,000 --> 00:00:04,000\nHola a todos…",
+    "detected": "Formato detectado: {format}",
+    "empty": "Todavía no hay texto.",
+    "submit": "Importar y buscar ideas",
+    "working": "Importando…",
+    "error": {
+      "empty": "El texto está vacío.",
+      "noTimings": "Este texto no trae tiempos (por ejemplo 00:01:05,000 --> 00:01:09,500), así que no sé en qué momento cae cada frase. Usa un archivo SRT o VTT. Alinear un texto sin tiempos con el audio llega con el editor.",
+      "noCues": "Encontré los tiempos, pero ningún subtítulo con texto.",
+      "generic": "No se pudo importar: {details}"
+    },
+    "warning": {
+      "nonSpeechDropped": "Se omitieron subtítulos que no son habla, como [Música].",
+      "zeroDurationFixed": "Algunos subtítulos no tenían duración y se les dio una mínima.",
+      "overlapsFixed": "Se corrigieron subtítulos que se solapaban.",
+      "rollingCaptionsMerged": "Se unieron subtítulos que repetían la línea anterior."
+    }
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "intro": "Funcionan cuando no estás escribiendo en un campo.",
+    "next": "Idea siguiente",
+    "prev": "Idea anterior",
+    "play": "Reproducir o pausar el video",
+    "favorite": "Marcar o quitar favorita",
+    "export": "Elegir para exportar o quitar",
+    "discard": "Descartar o recuperar",
+    "help": "Mostrar esta ayuda",
+    "close": "Cerrar",
+    "spaceKey": "Espacio"
+  },
+  "reasons": {
+    "hook": {
+      "question": "Abre con una pregunta",
+      "claim": "Abre con una afirmación fuerte",
+      "number": "Abre con una cifra"
+    },
+    "density": {
+      "high": "Va cargada de información útil"
+    },
+    "number": {
+      "concrete": "Trae cifras concretas"
+    },
+    "closing": {
+      "conclusion": "Cierra con una conclusión",
+      "question": "Cierra con una pregunta que deja pensando"
+    },
+    "boundary": {
+      "clean": "Empieza y termina en una pausa natural"
+    },
+    "pace": {
+      "steady": "Ritmo de habla parejo"
+    },
+    "speech": {
+      "clean": "Habla limpia, casi sin muletillas ni pausas largas"
+    },
+    "autonomy": {
+      "standalone": "Se entiende sin ver lo anterior"
+    },
+    "duration": {
+      "ideal": "Dura lo que suele funcionar"
+    }
+  },
+  "tags": {
+    "question": "Pregunta",
+    "claim": "Afirmación",
+    "number": "Cifras",
+    "conclusion": "Conclusión",
+    "list": "Lista"
   },
   "settings": {
     "title": "Ajustes",
@@ -456,7 +689,9 @@
       "system": "Sistema",
       "language": "Idioma de la interfaz"
     },
-    "transcription": { "title": "Transcripción" },
+    "transcription": {
+      "title": "Transcripción"
+    },
     "ideas": {
       "title": "Ideas con IA (opcional)",
       "provider": "Proveedor de ideas",
@@ -472,7 +707,9 @@
       "help": "¿No tienes una? Mira la [ayuda](/ayuda).",
       "soon": "La prueba de conexión de cada proveedor llega con la función de IA."
     },
-    "defaults": { "title": "Duración por defecto de los Shorts" },
+    "defaults": {
+      "title": "Duración por defecto de los Shorts"
+    },
     "save": "Guardar cambios",
     "saved": "Cambios guardados.",
     "data": {

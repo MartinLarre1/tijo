@@ -540,7 +540,8 @@ export function Component() {
           </p>
         ) : null}
 
-        {/* TODO(fase 3/4): cuando exista el procesamiento, este botón pasa a "Analizar" y arranca la transcripción. */}
+        {/* Con una transcripción, las ideas se generan al abrir el proyecto (pantalla de ideas).
+            TODO(fase 4): con un video o audio, este botón pasa a "Analizar" y arranca la transcripción. */}
         <div className={styles.formActions}>
           <button type="submit" className="btn btn-primary btn-lg" disabled={!canSubmit}>
             {submitting ? t('newProject.creating') : t('newProject.submit')}

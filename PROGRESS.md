@@ -1,6 +1,6 @@
 # Progreso de Tijo
 
-Última actualización: 2026-12-20
+Última actualización: 2026-12-21
 
 ## Resumen
 
@@ -8,7 +8,7 @@
 |---|---|
 | 1. Base, marca y páginas estáticas | **Hecha y verificada** (`npm run check` en verde; 108 pruebas unitarias + 85 e2e, estables en corridas repetidas) |
 | 2. Datos y proyectos | **Hecha y verificada** (`npm run check` en verde; 211 unitarias + 123 e2e, 2 corridas completas seguidas sin fallos) |
-| 3. Transcripción y segmentación (sin IA) | Pendiente |
+| 3. Transcripción y segmentación (sin IA) | **Hecha y verificada con un guion sintético** (`npm run check` en verde; 366 unitarias + 147 e2e, 2 corridas completas seguidas sin fallos). **La calidad de las ideas con habla real no está verificada** (ver "Lo que NO verifiqué en la Fase 3") |
 | 4. Audio y Whisper local | Pendiente |
 | 5. Editor de clip | Pendiente |
 | 6. Exportación | Pendiente |
@@ -105,6 +105,57 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 5. **Gestor de contraseñas de Chrome:** en Ajustes, escribe una clave de prueba en "Clave de Groq" y pulsa "Guardar cambios". Si Chrome ofrece "¿Guardar contraseña?", **avísame**: eso la sincronizaría con tu cuenta de Google y contradice el texto "solo en este navegador". Una ejecución automática no puede mostrar esa ventana, por eso no lo verifiqué. Solo lo mitigaré si ocurre.
 6. Abre Tijo en dos pestañas y, en una, "Borrar todos los datos": debe terminar sin quedarse colgado (esto sí está probado con un test; es solo para que lo veas).
 
+## Fase 3: qué está hecho
+
+- **Transcripciones:** lector propio de **SRT y VTT** (`src/core/transcript-parse.ts`) que tolera lo que traen los archivos reales: BOM, saltos de Windows, tiempos con coma o punto y horas opcionales, etiquetas y entidades, `NOTE`/`STYLE`, cues sin número, `[Música]`, subtítulos "rodantes" y solapes. Los tiempos de cada palabra son **estimados** (un SRT solo trae tiempos por cue) y la interfaz lo avisa.
+- **Ideas sin IA y sin red** (`src/core/segment.ts`, `score.ts`, `ideas.ts`): oraciones → ventanas candidatas del largo pedido → puntaje por 10 criterios (gancho, densidad, cierre, cortes limpios, ritmo, pausas, muletillas, autonomía, duración y energía de audio, esta última aún sin datos) → las mejores sin solapes. Cada idea trae título, rango, duración, puntaje y **hasta 3 razones reales** ("Abre con una afirmación fuerte", "Trae cifras concretas"…) y etiquetas. Todo es determinista y está en `DEFAULT_SCORE_CONFIG`.
+- **Pantalla de ideas** (`/app/p/:id`): resumen ("4 ideas encontradas en 3 min 39 s"), lista o cuadrícula, tarjeta con anillo de puntaje (la mejor idea en esmeralda), extracto con palabras clave resaltadas, **favorita, para exportar, descartar/recuperar y renombrar** (se guardan al instante), orden, filtros (activas, favoritas, para exportar, descartadas, etiqueta), búsqueda sin tildes, **sensibilidad** (rehace solo las ideas sin tocar) y **"Pedir más ideas"** (conserva todas). Análisis con progreso y botón **Cancelar**.
+- **Panel del video:** reabre el video del proyecto con el archivo enlazado sin pedir permiso al cargar (pide un clic para reconectar; si no se puede, "Elegir el video"), marcadores en una línea de tiempo que llevan a cada idea, **vista previa que se detiene al final de la idea**, subtítulos de la transcripción sobre el video, y la transcripción siguiendo la reproducción (clic en una línea = ir ahí). Sin video (proyecto solo de transcripción) lo explica.
+- **Importar o cambiar la transcripción** desde un proyecto (pegar o elegir archivo), con validación antes de guardar y aviso de lo que se pierde al reemplazar.
+- **Atajos:** J/K siguiente/anterior, Espacio reproducir, F favorita, E para exportar, D descartar, ? ayuda.
+- **Datos:** `Idea.favorite` y `Transcript.wordTimings` (opcionales, documentados en `docs/FORMATO_PROYECTO.md`), razones y etiquetas como códigos traducibles, `updateIdea`, `saveTranscript` y `storage/analysis.ts`.
+
+### Qué verifiqué y cómo (2026-12-21)
+
+| Comprobación | Resultado |
+|---|---|
+| Pruebas unitarias | **366 pasan.** Parsers contra tres archivos de prueba hechos para tener las rarezas (SRT con BOM+CRLF y 79 cues, VTT con `NOTE`/`STYLE`/etiquetas/subtítulos rodantes, SRT de 30 s) con una prueba que comprueba que **el archivo realmente trae las rarezas que dice traer**; oraciones; candidatos; **cada criterio del puntaje por separado**; ideas sobre el guion de 3 min con referencias revisadas a mano (títulos y tiempos fijados); filtros, búsqueda y extractos; acciones; proveedor (mismo resultado que la versión síncrona, progreso creciente, cancelación a mitad); almacenamiento con `fake-indexeddb` (importar, analizar, reanalizar conservando favoritas/elegidas/descartadas/renombradas, tope del plan, cancelar sin tocar nada); `resolveHandle` sin interacción; VTT con ida y vuelta contra mi propio parser |
+| e2e en Chrome real (23 nuevos; **147 en total**) | SRT → ideas con explicación; favorita/exportar/renombrar/descartar **persisten tras recargar**; orden, filtros, búsqueda (cada resultado resalta la coincidencia), lista/cuadrícula; "pedir más" no quita ninguna; sensibilidad conserva lo tocado; atajos (y que **no** se disparan al escribir ni con un diálogo abierto); importar un texto sin tiempos se rechaza sin tocar nada; reemplazar avisa y rehace; **cancelar un análisis de 3 h**; inglés completo; **con el video de prueba de 30 s**: elegir el video, marcadores que mueven el `currentTime`, vista previa que se detiene al final (reproducida a 8×), transcripción que sigue al video y lo mueve al tocar una línea, pista de subtítulos con 8 cues, Espacio reproduce/pausa; sin video |
+| Estabilidad | 2 corridas completas seguidas (147/147) y la de ideas con `--repeat-each=3` (69/69) |
+| axe (WCAG A/AA + buenas prácticas) | Lista y cuadrícula × claro/oscuro × escritorio/móvil, con una idea activa, una favorita y una en exportación; los tres diálogos abiertos (atajos, importar con error, renombrar); el estado "sin ideas". Sin violaciones |
+| Revisión visual | Vi capturas de: escritorio oscuro, escritorio claro, cuadrícula, móvil oscuro (de arriba abajo), con el video real de 30 s con subtítulos y marcadores, y el diálogo de importar con error. Corregí dos cosas: el buscador quedaba solo a un tercio del ancho y el formulario del diálogo no tenía separación |
+| Rendimiento (medido) | ~0,8 s por hora de transcripción (2 h → 1,6 s) en esta máquina, puntuado por tandas de 25 ms para no congelar la pantalla |
+
+### Defectos encontrados durante la fase (todos corregidos, con prueba)
+
+| Defecto | Cómo se encontró | Qué lo cubre |
+|---|---|---|
+| Subtítulos rodantes con cues que se tocan sin solaparse (como YouTube) dejaban el texto duplicado | prueba unitaria | prueba de dos líneas rodantes + fixture VTT |
+| **Mis archivos de prueba no tenían las rarezas que declaraban** (la entidad `&amp;` no se insertaba y el milisegundo de un dígito no se escribía) | una prueba que comprueba que el archivo trae lo que dice | esa prueba |
+| "siempre/nunca" puntuaban como gancho; "un/una" contaban como cifra; una última frase corta inflaba un clip de 59 s que terminaba en el arranque del tema siguiente; las razones genéricas desplazaban a las útiles | **revisión a mano de las ideas** y pruebas por criterio | referencias fijadas en `ideas.test.ts` y una prueba de orden de razones |
+| **Renombrar una idea no la contaba como "tocada"**: mover la sensibilidad habría borrado el nombre puesto por la persona | al escribir la prueba de conservación | `isUntouched` + prueba de reanálisis (y e2e) |
+| `highlightParts` con un token vacío marcaba todas las palabras | prueba unitaria | esa prueba |
+| El panel del video no existía hasta tener transcripción: **imposible reconectar o elegir el video** | e2e | e2e del flujo video → transcripción |
+| Saltaba de `h1` a `h3`, y la transcripción con scroll no se podía enfocar con el teclado | axe | axe en 4 combinaciones + diálogos |
+| La búsqueda devolvía ideas sin enseñar **por qué** coincidían (el extracto era el principio del clip) | e2e | extracto centrado en la coincidencia + pruebas |
+| Puntuar de un tirón congelaría la pantalla con un video largo y Cancelar no respondería | medición (0,8 s/h) | puntaje por tandas + prueba de cancelación a mitad |
+
+### Lo que NO verifiqué en la Fase 3
+
+- **La calidad de las ideas con habla real.** Los pesos se afinaron con **un guion sintético en español que escribí yo** y uno corto en inglés. Es la limitación más importante: con tus transcripciones reales quizá haya que retocar `DEFAULT_SCORE_CONFIG`. La revisión a mano la hice solo sobre ese guion.
+- **SRT/VTT reales de herramientas distintas** (YouTube, Premiere, Whisper, subtituladores…): mis archivos de prueba son mi aproximación a sus rarezas, no archivos reales.
+- **La reconexión real del video con File System Access.** En un navegador automatizado no se puede dar ni negar el permiso: la lógica (`resolveHandle` sin interacción) está probada con enlaces simulados y el e2e cubre solo el camino "este navegador no guarda la ubicación → elegir el video". **Los estados "Reconectar", "permiso denegado" y "archivo movido" no se han visto en un navegador.**
+- Firefox y Safari (en especial las pistas de subtítulos desde una URL `blob:`), un móvil real, un lector de pantalla real y teclados en los que `?` no sea Mayús+`/`.
+- Videos largos de verdad (el rendimiento se midió con el guion repetido, no con un video de 2 h real).
+
+### Pruebas manuales que te pido (Fase 3, en Chrome o Edge)
+
+1. **La más importante:** crea un proyecto con la transcripción de **un video tuyo real** (un SRT que hayas exportado o descargado) y mira si las 5 o 6 primeras ideas te parecen razonables: ¿empiezan y terminan donde cortarías? ¿Las razones son ciertas? Anota las que te parezcan malas y por qué; con eso se afinan los pesos.
+2. Crea un proyecto con el **video** de esa transcripción (botón "Elegir archivo", que sí recuerda la ubicación en Chrome/Edge), añade la transcripción, **cierra la pestaña, ábrela de nuevo**: debería decir "Reconectar el video"; pulsa y concede el permiso. Prueba también moviendo el archivo de carpeta ("No encontramos el archivo…").
+3. Pulsa **Previsualizar** en varias ideas: ¿el video empieza donde dice y se detiene al final?
+4. Prueba los atajos (J, K, F, E, D, Espacio, ?) y, en el móvil o con la ventana angosta, que el video quede arriba.
+5. Si tienes un SRT de YouTube con subtítulos automáticos, impórtalo: no debería salir texto repetido.
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -121,10 +172,9 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 
 | Dónde | Qué falta |
 |---|---|
-| `src/routes.tsx`, `src/ui/pages/ProjectView.tsx` | Fase 3: `/app/p/:id` pasa a ser la pantalla de ideas (hoy solo muestra los datos del proyecto) |
-| `src/ui/pages/ProjectView.tsx` | Fase 3: reabrir el video guardado con `getHandle` + `resolveHandle` (hoy el enlace se guarda pero **ninguna pantalla lo lee**); si falla, pedir que elija el archivo; estado "sin video" para proyectos solo de transcripción |
-| `src/core/types.ts` | Fase 3: parsers SRT/VTT que conviertan la transcripción pegada (`raw`) en `Transcript` con tiempos |
-| `src/ui/pages/NewProject.tsx` | Fase 3/4: el botón dice "Crear proyecto" (solo guarda); cuando exista el procesamiento pasará a "Analizar" |
+| `src/routes.tsx` | Fase 4: ruta propia `p/:id/procesando` para la transcripción de un video (el análisis de ideas corre hoy dentro de `/app/p/:id`) |
+| `src/ui/components/IdeaCard.tsx` | Fase 5: editar el recorte (inicio/fin, encuadre) y dividir una idea en dos |
+| `src/ui/pages/NewProject.tsx` | Fase 4: con un video o audio, el botón "Crear proyecto" pasará a "Analizar" y arrancará la transcripción (con una transcripción pegada ya se analiza al abrir el proyecto) |
 | `src/ui/lib/media-metadata.ts` | Fase 4: detectar los fotogramas por segundo (fps) con ffmpeg/mediabunny |
 | `src/ui/pages/Settings.tsx` | Fase 7: prueba de conexión de cada proveedor y revisar el texto de privacidad de las claves según la decisión sobre `llm-proxy` |
 | `src/ui/pages/Diagnostics.tsx` | Fase 8: prueba real de ffmpeg.wasm |

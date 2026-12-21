@@ -1,0 +1,528 @@
+/* Pantalla de ideas de un proyecto: lista, filtros, tarjetas y panel del video. Solo tokens de marca. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.title {
+  font-size: clamp(26px, 3.6vw, 32px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  color: var(--ink-muted);
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status {
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.statusError {
+  border-color: var(--danger);
+}
+
+.empty,
+.working {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 60ch;
+  padding-block: 24px;
+}
+
+.working progress {
+  width: min(100%, 420px);
+  height: 12px;
+  accent-color: var(--gold);
+}
+
+/* ---------- Distribución: lista a la izquierda, video a la derecha ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* En pantallas angostas el video va arriba (en el HTML va después de la lista, para no cargar el teclado). */
+.side {
+  order: -1;
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+  }
+
+  .side {
+    order: 0;
+    position: sticky;
+    top: calc(var(--header-h) + 16px);
+    max-height: calc(100vh - var(--header-h) - 32px);
+    overflow-y: auto;
+  }
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- Controles ---------- */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.control .field-label {
+  margin-bottom: 0;
+}
+
+/* El buscador ocupa toda la fila en vez de quedar solo en un tercio del ancho. */
+.controlWide {
+  grid-column: 1 / -1;
+}
+
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+.viewToggle {
+  display: inline-flex;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.viewButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.viewButton[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.sensitivity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+
+.sensitivity input[type='range'] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--gold);
+}
+
+.sensitivityScale {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.shown {
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+}
+
+/* ---------- Lista y tarjetas ---------- */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list[data-view='grid'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.idea {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* La idea activa se marca con el borde completo y un segundo anillo, no con una raya a un costado. */
+.idea[data-active='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.idea[data-status='discarded'] {
+  border-style: dashed;
+}
+
+.ideaHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ideaHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ideaTitle {
+  font-size: 18px;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+.titleButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.titleButton:hover {
+  text-decoration: underline;
+}
+
+.ideaMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.bestChip {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.excerpt {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.excerpt mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--gold) 30%, transparent);
+  color: inherit;
+}
+
+.smallLabel {
+  margin: 0 0 4px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  line-height: var(--lh-caption);
+}
+
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* ---------- Anillo de puntaje ---------- */
+.ring {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
+.ring svg,
+.ringText {
+  grid-area: 1 / 1;
+}
+
+.ringTrack {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 4;
+}
+
+.ringValue {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.ring[data-best='true'] .ringValue {
+  stroke: var(--accent);
+}
+
+.ringText {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- Panel del video ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.panelTitle {
+  font-size: var(--fs-heading);
+  line-height: var(--lh-heading);
+}
+
+.video {
+  width: 100%;
+  max-height: 46vh;
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+}
+
+.videoNotice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.videoNotice .field {
+  max-width: 100%;
+  height: auto;
+  padding-block: 8px;
+}
+
+.videoError {
+  padding: 8px 12px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+}
+
+.previewing {
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+}
+
+.markers {
+  position: relative;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.marker {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  min-width: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--gold);
+  cursor: pointer;
+}
+
+.marker[data-best='true'] {
+  background: var(--accent);
+}
+
+.marker[data-active='true'] {
+  z-index: 2;
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.transcript summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.transcriptScroll {
+  position: relative;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.segments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segment {
+  border-bottom: 1px solid var(--border);
+}
+
+.segment:last-child {
+  border-bottom: 0;
+}
+
+.segment[data-in-idea='true'] {
+  background: var(--surface-raised);
+}
+
+.segment[aria-current='true'] {
+  background: color-mix(in srgb, var(--gold) 24%, var(--surface));
+}
+
+.segmentButton {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  text-align: left;
+}
+
+button.segmentButton {
+  cursor: pointer;
+}
+
+/* ---------- Atajos ---------- */
+.shortcutList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.shortcutRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.shortcutRow dd {
+  margin: 0;
+}
+
+.shortcutRow kbd {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
