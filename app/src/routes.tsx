@@ -19,8 +19,18 @@ export const router = createBrowserRouter([
           { path: 'planes', lazy: () => import('@/ui/pages/Plans') },
           { path: 'ayuda', lazy: () => import('@/ui/pages/Help') },
           { path: 'ayuda/diagnostico', lazy: () => import('@/ui/pages/Diagnostics') },
-          // TODO(fase 2): proyectos, nuevo proyecto y ajustes reemplazan esta pantalla provisional.
-          { path: 'app/*', lazy: () => import('@/ui/pages/AppPlaceholder') },
+          {
+            path: 'app',
+            lazy: () => import('@/ui/components/AppLayout'),
+            children: [
+              { index: true, lazy: () => import('@/ui/pages/Projects') },
+              { path: 'nuevo', lazy: () => import('@/ui/pages/NewProject') },
+              { path: 'ajustes', lazy: () => import('@/ui/pages/Settings') },
+              // TODO(fase 3): `/app/p/:id` pasa a ser la pantalla de ideas; hoy solo muestra los datos.
+              { path: 'p/:id', lazy: () => import('@/ui/pages/ProjectView') },
+              { path: '*', lazy: () => import('@/ui/pages/NotFound') },
+            ],
+          },
           { path: '*', lazy: () => import('@/ui/pages/NotFound') },
         ],
       },

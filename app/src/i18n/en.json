@@ -7,7 +7,10 @@
     "plans": "Plans",
     "help": "Help",
     "diagnostics": "Diagnostics",
-    "app": "Your workspace",
+    "projects": "Projects",
+    "newProject": "New project",
+    "settings": "Settings",
+    "project": "Project",
     "notFound": "Page not found",
     "error": "Something went wrong"
   },
@@ -23,6 +26,9 @@
     "languageName": "Español",
     "languageCode": "es",
     "unknownBrowser": "unknown browser",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "loadError": "Your data could not be loaded. Reload the page.",
     "themeToLight": "Switch to light theme",
     "themeToDark": "Switch to dark theme",
     "opensInNewTab": "(opens in a new tab)"
@@ -276,10 +282,196 @@
     }
   },
   "app": {
-    "placeholder": {
-      "title": "Your workspace will live here",
-      "text": "We are finishing this part of Tijo. For now you can explore how it works, the plans and the help pages.",
-      "soon": "Coming soon: projects, video import and transcription."
+    "nav": {
+      "label": "Workspace",
+      "projects": "Projects",
+      "new": "New project",
+      "settings": "Settings"
+    },
+    "storageUnavailable": "Your browser does not allow saving data (are you in private mode?). Projects will not be saved."
+  },
+  "projects": {
+    "title": "Your projects",
+    "intro": "They are saved in this browser. Nobody else sees them.",
+    "new": "New project",
+    "import": "Import project",
+    "count": "{n} of {max} projects",
+    "storage": "Space used in this browser: {used} of {total}",
+    "emptyTitle": "You have no projects yet",
+    "emptyText": "Create one from a long video or a transcript. Tijo saves it in your browser.",
+    "emptyCta": "Create my first project",
+    "open": "Open",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "export": "Export",
+    "delete": "Delete",
+    "actionsLabel": "Actions for {name}",
+    "copySuffix": "(copy)",
+    "created": "Created on {date}",
+    "ideasNone": "No ideas yet",
+    "ideasOne": "1 idea",
+    "ideasMany": "{n} ideas",
+    "kind": { "video": "Video", "audio": "Audio", "transcript": "Transcript" },
+    "stage": {
+      "created": "Created",
+      "audio": "Audio ready",
+      "transcribed": "Transcribed",
+      "ideated": "With ideas",
+      "done": "Done"
+    },
+    "renameDialog": { "title": "Rename project", "label": "Project name", "confirm": "Save name" },
+    "deleteDialog": {
+      "title": "Delete this project?",
+      "text": "“{name}”, its ideas and its transcript will be erased from this browser. This cannot be undone. Your original video is not touched.",
+      "confirm": "Delete project"
+    },
+    "done": {
+      "renamed": "Project renamed.",
+      "duplicated": "Project duplicated.",
+      "deleted": "Project deleted.",
+      "exported": "Project exported.",
+      "imported": "Project “{name}” imported."
+    },
+    "error": {
+      "limit": "You reached the beta maximum of {max} projects. Delete one to create another.",
+      "notAProjectFile": "That file is not a Tijo project (.tijo.json).",
+      "newerVersion": "That project comes from a newer version of Tijo (format {version}). Update Tijo to open it.",
+      "invalid": "The file is damaged or incomplete: {details}",
+      "notJson": "The file could not be read as JSON.",
+      "tooBig": "The file is too big to be a Tijo project.",
+      "generic": "Something failed: {details}"
+    }
+  },
+  "newProject": {
+    "title": "New project",
+    "intro": "Pick a video, an audio file or a transcript. Everything stays in your browser.",
+    "soon": "For now Tijo only saves the project; the analysis (transcription and ideas) arrives in the next phases.",
+    "source": {
+      "label": "What do you want to use?",
+      "media": "Video or audio",
+      "transcript": "Transcript"
+    },
+    "drop": {
+      "mediaTitle": "Drop your video or audio here",
+      "mediaHint": "MP4, MOV, MKV, WEBM, MP3, WAV or M4A",
+      "transcriptTitle": "Drop a transcript file here",
+      "transcriptHint": "SRT, VTT or TXT",
+      "button": "Choose file"
+    },
+    "reading": "Reading the file…",
+    "readError": {
+      "unsupported": "Your browser cannot read this file. Try an MP4 (H.264) or a WEBM.",
+      "timeout": "The file took too long to respond. Try another one or reload the page.",
+      "generic": "The file could not be read."
+    },
+    "summary": {
+      "title": "Chosen file",
+      "size": "Size",
+      "duration": "Duration",
+      "resolution": "Resolution",
+      "thumbnailAlt": "Video thumbnail"
+    },
+    "warning": {
+      "tooLong": "This video lasts {minutes} min and the beta allows up to {limit} min. Use a shorter one or trim it first.",
+      "veryBig": "The file weighs {size}. It may take a long time or run out of memory; later you will be able to process only a range.",
+      "doubtfulFormat": "The .{extension} format is not among the supported ones. Your browser may not read it well.",
+      "unknownDuration": "The file duration could not be read."
+    },
+    "transcript": {
+      "label": "Transcript",
+      "placeholder": "Paste the text here (SRT, VTT or plain text)",
+      "detected": "Detected format: {format}",
+      "fromFile": "File: {name}",
+      "empty": "Paste or drop a transcript to continue."
+    },
+    "fields": {
+      "name": "Project name",
+      "language": "Audio language",
+      "languageAuto": "Detect automatically",
+      "engine": "Transcription engine",
+      "mode": "Ideas mode",
+      "lengthTitle": "Shorts length",
+      "lengthMin": "Minimum (s)",
+      "lengthMax": "Maximum (s)",
+      "lengthHint": "Between 10 and 90 seconds.",
+      "count": "Number of ideas",
+      "countAuto": "Automatic",
+      "countCustom": "About",
+      "style": "Style"
+    },
+    "engine": {
+      "local-tiny": "Local: Whisper tiny (fast, less accurate)",
+      "local-base": "Local: Whisper base (more accurate, slower)",
+      "groq": "Groq (sends the audio to Groq)",
+      "openai": "OpenAI (sends the audio to OpenAI)",
+      "remoteWarning": "With this engine the audio leaves your browser and is sent to the provider. We will ask you to confirm before starting."
+    },
+    "mode": {
+      "heuristic": "No AI: local rules (nothing leaves your browser)",
+      "ai": "With AI: uses your own key (the transcript text is sent)",
+      "noKey": "You have not saved any AI key yet. Add one in [Settings](/app/ajustes)."
+    },
+    "style": {
+      "auto": "Automatic",
+      "didactic": "Educational",
+      "fun": "Fun",
+      "opinion": "Strong opinion",
+      "stories": "Stories"
+    },
+    "fileAccessYes": "Tijo will remember where your video is so it can reopen it without asking you to choose it again.",
+    "fileAccessNo": "Your browser cannot remember the file: when you reopen the project you will have to choose the video again.",
+    "submit": "Create project",
+    "creating": "Creating…",
+    "cancel": "Cancel"
+  },
+  "projectView": {
+    "back": "Back to projects",
+    "notFoundTitle": "We could not find that project",
+    "notFoundText": "You may have deleted it, or it may belong to another browser.",
+    "file": "File",
+    "duration": "Duration",
+    "created": "Created",
+    "stage": "Stage",
+    "soonTitle": "The analysis is coming soon",
+    "soonText": "Your project is already saved in this browser. Transcription and ideas arrive in the next phases."
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Everything is saved only in this browser.",
+    "appearance": {
+      "title": "Appearance",
+      "theme": "Theme",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System",
+      "language": "Interface language"
+    },
+    "transcription": { "title": "Transcription" },
+    "ideas": {
+      "title": "Ideas with AI (optional)",
+      "provider": "Ideas provider",
+      "heuristic": "None: local rules"
+    },
+    "keys": {
+      "title": "API keys",
+      "privacy": "Keys are saved only in this browser and used only to talk to the provider you choose. Do not paste them on public sites.",
+      "label": "{provider} key",
+      "placeholder": "Paste your key",
+      "clear": "Delete keys",
+      "cleared": "Keys deleted.",
+      "help": "Do not have one? See the [help page](/ayuda).",
+      "soon": "Each provider's connection test arrives with the AI feature."
+    },
+    "defaults": { "title": "Default Shorts length" },
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "data": {
+      "title": "Your data",
+      "storage": "Space used in this browser: {used} of {total}",
+      "deleteAll": "Delete all Tijo data",
+      "deleteTitle": "Delete all data?",
+      "deleteText": "All your projects, ideas, settings and keys will be erased from this browser. This cannot be undone.",
+      "deleteConfirm": "Delete everything"
     }
   },
   "notFound": {

@@ -1,6 +1,6 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // Genera capturas de pantalla completas para revisarlas a ojo (test-results/screens/).
 // No compara contra imágenes de referencia: la revisión visual la hace una persona.
@@ -12,6 +12,8 @@ const PAGES = [
   { name: 'ayuda', path: '/ayuda' },
   { name: 'diagnostico', path: '/ayuda/diagnostico' },
   { name: 'app', path: '/app' },
+  { name: 'app-nuevo', path: '/app/nuevo' },
+  { name: 'app-ajustes', path: '/app/ajustes' },
   { name: '404', path: '/no-existe' },
 ];
 const VIEWPORTS = {
@@ -59,6 +61,62 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     await page.locator('header').getByRole('link', { name: 'Planes' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Algo salió mal' })).toBeVisible();
     await page.screenshot({ path: `${OUT}/error-${viewportName}.png` });
+    await context.close();
+  });
+}
+
+// Pantallas de /app con datos: lista con tarjetas, diálogo, video elegido y video demasiado largo.
+const SRT = '1\n00:00:01,000 --> 00:00:03,500\nHola a todos.\n';
+const SAMPLE_30S = resolve(import.meta.dirname, '../../../samples/test-30s.mp4');
+const SAMPLE_130MIN = resolve(import.meta.dirname, '../../../samples/test-130min.mp4');
+
+async function makeProject(page: Page, name: string) {
+  await page.goto('/app/nuevo');
+  await page.getByRole('button', { name: 'Transcripción' }).click();
+  await page.getByLabel('Transcripción', { exact: true }).fill(SRT);
+  await page.getByLabel('Nombre del proyecto').fill(name);
+  await page.getByRole('button', { name: 'Crear proyecto' }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+}
+
+for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
+  test(`app con datos, ${viewportName}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await makeProject(page, 'Podcast episodio 42');
+    await makeProject(
+      page,
+      'Clase de fotografía (sesión larga con un nombre muy largo para probar el ajuste)',
+    );
+    await page.goto('/app');
+    await expect(page.getByText('2 de 20 proyectos')).toBeVisible();
+    await page.screenshot({ path: `${OUT}/app-lista-${viewportName}.png`, fullPage: true });
+
+    await page.getByRole('button', { name: /^Eliminar: Podcast/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.screenshot({ path: `${OUT}/app-dialogo-${viewportName}.png` });
+    await context.close();
+  });
+
+  test(`nuevo proyecto con video, ${viewportName}`, async ({ browser }) => {
+    test.skip(!existsSync(SAMPLE_30S), 'Falta samples/test-30s.mp4');
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await page.goto('/app/nuevo');
+    await page.locator('input[type="file"]').setInputFiles(SAMPLE_30S);
+    await expect(page.getByAltText('Miniatura del video')).toBeVisible();
+    await page.screenshot({ path: `${OUT}/app-nuevo-video-${viewportName}.png`, fullPage: true });
+    await context.close();
+  });
+
+  test(`nuevo proyecto con video demasiado largo, ${viewportName}`, async ({ browser }) => {
+    test.skip(!existsSync(SAMPLE_130MIN), 'Falta samples/test-130min.mp4');
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await page.goto('/app/nuevo');
+    await page.locator('input[type="file"]').setInputFiles(SAMPLE_130MIN);
+    await expect(page.getByRole('alert')).toContainText('130 min');
+    await page.screenshot({ path: `${OUT}/app-nuevo-largo-${viewportName}.png`, fullPage: true });
     await context.close();
   });
 }

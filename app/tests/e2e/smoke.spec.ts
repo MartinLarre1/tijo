@@ -81,9 +81,7 @@ test.describe('landing y navegación', () => {
 
     await header.getByRole('link', { name: 'Probar Tijo' }).click();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Aquí vivirá tu espacio de trabajo',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tus proyectos');
 
     await header.getByRole('link', { name: 'Planes' }).click();
     await expect(page).toHaveURL(/\/planes$/);
@@ -327,17 +325,19 @@ test.describe('aviso de navegador', () => {
       });
     }
 
-    test('el aviso va después del título de la página (orden de encabezados)', async ({ page }) => {
+    test('el aviso no es un encabezado: el orden de títulos sigue empezando por el <h1>', async ({
+      page,
+    }) => {
       await page.goto('/app');
       // La página se carga bajo demanda: se espera a que estén el título y el aviso antes de medir.
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(
-        page.getByRole('region', { name: 'Tu navegador tiene funciones limitadas' }),
-      ).toBeVisible();
+      const notice = page.getByRole('region', { name: 'Tu navegador tiene funciones limitadas' });
+      await expect(notice).toBeVisible();
+      await expect(notice.getByRole('heading')).toHaveCount(0);
       const levels = await page.evaluate(() =>
         [...document.querySelectorAll('main h1, main h2')].map((h) => h.tagName),
       );
-      expect(levels).toEqual(['H1', 'H2']);
+      expect(levels[0]).toBe('H1');
     });
   });
 

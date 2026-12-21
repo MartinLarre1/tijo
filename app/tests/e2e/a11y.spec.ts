@@ -5,7 +5,16 @@ import { expect, test } from '@playwright/test';
 // en todas las páginas, en los dos temas y en escritorio y móvil.
 // Es una comprobación automática: no sustituye a una revisión manual con lector de pantalla.
 
-const ROUTES = ['/', '/planes', '/ayuda', '/ayuda/diagnostico', '/app', '/no-existe'];
+const ROUTES = [
+  '/',
+  '/planes',
+  '/ayuda',
+  '/ayuda/diagnostico',
+  '/app',
+  '/app/nuevo',
+  '/app/ajustes',
+  '/no-existe',
+];
 const THEMES = ['dark', 'light'] as const;
 const VIEWPORTS = {
   escritorio: { width: 1440, height: 900 },

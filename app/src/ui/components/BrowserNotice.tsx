@@ -28,9 +28,10 @@ export function BrowserNotice() {
         <AlertIcon size={22} />
       </span>
       <div className="notice-body">
-        <h2 id={titleId}>
+        {/* No es un encabezado: el aviso puede ir antes o después del <h1> sin romper el orden de títulos. */}
+        <p id={titleId} className="notice-title">
           {t(unsupported ? 'browser.unsupported.title' : 'browser.limited.title')}
-        </h2>
+        </p>
         <p>
           {unsupported
             ? t('browser.unsupported.text', { missing })

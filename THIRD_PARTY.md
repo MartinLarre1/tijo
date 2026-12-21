@@ -9,6 +9,8 @@ Licencias leídas del `package.json` de cada paquete instalado el 2026-12-20. Se
 | react, react-dom | MIT | Interfaz |
 | react-router | MIT | Rutas |
 | zustand | MIT | Estado de la interfaz |
+| idb | ISC (licencia permisiva, equivalente a MIT) | Capa tipada sobre IndexedDB |
+| zod | MIT | Validar los archivos `.tijo.json` que se importan |
 
 ## Fuentes (se sirven desde `public/fonts/`, con su licencia al lado)
 
@@ -30,6 +32,7 @@ La licencia OFL permite uso comercial y redistribución con la fuente, siempre q
 | @playwright/test | Apache-2.0 |
 | sharp (genera iconos e imagen social) | Apache-2.0 |
 | wawoff2 (convierte Fascinate a woff2) | MIT |
+| fake-indexeddb (IndexedDB falsa para las pruebas de almacenamiento) | Apache-2.0 |
 | @fontsource-variable/dm-sans, @fontsource-variable/jetbrains-mono (origen de los archivos de fuente) | OFL-1.1 |
 | **@axe-core/playwright** (auditoría de accesibilidad) | **MPL-2.0** |
 

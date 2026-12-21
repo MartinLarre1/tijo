@@ -1,5 +1,5 @@
 // Preferencias de la persona (tema e idioma). Se guardan en localStorage porque `public/theme-init.js`
-// necesita leerlas de forma síncrona antes de pintar. TODO(fase 2): el resto de ajustes irá a IndexedDB.
+// necesita leerlas de forma síncrona antes de pintar. El resto de ajustes (motor, claves...) vive en IndexedDB.
 
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';

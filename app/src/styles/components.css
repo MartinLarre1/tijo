@@ -53,6 +53,32 @@
   color: var(--ink);
 }
 
+.btn-sm {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: var(--fs-caption);
+}
+
+/* Acción destructiva con relleno (confirmar eliminar): el rojo de marca solo se usa para descartar y errores. */
+.btn-danger {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.btn-danger:hover {
+  filter: brightness(1.08);
+}
+
+/* Botón secundario cuya acción es destructiva: solo el borde cambia a rojo (el texto sigue legible). */
+.btn-danger-outline {
+  border-color: var(--danger);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn-lg {
   min-height: 52px;
   padding: 0 28px;
@@ -128,6 +154,40 @@
   background: var(--surface);
 }
 
+/* ---------- Campos de formulario ---------- */
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea.field {
+  min-height: 160px;
+  padding-block: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 20px;
+  resize: vertical;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.field-hint {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
 /* ---------- Avisos ---------- */
 .notice {
   display: flex;
@@ -161,8 +221,9 @@
   gap: 6px;
 }
 
-.notice-body h2 {
+.notice-title {
   font-size: 16px;
+  font-weight: 700;
   line-height: 24px;
 }
 

@@ -8,6 +8,7 @@ import {
   type EssentialFeatures,
   type SupportAssessment,
 } from '@/core/browser-support';
+import { formatBytes } from '@/core/format';
 
 export type CapabilityReport = {
   browser: BrowserInfo;
@@ -92,16 +93,8 @@ export function quickAssessment(): { browser: BrowserInfo; assessment: SupportAs
   return { browser, assessment };
 }
 
-export function formatBytes(bytes: number): string {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  let value = bytes;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit += 1;
-  }
-  return `${value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit] ?? 'B'}`;
-}
+// El formato de tamaños vive en core/format.ts (puro y probado); se reexporta para quien ya lo importaba de aquí.
+export { formatBytes };
 
 /** Texto plano para pegar en un reporte. No incluye video, transcripción ni datos personales. */
 export function formatReport(report: CapabilityReport): string {

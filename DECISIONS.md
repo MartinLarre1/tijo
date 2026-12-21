@@ -52,6 +52,19 @@ Una línea por decisión: qué elegí, por qué y qué descarté. Las verificaci
 - **Redirección SPA** `/* → /index.html 200` en `netlify.toml`; los archivos estáticos existentes se sirven primero. Confirmado con `@netlify/redirect-parser`: la regla sale con `force: false`.
 - **Validación con los analizadores oficiales de Netlify** (`@netlify/headers-parser`, `@netlify/redirect-parser`, instalados en un directorio temporal fuera del proyecto, no como dependencia): `public/_headers` y `netlify.toml` dan 0 errores y la CSP se lee tal cual (2026-12-20).
 
+## Fase 2 (2026-12-20)
+
+- **`idb` (ISC) + `zod` 4 (MIT).** `idb` da una capa tipada y pequeña sobre IndexedDB (descartado: Dexie, más grande). `zod` valida los `.tijo.json` importados (también servirá para la respuesta de la IA en la Fase 7). Los campos desconocidos se ignoran, así un archivo con datos de más no mete nada ajeno. `zod` e `idb` viajan en un trozo cargado solo para `/app`: la landing no los descarga.
+- **Una transacción por operación compuesta.** Crear, duplicar e importar comprueban el límite de proyectos **dentro** de la misma transacción que escribe (dos altas simultáneas no lo superan); eliminar borra proyecto, transcripción, ideas, audio y enlace de archivo juntos.
+- **El almacenamiento no sabe de idiomas:** `duplicateProject(id, newName)` recibe el nombre ya traducido (la interfaz añade "(copia)"/"(copy)").
+- **Transcripción pegada o soltada se guarda cruda** (`raw`) junto al proyecto; interpretarla es la Fase 3. **El botón se llama "Crear proyecto"**, no "Analizar", mientras no exista el análisis (decir "Analizar" sería engañoso).
+- **Claves de API en IndexedDB** (`settings`), solo en el navegador, nunca en `.tijo.json` ni en el repositorio. El texto de privacidad dice "solo se usan para hablar con el proveedor que elijas"; hay que **revisarlo en la Fase 7** si se decide usar el proxy de Netlify (la clave pasaría por la función, aunque sin guardarse).
+- **Validación nativa del navegador** en los campos numéricos (se quitó `noValidate`): sus mensajes son accesibles y no recortan valores en silencio. El recorte a 10–90 s queda además como defensa en el almacenamiento (`normalizeSettings`), probado en unitarias.
+- **`<dialog>` nativo** para confirmar y renombrar, en vez de una librería: foco atrapado, Escape y devolución del foco gratis. Los eventos de arrastre de la zona de soltar se registran con `addEventListener` (no como props de JSX) para no declarar un `div` interactivo a los lectores de pantalla; el control accesible es el botón "Elegir archivo".
+- **Archivo enlazado (File System Access):** el `FileSystemFileHandle` se guarda en IndexedDB, por id de proyecto. Es solo Chromium; sin él se avisa y hay que volver a elegir el video. Los permisos (`queryPermission`/`requestPermission`) se piden desde un gesto de la persona (`resolveHandle`).
+- **Videos de prueba sintéticos** (`scripts/make-sample-video.mjs`, ffmpeg local, en `samples/`): 30 s para las pruebas normales y 130 min a 160×90 y 1 fps para probar el límite de la beta (tarda ~80 s la primera vez). Si no hay ffmpeg, esas pruebas se omiten.
+- **`BrowserNotice` pasó de `<h2>` a un párrafo con título en negrita:** así puede ir antes o después del `<h1>` sin romper el orden de encabezados.
+
 ### Hallazgos durante la Fase 1 (2026-12-20)
 
 - **El botón de idioma muestra "English"/"Español" con su propio `lang`, no "EN"/"ES".** axe-core marcó `label-content-name-mismatch` (WCAG 2.5.3): con `aria-label` distinto del texto visible, quien usa control por voz no puede decir "clic EN". Descartado: `aria-label` descriptivo + código corto.

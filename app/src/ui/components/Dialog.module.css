@@ -1,0 +1,32 @@
+.dialog {
+  width: min(480px, calc(100% - 2 * var(--gutter)));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--bg-deep) 80%, transparent);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: var(--space-6);
+}
+
+.title {
+  font-size: var(--fs-heading);
+  line-height: var(--lh-heading);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
