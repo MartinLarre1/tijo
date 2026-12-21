@@ -471,7 +471,8 @@
       "deleteAll": "Delete all Tijo data",
       "deleteTitle": "Delete all data?",
       "deleteText": "All your projects, ideas, settings and keys will be erased from this browser. This cannot be undone.",
-      "deleteConfirm": "Delete everything"
+      "deleteConfirm": "Delete everything",
+      "blocked": "Another Tijo tab is open and is not releasing the data. Close it and try again."
     }
   },
   "notFound": {

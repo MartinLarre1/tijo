@@ -6,6 +6,8 @@ const channel = process.env.PW_CHANNEL ?? 'chrome';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Genera los videos sintéticos de prueba una sola vez (ver tests/e2e/global-setup.ts).
+  globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
   reporter: [['list']],
   use: {

@@ -80,6 +80,13 @@ export function getDb(): Promise<Db> {
         db.createObjectStore('settings');
       }
     },
+    // Otra pestaña (o "Borrar todos los datos", o una versión nueva de la base) necesita esta conexión:
+    // la cerramos para no bloquearla. La siguiente operación de esta pestaña abre una conexión nueva.
+    blocking() {
+      const closing = connection;
+      connection = null;
+      void closing?.then((db) => db.close());
+    },
     terminated() {
       connection = null;
     },
@@ -336,9 +343,11 @@ export async function clearApiKeys(): Promise<Settings> {
 }
 
 /** "Borrar todos los datos de Tijo": la base de datos completa y las preferencias de tema e idioma. */
-export async function deleteAllData(): Promise<void> {
+export async function deleteAllData(options: { onBlocked?: () => void } = {}): Promise<void> {
   await closeDb();
-  await deleteDB(DB_NAME);
+  // `blocked` solo se dispara si otra pestaña no cierra su conexión (las de Tijo sí lo hacen, ver
+  // `blocking` arriba): se avisa a quien llama y el borrado sigue esperando a que se libere.
+  await deleteDB(DB_NAME, { blocked: () => options.onBlocked?.() });
   try {
     for (const key of Object.keys(localStorage).filter((k) => k.startsWith('tijo.'))) {
       localStorage.removeItem(key);

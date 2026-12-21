@@ -55,6 +55,9 @@ Una línea por decisión: qué elegí, por qué y qué descarté. Las verificaci
 ## Fase 2 (2026-12-20)
 
 - **`idb` (ISC) + `zod` 4 (MIT).** `idb` da una capa tipada y pequeña sobre IndexedDB (descartado: Dexie, más grande). `zod` valida los `.tijo.json` importados (también servirá para la respuesta de la IA en la Fase 7). Los campos desconocidos se ignoran, así un archivo con datos de más no mete nada ajeno. `zod` e `idb` viajan en un trozo cargado solo para `/app`: la landing no los descarga.
+- **Modelo de datos ampliado respecto al diseño inicial** (aditivo, ver `docs/FORMATO_PROYECTO.md`): `Project.source.kind` (`video|audio|transcript`), `Project.settings.engine` y `Project.settings.ideaCount` (las opciones de "Nuevo proyecto" los necesitan) y `StoredTranscript.raw` (la transcripción pegada, sin interpretar). `style` es una unión cerrada en vez de `string`.
+- **Una sola conexión a IndexedDB por pestaña, que se cierra cuando otra la necesita** (`blocking` de `idb`): sin eso, "Borrar todos los datos" y cualquier subida de `DB_VERSION` se atascan mientras haya otra pestaña abierta. Tras cerrarse, la siguiente operación abre una conexión nueva.
+- **Los videos de prueba se generan en un `globalSetup` de Playwright**, no desde cada worker, y el script escribe con nombre temporal + renombrado.
 - **Una transacción por operación compuesta.** Crear, duplicar e importar comprueban el límite de proyectos **dentro** de la misma transacción que escribe (dos altas simultáneas no lo superan); eliminar borra proyecto, transcripción, ideas, audio y enlace de archivo juntos.
 - **El almacenamiento no sabe de idiomas:** `duplicateProject(id, newName)` recibe el nombre ya traducido (la interfaz añade "(copia)"/"(copy)").
 - **Transcripción pegada o soltada se guarda cruda** (`raw`) junto al proyecto; interpretarla es la Fase 3. **El botón se llama "Crear proyecto"**, no "Analizar", mientras no exista el análisis (decir "Analizar" sería engañoso).

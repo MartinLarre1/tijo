@@ -1,24 +1,15 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const root = resolve(import.meta.dirname, '../../..');
-const appDir = resolve(import.meta.dirname, '../..');
+// Los videos sintéticos los genera tests/e2e/global-setup.ts (una vez, antes de todos los tests).
 const SAMPLE_30S = resolve(root, 'samples/test-30s.mp4');
 const SAMPLE_130MIN = resolve(root, 'samples/test-130min.mp4');
 
 const SRT =
   '1\n00:00:01,000 --> 00:00:03,500\nHola a todos.\n\n2\n00:00:04,000 --> 00:00:06,000\nBienvenidos.\n';
-
-function ensureSample(kind: 'corto' | 'largo') {
-  execFileSync(process.execPath, ['scripts/make-sample-video.mjs', kind], {
-    cwd: appDir,
-    timeout: 280_000,
-    stdio: 'ignore',
-  });
-}
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -82,8 +73,6 @@ test.describe('lista vacía y primer proyecto', () => {
 });
 
 test.describe('video de prueba (30 s)', () => {
-  test.beforeAll(() => ensureSample('corto'));
-
   test('lee duración, resolución y miniatura, y crea el proyecto', async ({ page }) => {
     test.skip(!existsSync(SAMPLE_30S), 'Falta samples/test-30s.mp4 (necesita ffmpeg en el PATH)');
     await page.goto('/app/nuevo');
@@ -136,11 +125,6 @@ test.describe('video de prueba (30 s)', () => {
 });
 
 test.describe('límite de duración de la beta (130 min)', () => {
-  test.beforeAll(() => {
-    test.setTimeout(300_000);
-    ensureSample('largo');
-  });
-
   test('avisa y no deja crear el proyecto', async ({ page }) => {
     test.skip(
       !existsSync(SAMPLE_130MIN),
@@ -377,6 +361,33 @@ test.describe('ajustes', () => {
     await expect(page.getByRole('heading', { name: 'Aún no tienes proyectos' })).toBeVisible();
     await page.goto('/app/ajustes');
     await expect(page.getByLabel('Clave de Groq')).toHaveValue('');
+  });
+});
+
+test.describe('varias pestañas de Tijo abiertas a la vez', () => {
+  test('"Borrar todos los datos" no se queda colgado por la otra pestaña, y esa pestaña sigue funcionando', async ({
+    context,
+  }) => {
+    const first = await context.newPage();
+    await createTranscriptProject(first, 'Proyecto en la pestaña A');
+    await first.goto('/app');
+    await expect(card(first, 'Proyecto en la pestaña A')).toBeVisible(); // la pestaña A tiene la base abierta
+
+    const second = await context.newPage();
+    await second.goto('/app/ajustes');
+    await second.getByRole('button', { name: 'Borrar todos los datos de Tijo' }).click();
+    await second
+      .getByRole('dialog', { name: '¿Borrar todos los datos?' })
+      .getByRole('button', { name: 'Borrar todo' })
+      .click();
+    await expect(second).toHaveURL(/\/$/, { timeout: 10_000 });
+
+    // La pestaña A no se rompe: ve la base vacía y puede crear proyectos nuevos.
+    await first.goto('/app');
+    await expect(first.getByRole('heading', { name: 'Aún no tienes proyectos' })).toBeVisible();
+    await createTranscriptProject(first, 'Proyecto nuevo');
+    await first.goto('/app');
+    await expect(card(first, 'Proyecto nuevo')).toBeVisible();
   });
 });
 

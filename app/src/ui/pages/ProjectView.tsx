@@ -8,6 +8,9 @@ import { usePageTitle } from '@/ui/lib/use-page-title';
 import styles from './App.module.css';
 
 // TODO(fase 3): aquí va la pantalla de ideas (lista, filtros, reproductor con marcadores).
+// TODO(fase 3): reabrir el video con `getHandle(id)` + `resolveHandle()` (storage/file-handles.ts), desde un
+// clic. Si da `denied`, `missing` o `unsupported`, pedir que elija el archivo otra vez. Un proyecto que solo
+// tiene transcripción (`source.kind === 'transcript'`) necesita un estado "sin video" en el reproductor.
 // Por ahora muestra los datos del proyecto y avisa con honestidad de que el análisis aún no existe.
 export function Component() {
   const t = useT();

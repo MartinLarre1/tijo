@@ -481,7 +481,8 @@
       "deleteAll": "Borrar todos los datos de Tijo",
       "deleteTitle": "¿Borrar todos los datos?",
       "deleteText": "Se eliminarán todos tus proyectos, ideas, ajustes y claves de este navegador. No se puede deshacer.",
-      "deleteConfirm": "Borrar todo"
+      "deleteConfirm": "Borrar todo",
+      "blocked": "Hay otra pestaña de Tijo abierta que no libera los datos. Ciérrala y vuelve a intentarlo."
     }
   },
   "notFound": {

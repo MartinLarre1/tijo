@@ -49,7 +49,7 @@ export function Component() {
   const { data: estimate } = useAsync(loadEstimate);
 
   const [draft, setDraft] = useState<Settings | null>(null);
-  const [status, setStatus] = useState<'idle' | 'saved' | 'cleared' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'saved' | 'cleared' | 'error' | 'blocked'>('idle');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const form = draft ?? data;
@@ -81,7 +81,8 @@ export function Component() {
   }
 
   async function eraseEverything() {
-    await deleteAllData();
+    // Si otra pestaña con la base abierta no la libera, se avisa en vez de quedarse esperando sin decir nada.
+    await deleteAllData({ onBlocked: () => setStatus('blocked') });
     window.location.assign('/');
   }
 
@@ -90,9 +91,11 @@ export function Component() {
       ? t('settings.saved')
       : status === 'cleared'
         ? t('settings.keys.cleared')
-        : status === 'error'
-          ? t('projects.error.generic', { details: '' })
-          : '';
+        : status === 'blocked'
+          ? t('settings.data.blocked')
+          : status === 'error'
+            ? t('projects.error.generic', { details: '' })
+            : '';
 
   return (
     <div className={`${styles.stack} ${styles.narrow}`}>
@@ -311,7 +314,10 @@ export function Component() {
         message={t('settings.data.deleteText')}
         confirmLabel={t('settings.data.deleteConfirm')}
         onCancel={() => setConfirmDelete(false)}
-        onConfirm={() => void eraseEverything()}
+        onConfirm={() => {
+          setConfirmDelete(false);
+          void eraseEverything();
+        }}
       />
     </div>
   );

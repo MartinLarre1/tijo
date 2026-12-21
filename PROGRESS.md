@@ -80,6 +80,15 @@ Tamaño (landing): JS principal 362,8 KB sin comprimir y **115,1 KB en gzip**; C
 
 Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un trozo compartido solo para `/app`, de 102 KB sin comprimir).
 
+### Defectos encontrados en la revisión de la Fase 2 (ya corregidos y con prueba)
+
+| Defecto | Cómo se encontró | Qué lo cubre |
+|---|---|---|
+| **"Borrar todos los datos" se quedaba colgado con una segunda pestaña de Tijo abierta**; además cada futuro cambio de `DB_VERSION` se habría atascado igual | Revisión del asesor; reproducido con un test que falló antes del arreglo | e2e con dos pestañas. Ahora la conexión se cierra en `blocking`, y `deleteDB` avisa en pantalla si algo la retiene (`blocked`) |
+| **La generación de los videos de muestra competía entre procesos** (varios workers escribiendo el mismo archivo; uno podía leer un MP4 a medias). No se veía porque generé las muestras a mano antes de correr | Revisión del asesor | `globalSetup` (una sola vez) + el script escribe a un nombre temporal y lo renombra. Verificado **con un arranque en frío** (borré las dos muestras y corrí toda la suite: 124 pasan) y en caliente |
+
+**Estabilidad de los e2e:** de las corridas completas finales (124 pruebas), una tuvo **1 fallo que no pude reproducir** (no guardé su nombre) y no conozco su causa. Después pasaron 5 corridas completas seguidas y una corrida con `--repeat-each=3` (372/372). Si vuelve a aparecer, la causa más probable es una carrera de tiempos en alguna prueba; anotar el nombre de la prueba que falle.
+
 ### Lo que NO verifiqué en la Fase 2
 
 - **El selector de archivos real y el enlace al archivo (File System Access) y arrastrar y soltar con enlace.** En un navegador automatizado no se puede manejar el selector nativo ni soltar un archivo real del escritorio; las pruebas usan el `<input type="file">` oculto. La lógica de permisos del enlace (`resolveHandle`) está probada con enlaces simulados, **no con uno real**. Va en la lista de pruebas manuales de abajo.
@@ -93,6 +102,8 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 2. Crea el proyecto, ciérralo y reabre Chrome: el proyecto debe seguir en la lista.
 3. Exporta un proyecto, bórralo e impórtalo de nuevo.
 4. Prueba con un video de más de 2 horas (si tienes uno) y con un formato raro (`.avi`, `.mkv`): debe avisar sin romperse.
+5. **Gestor de contraseñas de Chrome:** en Ajustes, escribe una clave de prueba en "Clave de Groq" y pulsa "Guardar cambios". Si Chrome ofrece "¿Guardar contraseña?", **avísame**: eso la sincronizaría con tu cuenta de Google y contradice el texto "solo en este navegador". Una ejecución automática no puede mostrar esa ventana, por eso no lo verifiqué. Solo lo mitigaré si ocurre.
+6. Abre Tijo en dos pestañas y, en una, "Borrar todos los datos": debe terminar sin quedarse colgado (esto sí está probado con un test; es solo para que lo veas).
 
 ## Nota sobre el lint (resuelta)
 
@@ -111,6 +122,7 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 | Dónde | Qué falta |
 |---|---|
 | `src/routes.tsx`, `src/ui/pages/ProjectView.tsx` | Fase 3: `/app/p/:id` pasa a ser la pantalla de ideas (hoy solo muestra los datos del proyecto) |
+| `src/ui/pages/ProjectView.tsx` | Fase 3: reabrir el video guardado con `getHandle` + `resolveHandle` (hoy el enlace se guarda pero **ninguna pantalla lo lee**); si falla, pedir que elija el archivo; estado "sin video" para proyectos solo de transcripción |
 | `src/core/types.ts` | Fase 3: parsers SRT/VTT que conviertan la transcripción pegada (`raw`) en `Transcript` con tiempos |
 | `src/ui/pages/NewProject.tsx` | Fase 3/4: el botón dice "Crear proyecto" (solo guarda); cuando exista el procesamiento pasará a "Analizar" |
 | `src/ui/lib/media-metadata.ts` | Fase 4: detectar los fotogramas por segundo (fps) con ffmpeg/mediabunny |

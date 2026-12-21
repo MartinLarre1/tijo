@@ -8,7 +8,7 @@
 // Sin ffmpeg en el PATH no hace nada (sale con código 0) y las pruebas que lo necesitan se omiten.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,6 +41,9 @@ if (probe.error || probe.status !== 0) {
 }
 
 mkdirSync(samples, { recursive: true });
+// Se escribe a un nombre temporal y se renombra al terminar: quien llegue mientras se genera nunca
+// encontrará el archivo definitivo a medias (por ejemplo, dos procesos en paralelo).
+const temporary = join(samples, `${preset.file}.${process.pid}.tmp.mp4`);
 const run = spawnSync(
   'ffmpeg',
   [
@@ -70,12 +73,19 @@ const run = spawnSync(
     '-b:a',
     '32k',
     '-shortest',
-    output,
+    temporary,
   ],
   { stdio: 'inherit' },
 );
 if (run.status !== 0) {
+  rmSync(temporary, { force: true });
   console.error('ffmpeg falló al generar el video de prueba.');
   process.exit(1);
+}
+if (existsSync(output)) {
+  // Otro proceso terminó primero: se queda con el suyo.
+  rmSync(temporary, { force: true });
+} else {
+  renameSync(temporary, output);
 }
 console.log(`Generado: ${output}`);
