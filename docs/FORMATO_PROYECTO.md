@@ -137,7 +137,11 @@ Los dos son opcionales; un archivo sin ellos sigue siendo válido y no cambió `
   "template": "{proyecto}_{n}_{titulo}",   // nombres de archivo
   "sequenceMode": "single",          // single (todos los clips en una secuencia 9:16) | perClip
   "handles": 0,                      // segundos extra a cada lado (0 a 10)
-  "formats": ["fcp7xml", "edl", "srt", "json", "csv"]   // fcp7xml | edl | srt | vtt | json | csv
+  "formats": ["fcp7xml", "edl", "srt", "json", "csv"],  // fcp7xml | edl | srt | vtt | json | csv
+  "render": {                        // opcional (Fase 8): clips MP4. Ausente = preciso y con subtítulos
+    "mode": "precise",               // precise (recodifica) | fast (copia el tramo tal cual)
+    "captions": true                 // grabar los subtítulos en la imagen (solo en "precise")
+  }
 }
 ```
 

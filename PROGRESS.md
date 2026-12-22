@@ -14,7 +14,7 @@
 | 6. Exportación | **Hecha y verificada estructuralmente** (`npm run check` en verde; 627 unitarias + 193 e2e, 2 corridas completas seguidas sin fallos; 4 opcionales del modelo real omitidas). El XML y el EDL pasan la validación y coinciden con archivos esperados calculados a mano, **pero no se abrieron en un editor real** (ver "Pruebas manuales en DaVinci Resolve") |
 | 7. IA opcional | **Hecha y verificada con respuestas simuladas** (`npm run check` en verde; 701 unitarias + 199 e2e). **Con una clave real no está verificada**: hace falta que la ponga una persona (ver "Prueba con tu clave") |
 | 7B. Alojamiento en Cloudflare | **Hecha y verificada en local** con el motor de Cloudflare (`npm run check` en verde; 736 unitarias + 201 e2e en `vite preview` y las mismas 201 en Cloudflare local; transcripción real con el motor unido). **No está publicada**: eso lo haces tú (ver `DEPLOY.md`) |
-| 8. Render de clips MP4 | Pendiente |
+| 8. Render de clips MP4 | **Hecha y verificada con videos sintéticos** (`npm run check` en verde; 750 unitarias + 206 e2e, también sobre el motor local de Cloudflare). **Con un video real no está verificada** (ver "Prueba que te pido (Fase 8)") |
 | 9. Pulido y despliegue | Pendiente |
 
 ## Fase 1: qué está hecho
@@ -360,6 +360,40 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 - Que Cloudflare comprima los trozos en producción. Lo dice su documentación; el motor local no lo muestra.
 - Firefox y Safari, igual que en las fases anteriores.
 
+## Fase 8: qué está hecho
+
+- **Clips MP4 en la pantalla de exportar**, creados en el navegador con ffmpeg.wasm. Modo preciso (encuadre, subtítulos y gancho grabados, H.264 + AAC) y modo rápido (copia el tramo sin recodificar).
+- **De a uno o en lote**, con avance, tiempo restante y cancelación. Cancelar conserva lo terminado. Descarga suelta o en `.zip`.
+- **Varios hilos con respaldo de un hilo** automático.
+- **Avisos en pantalla:** es lento, usa cerca de 1 GB, la primera descarga (31 MB), qué caracteres no sabe dibujar la letra, y que los clips se pierden al salir.
+- **Diagnóstico** prueba ffmpeg.wasm con un botón.
+- Licencia GPL de ffmpeg: ver `THIRD_PARTY.md`.
+
+### Qué verifiqué (2026-12-22, Chrome, i5-10400, videos sintéticos)
+
+- **Un clip de 14 s antes que nada**, medido con ffprobe: 1080×1920, H.264 a 25 cuadros, AAC estéreo de 48 kHz, 14,00 s de video y de audio, con sonido, y se reproduce en Chrome. Tardó 8 s.
+- **Después, un lote de 2**: se cancela a mitad del segundo, el primero queda, se retoma el que falta y el `.zip` trae los dos.
+- **Contra la vista previa**, cuadro a cuadro y a ojo: vertical con "ver todo", 1:1 y 4:5, con gancho, "destacado" y "karaoke". Coinciden posición, tamaño, cortes de línea, colores y palabra encendida. La sombra del texto es parecida, no idéntica.
+- **Corte exacto:** pidiendo 12,34 s de un video a 30 cuadros, arranca en el cuadro 371, que es el que toca (medido con ffmpeg de escritorio y los mismos argumentos).
+- **Video de 4,6 GB (80 min, 1080p)** con el clip a los 79 min: 11 s. **Video girado 90°**: sale derecho y sin deformar.
+- **Respaldo de un hilo**, rompiendo a propósito el otro motor: crea el clip igual.
+- Modo rápido, diagnóstico y accesibilidad (axe) de la sección con clips listos.
+- 750 unitarias y 206 e2e pasan en `vite preview` y también contra el motor local de Cloudflare (4 opcionales del modelo real, omitidas). `npm run deploy:dry` termina bien.
+
+### Lo que NO verifiqué en la Fase 8
+
+- **Un video real** de cámara, celular u OBS: tasa variable, HEVC o HDR. Un HDR puede salir con colores lavados, porque no se convierte.
+- **Lotes grandes o clips de un minuto**, y equipos con poca memoria.
+- **Subir un clip a YouTube, TikTok o Instagram**, o importarlo en CapCut.
+- Firefox y Safari, y el sitio publicado.
+
+### Prueba que te pido (Fase 8)
+
+1. Abre un proyecto con un video tuyo, elige una idea y ve a **Exportar**.
+2. En **Clips MP4**, pulsa **Crear** en un solo clip y descárgalo.
+3. Míralo completo: que empiece y termine donde quieres, que la voz vaya con la boca y que los subtítulos se lean.
+4. Si está bien, prueba con 3 clips. Si falla, usa **Copiar detalles técnicos** y pásame el texto.
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -377,9 +411,7 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 |---|---|
 | `src/ui/editor/FramePanel.tsx` | Fase 9: "seguir al rostro" |
 | (sin código todavía) | Fase 9: alinear con el audio una transcripción sin tiempos |
-| `src/ui/pages/Diagnostics.tsx` | Fase 8: prueba real de ffmpeg.wasm |
-| `src/ui/pages/Export.tsx` | Fase 8: clips MP4 (se muestra "Próximamente"). FCPXML (opcional) sin hacer |
-| `public/_headers` | Fase 8: comprobar qué pide ffmpeg.wasm |
+| `src/ui/pages/Export.tsx` | FCPXML (opcional) sin hacer: se muestra "Próximamente" |
 | `src/providers/models.ts` | Fase 9: `whisper-1` de OpenAI se retira el 2027-02-26; quitar ese motor si no hay otro con tiempos por palabra |
 
 ## Notas del entorno

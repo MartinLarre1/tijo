@@ -313,3 +313,27 @@ Decisión del usuario: Cloudflare en vez de Netlify.
 ### Riesgo conocido
 
 - El reintento sin caché cubre los trozos, no el resto del JavaScript. Si alguien abre la página justo mientras se publica, podría recibir el HTML en lugar de un `.js` y guardarlo. Es una ventana de segundos y se arregla con Ctrl+F5.
+
+## Fase 8: clips MP4 con ffmpeg.wasm (2026-12-22)
+
+### Verificado antes de depender de ello (2026-12-22)
+
+- **`@ffmpeg/ffmpeg`, `@ffmpeg/core` y `@ffmpeg/core-mt` 0.13.0** (npm y notas de la versión): publicadas el 2026-12-21 por los mantenedores oficiales, con procedencia firmada. Son muy nuevas, pero cierran el cuelgue del multihilo en Chromium (#772) y suben la memoria máxima de 2 a 4 GB. Se fijan exactas.
+- **Pesan 34,7 MB (un hilo) y 32,9 MB (varios)**: no entran en los 25 MiB por archivo de Cloudflare, así que van con `?chunks` (Fase 7B).
+- **El motor no acepta los bytes del `.wasm`, solo una dirección.** Se le da una URL `blob:` y por eso `connect-src` suma `blob:` (no abre ningún sitio externo).
+- **WORKERFS lee el video por partes** con `File.slice`: un archivo de 4,6 GB, con el clip a los 79 min, tardó 11 s.
+
+### Decisiones
+
+- **Un motor nuevo por clip**, que se cierra al terminar: devuelve la memoria (el multihilo reserva 1 GB) y un clip que falla no arrastra al siguiente. Abrirlo cuesta menos de 1 s.
+- **Varios hilos si la página está aislada; si no carga, se cae o pasa 90 s sin dar señales, se repite con un hilo.** Si ffmpeg terminó y rechazó el video no se repite (daría igual), y una descarga dañada tampoco cambia de motor.
+- **No hay límite de tamaño de archivo**, distinto de lo previsto ("si supera el límite de wasm, avisa"): como no se carga entero, el límite no aplica.
+- **Calidad: x264 `veryfast`, CRF 20, AAC 160 kb/s a 48 kHz.** Es una elección por tiempo, a ojo: no comparé preajustes con una métrica de calidad.
+- **Subtítulos en ASS, con una posición exacta por línea y un evento por palabra encendida.** Usan el mismo reparto de texto que la vista previa, así que cortan igual. La sombra es un borde desenfocado: parecida, no idéntica a la de CSS.
+- **El encuadre va en fracciones de la imagen**: sirve con video girado de celular y con píxeles no cuadrados.
+- **Los cuadros por segundo son los del ajuste de exportar**, sin tope: un video a 60 sale a 60 y tiene el doble de cuadros que codificar. Se prefirió no perder fluidez sin avisar.
+- **El modo rápido copia sin recodificar** y conserva el tamaño original. No aplica encuadre, subtítulos ni gancho, y puede empezar en el cuadro clave anterior: la pantalla lo dice.
+- **Se borran los metadatos del original** (`-map_metadata -1`): un video de celular puede llevar la ubicación.
+- **La letra no trae emojis ni alfabetos no latinos**: esos caracteres se quitan y la pantalla avisa cuáles antes de crear. Un test compara la lista con el archivo de la fuente.
+- **Los clips quedan solo en memoria** hasta descargarlos. Hay aviso al salir con clips sin bajar. El ZIP se ofrece hasta 3,5 GB (el formato que escribe fflate llega a 4).
+- **En `npm run dev` se usa un hilo**: ese servidor no manda las cabeceras de aislamiento. Con `npm run preview` y publicado, varios.

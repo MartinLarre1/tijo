@@ -1,6 +1,6 @@
 # Componentes de terceros y licencias
 
-Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-12-20; Fases 4 y 6: 2026-12-21). Se actualizará en cada fase que añada dependencias (ffmpeg.wasm, etc.).
+Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-12-20; Fases 4 y 6: 2026-12-21). Fase 8: 2026-12-22.
 
 ## Se distribuyen con la app (llegan al navegador)
 
@@ -15,8 +15,18 @@ Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-
 | onnxruntime-web 1.31.0-dev (lo trae transformers.js) | MIT | Ejecuta el modelo; sus dos archivos (`.mjs` y `.wasm` de 27 MB, partido en trozos sin modificarlo) se sirven desde nuestro sitio, no desde un CDN |
 | **mediabunny** 1.66.8 | **MPL-2.0** | Lee el audio de MP4, MOV, MKV, WebM, MP3, WAV… por bloques, con WebCodecs |
 | fflate 0.8.4 | MIT | Arma el `.zip` de la exportación (se carga solo al exportar) |
+| **@ffmpeg/core** y **@ffmpeg/core-mt** 0.13.0 | **GPL-2.0-or-later** | FFmpeg compilado a WebAssembly (con x264, libass y otras): crea los clips MP4. Se descarga solo al crear un clip o al probarlo en Diagnóstico |
+| @ffmpeg/ffmpeg y @ffmpeg/types 0.13.0 | MIT | Maneja el motor desde la página |
+| @expo-google-fonts/dm-sans 0.4.2 | MIT (paquete) y OFL-1.1 (fuente) | DM Sans Bold y ExtraBold en TTF, para grabar los subtítulos (libass no lee woff2 variable) |
 
-Nota sobre `mediabunny`: es la **excepción deliberada** a "licencias permisivas" de los requisitos en lo que llega al navegador. MPL-2.0 es copyleft de nivel de archivo: obliga a ofrecer el código de **sus** archivos si los modificas y distribuyes, no a abrir el resto de Tijo. Se usa sin modificar. Las alternativas eran ffmpeg.wasm (LGPL/GPL, ~30 MB y mucho más lento) o decodificar el archivo entero en memoria (imposible con un video de horas). Decisión en `DECISIONS.md` (Fase 4).
+Nota sobre **ffmpeg.wasm (GPL)**: es la segunda excepción a "licencias permisivas", y estaba prevista. x264, el codificador de H.264, es GPL y no hay una versión permisiva de FFmpeg con H.264 y subtítulos. Lo que implica:
+
+- Se distribuye **sin modificar** (se parte en trozos y se une idéntico, comprobado por hash). Junto al sitio van el texto de la GPL (`public/licenses/GPL-2.0.txt`) y un aviso con el enlace al código fuente de esa versión exacta (`public/licenses/ffmpeg.txt`), enlazado desde la sección "Clips MP4".
+- Corre en su propio worker y Tijo solo le pasa argumentos y archivos. La lectura habitual es que son programas separados, pero **no es asesoramiento legal**: si algún día Tijo se cobra o se publica con una licencia cerrada, conviene consultarlo antes.
+- El campo `license` de `@ffmpeg/core` dice GPL-2.0-or-later, aunque el archivo LICENSE del paquete trae el texto MIT de sus scripts. Vale lo primero: es lo que corresponde al binario.
+- H.264 y AAC pueden tener patentes según el país y el uso, aparte de la licencia del código.
+
+Nota sobre `mediabunny`: es una **excepción deliberada** a "licencias permisivas" de los requisitos en lo que llega al navegador. MPL-2.0 es copyleft de nivel de archivo: obliga a ofrecer el código de **sus** archivos si los modificas y distribuyes, no a abrir el resto de Tijo. Se usa sin modificar. Las alternativas eran ffmpeg.wasm (LGPL/GPL, ~30 MB y mucho más lento) o decodificar el archivo entero en memoria (imposible con un video de horas). Decisión en `DECISIONS.md` (Fase 4).
 
 ## Modelos de Whisper (se descargan desde Hugging Face a tu navegador, no se incluyen en el sitio)
 
