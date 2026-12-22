@@ -15,7 +15,7 @@
 | 7. IA opcional | **Hecha y verificada con respuestas simuladas** (`npm run check` en verde; 701 unitarias + 199 e2e). **Con una clave real no está verificada**: hace falta que la ponga una persona (ver "Prueba con tu clave") |
 | 7B. Alojamiento en Cloudflare | **Hecha y verificada en local** con el motor de Cloudflare (`npm run check` en verde; 736 unitarias + 201 e2e en `vite preview` y las mismas 201 en Cloudflare local; transcripción real con el motor unido). **No está publicada**: eso lo haces tú (ver `DEPLOY.md`) |
 | 8. Render de clips MP4 | **Hecha y verificada con videos sintéticos** (`npm run check` en verde; 750 unitarias + 206 e2e, también sobre el motor local de Cloudflare). **Con un video real no está verificada** (ver "Prueba que te pido (Fase 8)") |
-| 9. Pulido y despliegue | Pendiente |
+| 9. Pulido y despliegue | **Hecha y verificada en local** (`npm run check` en verde; 753 unitarias + 210 e2e en `vite preview` y en Cloudflare local; Lighthouse 100 en accesibilidad y buenas prácticas). **Faltan dos pasos que necesitan tu cuenta:** publicar en Cloudflare y subir el repositorio a GitHub |
 
 ## Fase 1: qué está hecho
 
@@ -394,6 +394,48 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 3. Míralo completo: que empiece y termine donde quieres, que la voz vaya con la boca y que los subtítulos se lean.
 4. Si está bien, prueba con 3 clips. Si falla, usa **Copiar detalles técnicos** y pásame el texto.
 
+## Fase 9: qué está hecho
+
+- **Textos corregidos:** la portada prometía FCPXML para Final Cut, que no existe; decía "Sube tu video" cuando nada se sube; y un aviso prometía procesar solo un rango.
+- **Accesibilidad:** enlaces del pie y botones de al menos 40 px, y marcadores de ideas más altos. En celulares angostos ya no se corta la pestaña "Ajustes" ni el título en la cola de exportación.
+- **Carga:** el pie no salta, y al entrar directo a una página se ve el encabezado con "Cargando…" en vez de una pantalla vacía.
+- **Error corregido:** al abrir otra dirección en la misma pestaña, la página aparecía desplazada donde había quedado la anterior.
+- **Sin avisos de CSP** en la consola (los causaba `zod`).
+- **El motor de OpenAI se oculta solo** cuando lo retiren (2027-02-26).
+
+### Lighthouse (13.9.1, 2026-12-22, motor local de Cloudflare)
+
+| Página | Rendimiento celular / PC | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| Inicio | 100 / 100 | 100 | 100 | 100 |
+| Planes | 100 / 99 | 100 | 100 | 100 |
+| Ayuda | 85 / 99 | 100 | 100 | 100 |
+| Diagnóstico | 73 / 97 | 100 | 100 | 100 |
+| Proyectos (`/app`) | 79 / 97 | 100 | 100 | 100 |
+| Nuevo proyecto | 78 / 100 | 100 | 100 | 66 (a propósito: no se indexa) |
+| Ajustes | 78 / 97 | 100 | 100 | 66 (a propósito: no se indexa) |
+
+El rendimiento en celular simula una red lenta, y el servidor local **no comprime**: el archivo principal viaja con 430 KB y comprimido son 138. Publicado debería ser más rápido, pero no está medido.
+
+### Qué verifiqué
+
+- 753 unitarias. Las 210 e2e pasan en los dos servidores. En la corrida completa falló una, que buscaba un texto que cambié; la corregí y repetí su archivo entero en ambos.
+- Todas las pantallas, también con datos y vacías, a 320 y 1366 px: sin desbordes y sin fallos de axe (WCAG 2.2 AA y buenas prácticas), **salvo uno conocido**: a 320 px, si dos ideas comparten segundos del video, un marcador tapa parte del otro y queda chico para tocar. Se acepta porque el botón "Previsualizar" de cada idea hace lo mismo.
+- `npm run deploy:dry` termina bien.
+- **Historial de git revisado entero para GitHub:** sin claves, `.env`, videos ni archivos sueltos tuyos. La única "clave" es inventada, de un test.
+
+### Lo que NO verifiqué en la Fase 9
+
+- El sitio publicado y Lighthouse sobre él.
+- Un lector de pantalla real, Firefox, Safari y un celular de verdad.
+- Las pantallas de ideas, editor y exportar con Lighthouse (sí con axe).
+
+### Lo que falta y depende de ti
+
+1. **Publicar:** `npx cf auth login` y `npm run deploy` (paso a paso en `DEPLOY.md`).
+2. **GitHub:** instalar `gh` (`winget install --id GitHub.cli`), abrir una terminal nueva y `gh auth login`. Después se crea el repositorio privado `tijo` y se sube `main`.
+3. **Las pruebas con material real** de las fases 6, 7 y 8: abrir el XML en DaVinci Resolve o Premiere, probar una clave de IA y crear un clip MP4 de un video tuyo.
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -402,17 +444,15 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 
 - Firefox y Safari (solo probé Chrome 159). El aviso de "funciones limitadas" se probó **simulando** el user agent de Firefox sobre Chrome; no se abrió Tijo en un Firefox o Safari reales.
 - Un lector de pantalla real (NVDA, VoiceOver). axe es una comprobación automática, no la sustituye.
-- Lighthouse (queda para la Fase 9).
 - Un despliegue real (ver la Fase 7B).
 
 ## Registro de `TODO(fase N)`
 
 | Dónde | Qué falta |
 |---|---|
-| `src/ui/editor/FramePanel.tsx` | Fase 9: "seguir al rostro" |
-| (sin código todavía) | Fase 9: alinear con el audio una transcripción sin tiempos |
+| `src/ui/editor/FramePanel.tsx` | Después de la beta: "seguir al rostro" |
+| (sin código todavía) | Después de la beta: alinear con el audio una transcripción sin tiempos |
 | `src/ui/pages/Export.tsx` | FCPXML (opcional) sin hacer: se muestra "Próximamente" |
-| `src/providers/models.ts` | Fase 9: `whisper-1` de OpenAI se retira el 2027-02-26; quitar ese motor si no hay otro con tiempos por palabra |
 
 ## Notas del entorno
 

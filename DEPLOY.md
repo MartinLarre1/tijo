@@ -54,9 +54,9 @@ La alternativa es publicar otra vez un commit anterior, siempre que sea posterio
 | Peticiones a archivos estáticos | Gratis e ilimitadas | Todo Tijo es esto |
 | Peticiones que ejecutan código | 100.000 por día | No usa ninguna |
 | Tamaño de cada archivo | 25 MiB | El mayor pesa 20 MiB |
-| Archivos por versión | 20.000 | Unos 70 |
+| Archivos por versión | 20.000 | Unos 90 |
 
-- **Si un archivo se pasa, falla el build**, antes de publicar. El motor de Whisper pesa 25,6 MiB: el build lo parte en dos y el navegador lo une (`app/vite-plugins/split-files.ts`).
+- **Si un archivo se pasa, falla el build**, antes de publicar. Los motores de Whisper (25,6 MiB) y de ffmpeg (unos 32 MiB) se pasan: el build los parte y el navegador los une (`app/vite-plugins/split-files.ts`).
 - Cloudflare recomienda `workers.dev` para proyectos personales, y un dominio propio para lo que sea crítico. Tijo no necesita dominio para funcionar.
 
 ## Variables de entorno
@@ -78,7 +78,8 @@ $env:CLOUDFLARE_DEPENDENCIES_INSTRUMENTATION="false"   # en la terminal desde la
 
 1. Abre la dirección en Chrome y en el móvil. Entra a `/planes` y recarga: tiene que cargar igual.
 2. En `/ayuda/diagnostico`, *Aislamiento entre orígenes* y *SharedArrayBuffer* tienen que decir "Sí".
-3. Transcribe un video corto (30 a 60 segundos).
+   En la misma página, pulsa **Probar** en *Prueba de ffmpeg.wasm*: tiene que decir "Funciona (varios hilos…)".
+3. Transcribe un video corto (30 a 60 segundos) y crea **un** clip MP4.
 
 ## Si algo falla
 

@@ -337,3 +337,16 @@ Decisión del usuario: Cloudflare en vez de Netlify.
 - **La letra no trae emojis ni alfabetos no latinos**: esos caracteres se quitan y la pantalla avisa cuáles antes de crear. Un test compara la lista con el archivo de la fuente.
 - **Los clips quedan solo en memoria** hasta descargarlos. Hay aviso al salir con clips sin bajar. El ZIP se ofrece hasta 3,5 GB (el formato que escribe fflate llega a 4).
 - **En `npm run dev` se usa un hilo**: ese servidor no manda las cabeceras de aislamiento. Con `npm run preview` y publicado, varios.
+
+## Fase 9: pulido (2026-12-22)
+
+- **Lighthouse 13.9.1 no queda como dependencia:** es una medición puntual y trae muchos paquetes. Se corrió desde una carpeta temporal contra el motor local de Cloudflare.
+- **`zod` en modo `jitless`, importado solo desde `src/core/zod.ts`.** Su prueba de `new Function` la bloqueaba la CSP y Chrome la registraba como infracción en cada página de la app. Se descartó permitir `unsafe-eval`.
+- **`main` ocupa al menos la pantalla:** el pie bajaba de golpe al cargar (salto de diseño de 0,13 en `/app`).
+- **Al entrar directo a una página se muestran el encabezado y "Cargando…"** en vez de una pantalla vacía mientras baja su código.
+- **El desplazamiento se recuerda por dirección en las cargas completas.** React Router usa la misma clave para todas, y la página nueva heredaba la posición de la anterior.
+- **El motor de transcripción de OpenAI se oculta solo el 2027-02-26**, día en que retiran `whisper-1` (verificado en su documentación el 2026-12-22: su reemplazo no da tiempos por palabra). Quien lo tenía elegido pasa a Whisper local. Se descartó quitarlo ya: todavía funciona.
+- **La landing ya no promete FCPXML para Final Cut** (nunca se hizo): dice lo que hay, lista de cortes CSV y subtítulos SRT.
+- **"Elige tu video" en lugar de "Sube tu video":** nada se sube, y era justo la duda que hay que evitar. `brand/BRAND.md` conserva la frase vieja como ejemplo de tono.
+- **"Seguir al rostro" y alinear un texto sin tiempos quedan para después de la beta.** Los había pasado a esta fase, pero son funciones nuevas (otro modelo que descargar, y un encuadre que cambie con el tiempo), no pulido. La interfaz no los promete. Para un texto sin tiempos ya existe la salida de transcribir el video.
+- **SEO 66 en `/app/*` es a propósito:** `robots.txt` no deja indexar la herramienta.
