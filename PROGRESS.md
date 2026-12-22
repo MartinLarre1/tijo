@@ -1,6 +1,6 @@
 # Progreso de Tijo
 
-Última actualización: 2026-12-21
+Última actualización: 2026-12-22
 
 ## Resumen
 
@@ -12,7 +12,7 @@
 | 4. Audio y Whisper local | **Hecha y verificada con voz sintética y con el modelo real** (`npm run check` en verde; 536 unitarias + 164 e2e, 2 corridas completas seguidas sin fallos; otros 4 e2e con el modelo real son opcionales). **Con voz humana, con videos de una hora y en un Netlify real no está verificada** (ver "Lo que NO verifiqué en la Fase 4") |
 | 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 593 unitarias + 186 e2e, 2 corridas completas seguidas sin fallos). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
 | 6. Exportación | **Hecha y verificada estructuralmente** (`npm run check` en verde; 627 unitarias + 193 e2e, 2 corridas completas seguidas sin fallos; 4 opcionales del modelo real omitidas). El XML y el EDL pasan la validación y coinciden con archivos esperados calculados a mano, **pero no se abrieron en un editor real** (ver "Pruebas manuales en DaVinci Resolve") |
-| 7. IA opcional | Pendiente |
+| 7. IA opcional | **Hecha y verificada con respuestas simuladas** (`npm run check` en verde; 701 unitarias + 199 e2e). **Con una clave real no está verificada**: hace falta que la ponga una persona (ver "Prueba con tu clave") |
 | 8. Render de clips MP4 | Pendiente |
 | 9. Pulido y despliegue | Pendiente |
 
@@ -312,6 +312,32 @@ Usa un proyecto con **un video tuyo** (no una transcripción sola), elige 2 o 3 
 
 Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las mismas preguntas.
 
+## Fase 7: qué está hecho
+
+- **Ideas con IA** con clave propia: Anthropic, OpenAI, Google Gemini y Groq. Se envía solo texto, por bloques; una segunda pasada compara y quita repetidas. El modelo cita números de frase y **Tijo calcula los tiempos**; todo se valida.
+- **Costo a la vista antes de enviar**, con confirmación si es alto (US$ 0,10 o 60.000 tokens) y siempre que se rehacen ideas.
+- **Si la IA falla:** la primera vez se usan las reglas y se avisa; si ya había ideas, no se tocan.
+- **Transcripción con Groq u OpenAI**, con permiso explícito la primera vez.
+- **Ajustes:** modelo por proveedor, prueba de conexión (no gasta tokens) y texto de privacidad revisado.
+- **`llm-proxy`:** escrita y probada, con la lista de proveedores vacía, porque hoy ninguno la necesita.
+
+### Qué verifiqué (2026-12-22)
+
+- En Chrome, con la CSP real y una clave inventada: los cuatro proveedores contestan y la app muestra "rechazó la clave". O sea, CSP y CORS dejan pasar.
+- Con respuestas simuladas: JSON bueno, malo, cortado y negativas; tiempos y duraciones; reintentos; cancelar; permiso de audio. Accesibilidad (axe) en las pantallas y diálogos nuevos.
+
+### Lo que NO verifiqué en la Fase 7
+
+- Ninguna respuesta real de un modelo: ni la calidad de las ideas, ni que cada API acepte el pedido completo con una clave válida.
+- Ninguna transcripción real con Groq u OpenAI.
+- `llm-proxy` en un Netlify real.
+
+### Prueba con tu clave
+
+1. Ajustes → pega la clave (Groq y Gemini tienen capa gratuita) → "Probar conexión" → elige ese proveedor de ideas → Guardar.
+2. Nuevo proyecto → Transcripción → pega `app/tests/fixtures/realistic.srt` (3 min) → "Con IA" → Crear.
+3. Si las ideas tienen sentido, prueba con un video largo.
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -329,10 +355,10 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 |---|---|
 | `src/ui/editor/FramePanel.tsx` | Fase 9: "seguir al rostro" |
 | (sin código todavía) | Fase 9: alinear con el audio una transcripción sin tiempos |
-| `src/ui/pages/Settings.tsx` | Fase 7: prueba de conexión de cada proveedor y revisar el texto de privacidad de las claves según la decisión sobre `llm-proxy` |
 | `src/ui/pages/Diagnostics.tsx` | Fase 8: prueba real de ffmpeg.wasm |
 | `src/ui/pages/Export.tsx` | Fase 8: clips MP4 (se muestra "Próximamente"). FCPXML (opcional) sin hacer |
-| `public/_headers` | Fase 7: APIs de IA en `connect-src`; Fase 8: comprobar qué pide ffmpeg.wasm |
+| `public/_headers` | Fase 8: comprobar qué pide ffmpeg.wasm |
+| `src/providers/models.ts` | Fase 9: `whisper-1` de OpenAI se retira el 2027-02-26; quitar ese motor si no hay otro con tiempos por palabra |
 
 ## Notas del entorno
 

@@ -6,7 +6,7 @@ Creemos juntos. Tijo toma un video largo (podcast, stream, tutorial, vlog, clase
 - **Gratis, sin cuenta, sin tarjeta, sin analítica.** Se despliega en el plan gratuito de Netlify.
 - Solo TypeScript. Sin backend propio (como mucho, una función mínima de Netlify para llamadas a IA).
 
-> Estado: **Fase 6 de 9** (proyectos, transcripción SRT/VTT, transcripción de video y audio con Whisper en tu navegador, ideas sin IA, editor de clip y exportación a XML de Final Cut 7, EDL, SRT/VTT, CSV y ZIP). Mira [`PROGRESS.md`](PROGRESS.md).
+> Estado: **Fase 7 de 9** (proyectos, transcripción SRT/VTT, transcripción de video y audio con Whisper en tu navegador, ideas sin IA o con tu propia clave de IA, editor de clip y exportación a XML de Final Cut 7, EDL, SRT/VTT, CSV y ZIP). Mira [`PROGRESS.md`](PROGRESS.md).
 
 ## Cómo correrlo
 

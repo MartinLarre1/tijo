@@ -66,6 +66,7 @@ Al importar, el proyecto queda **sin archivo de video enlazado**: hay que volver
       "status": "new",               // new | favorite (heredado, ver abajo) | selected | discarded
       "favorite": true,              // opcional: marca de favorita, independiente del estado
       "origin": "heuristic",         // heuristic | ai | manual
+      "suggestedTitle": "…",         // opcional: el título que propuso la IA, para saber si se cambió
       "edits": { /* opcional: ver "Ediciones de clip" */ },
       "exportOrder": 0               // opcional: lugar en la cola de exportación (ver "Exportación")
     }

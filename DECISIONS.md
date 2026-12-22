@@ -241,3 +241,29 @@ Las dos filas en negrita son las que prueban que **el idioma lo decide el modelo
 - **Al descargar, el proyecto pasa a la etapa `done`.**
 - **FCPXML (opcional, experimental) no se hizo.** Se muestra como "Próximamente" junto con los MP4 (Fase 8). La guía de Final Cut lo dice con honestidad.
 - **El validador (`npm run validate:xml`) es un `.ts` que Node 24 ejecuta directo**, sin compilar. Revisa los archivos esperados y acepta rutas de archivos reales.
+
+## Fase 7: IA opcional (2026-12-22)
+
+### Verificado antes de depender de ello (2026-12-22)
+
+- **CORS** (curl y Chrome con una clave inventada): Anthropic (con la cabecera `anthropic-dangerous-direct-browser-access`), OpenAI, Gemini y Groq aceptan llamadas directas, también en las respuestas de error. Gemini contesta **400**, no 401, a una clave mala. `retry-after` no siempre se puede leer desde el navegador: también se busca en el mensaje.
+- **Modelos y precios:** en `app/src/providers/models.ts`, de las páginas oficiales. Gemini 3.8 Flash cuesta la mitad hasta el 2026-12-31; se usa el precio posterior.
+- **Groq, límites base:** 8.000 tokens por minuto (modelos `gpt-oss`) y 1.800 s de audio por hora (Whisper).
+- **Audio:** 25 MB por archivo en Groq y OpenAI. Los bloques de 5 min pesan unos 10 MB en WAV. Solo `whisper-1` da tiempos por palabra en OpenAI, y **se retira el 2027-02-26**; `gpt-transcribe` no los da.
+- **Netlify Functions:** 60 s por llamada síncrona, 6 MB por petición o respuesta, 10 créditos por GB-hora en los planes por créditos. No se encontró un límite propio del plan gratis en esas páginas.
+
+### Decisiones
+
+- **Llamadas directas, sin proxy.** La clave no pasa por ningún servidor de Tijo. `llm-proxy` existe porque los requisitos la piden, pero su lista está vacía y responde 404: los propios requisitos dicen que solo reenvíe a proveedores que no admitan CORS, y hoy no hay ninguno. Si aparece uno, se agrega su fila y se apunta su cliente a `/api/llm-proxy`.
+- **`fetch` y no los SDK oficiales:** son cuatro proveedores y dos llamadas por cada uno; una sola capa (`providers/llm/http.ts`) da los mismos reintentos, errores y cancelación a todos.
+- **Gemini por `generateContent` y no por Interactions**, que es la que Google recomienda: Interactions guarda lo enviado por defecto. En OpenAI se manda `store: false`.
+- **El modelo cita números de frase**, no tiempos. Tijo calcula los tiempos, ajusta la duración por frases enteras y descarta lo que no existe. El gancho tiene que ser literal; si no, se usa la primera frase.
+- **Puntaje: 60% IA, 40% reglas** (`AI_WEIGHT`). Sin control en Ajustes: es una constante hasta que haga falta.
+- **Bloques de 12 min (8 en Groq, por su límite por minuto)**, con solape del largo máximo de un clip. La segunda pasada solo se hace si hubo más de un bloque.
+- **Una respuesta inválida se pide una vez más.** Si un bloque falla, se siguen los demás y se avisa que la respuesta fue parcial.
+- **Si la IA falla y ya había ideas, no se reemplazan** por las de las reglas: se perdería algo que ya se pagó.
+- **El deslizador de sensibilidad pregunta antes** en un proyecto con IA: cada cambio cuesta.
+- **`suggestedTitle`** (opcional) guarda el título de la IA para saber si la persona lo cambió. No sube la versión del formato.
+- **Costo estimado con caracteres/4:** es una aproximación; el gasto real depende también de lo que el modelo piense.
+- **Las claves se guardan sin cifrar** en IndexedDB y el texto lo dice: cifrarlas con una clave que vive en el mismo navegador no protegería nada.
+- **Claude Opus 5.6** es el primero de Anthropic en la lista; exige que la cuenta admita retención de datos de 30 días. Sonnet y Haiku se pueden elegir.
