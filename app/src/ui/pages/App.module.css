@@ -258,6 +258,27 @@
   accent-color: var(--gold);
 }
 
+.provider {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.provider > [role='status']:empty {
+  display: none;
+}
+
+.providerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.providerRow > div {
+  flex: 1 1 240px;
+}
+
 .formActions {
   display: flex;
   flex-wrap: wrap;

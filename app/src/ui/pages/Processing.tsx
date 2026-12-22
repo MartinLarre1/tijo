@@ -12,9 +12,16 @@ import {
 import type { Project } from '@/core/types';
 import { useLocale, useT, type TFunction } from '@/i18n/use-t';
 import { WHISPER_MODELS, modelForEngine } from '@/providers/transcription/models';
-import type { LoadedInfo } from '@/providers/transcription/protocol';
-import { AbortedError } from '@/providers/transcription/types';
-import { discardProcessing, getProject, updateProject } from '@/storage/db';
+import type { LlmErrorKind } from '@/providers/llm/errors';
+import { AI_PROVIDERS } from '@/providers/models';
+import { AbortedError, type ReadyInfo } from '@/providers/transcription/types';
+import {
+  discardProcessing,
+  getProject,
+  getSettings,
+  saveSettings,
+  updateProject,
+} from '@/storage/db';
 import {
   getProcessingState,
   processProject,
@@ -22,10 +29,12 @@ import {
   type ProcessingProgress,
   type ProcessingState,
 } from '@/storage/processing';
+import { useAiGate } from '@/ui/components/AiGate';
 import { CheckIcon } from '@/ui/components/icons';
 import { ConfirmDialog } from '@/ui/components/Dialog';
+import { RichText } from '@/ui/components/RichText';
 import { forgetFile, peekFile } from '@/ui/lib/pending-file';
-import { realProcessingDeps } from '@/ui/lib/processing-deps';
+import { realProcessingDeps, remoteService } from '@/ui/lib/processing-deps';
 import { buildErrorReport, copyText } from '@/ui/lib/report-error';
 import { useAsync } from '@/ui/lib/use-async';
 import { usePageTitle } from '@/ui/lib/use-page-title';
@@ -38,7 +47,7 @@ type Phase =
   | { kind: 'idle' }
   | { kind: 'running' }
   | { kind: 'paused' }
-  | { kind: 'failed'; failure: ProcessingFailure; detail?: string }
+  | { kind: 'failed'; failure: ProcessingFailure; detail?: string; service?: LlmErrorKind }
   | { kind: 'error'; error: unknown };
 
 /** Tiempos de ESTA ejecución (la velocidad se mide solo con lo que se hizo desde que empezó). */
@@ -117,11 +126,16 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
   const [progress, setProgress] = useState<ProcessingProgress | null>(null);
   const [timing, setTiming] = useState<Timing | null>(null);
   /** Se recuerdan aparte: cada aviso de progreso reemplaza al anterior y solo algunos traen estos datos. */
-  const [loadedModel, setLoadedModel] = useState<LoadedInfo | null>(null);
+  const [loadedModel, setLoadedModel] = useState<ReadyInfo | null>(null);
   const [resumed, setResumed] = useState<ProcessingProgress['resumed']>(undefined);
   const [language, setLanguage] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  /** El archivo que espera a que la persona acepte enviar su audio a Groq u OpenAI. */
+  const [awaitingConsent, setAwaitingConsent] = useState<{ file: File | null } | null>(null);
+  const { confirm: confirmAi, info: aiInfo, providerName: aiName, dialog: aiDialog } = useAiGate();
+  const service = remoteService(project.settings.engine);
+  const serviceName = service ? AI_PROVIDERS[service].name : '';
   const [copied, setCopied] = useState<'idle' | 'ok' | 'failed'>('idle');
 
   const controller = useRef<AbortController | null>(null);
@@ -182,6 +196,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
         const outcome = await processProject(project.id, file, {
           deps: realProcessingDeps,
           fallbackLanguage: locale,
+          ai: { confirm: confirmAi },
           signal: abort.signal,
           onProgress: (next) => {
             if (!current()) return;
@@ -201,11 +216,19 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
         });
         if (!current()) return;
         if (outcome.status === 'ok') {
-          void navigate(`/app/p/${project.id}`, { replace: true });
+          void navigate(`/app/p/${project.id}`, {
+            replace: true,
+            state: outcome.aiProblem ? { aiProblem: outcome.aiProblem } : null,
+          });
           return;
         }
         setSaved(await getProcessingState(project.id));
-        setPhase({ kind: 'failed', failure: outcome.reason, detail: outcome.detail });
+        setPhase({
+          kind: 'failed',
+          failure: outcome.reason,
+          detail: outcome.detail,
+          service: outcome.service,
+        });
       } catch (failure) {
         if (!current()) return;
         if (failure instanceof AbortedError) {
@@ -222,8 +245,36 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
         if (controller.current === abort) controller.current = null;
       }
     },
-    [locale, navigate, project.id],
+    [confirmAi, locale, navigate, project.id],
   );
+
+  /** Empieza, pero antes de que salga audio de este navegador por primera vez pide permiso. */
+  const beginId = useRef(0);
+  const begin = useCallback(
+    async (file: File | null) => {
+      const mine = ++beginId.current;
+      if (service) {
+        const { apiKeys, remoteAudioConfirmed } = await getSettings();
+        if (!mounted.current || beginId.current !== mine) return;
+        // Sin clave no se pregunta nada: al empezar se explica que falta.
+        if (apiKeys[service] && !remoteAudioConfirmed[service]) {
+          setAwaitingConsent({ file });
+          return;
+        }
+      }
+      await start(file);
+    },
+    [service, start],
+  );
+
+  async function acceptRemoteAudio() {
+    const waiting = awaitingConsent;
+    setAwaitingConsent(null);
+    if (!service || !waiting) return;
+    const { remoteAudioConfirmed } = await getSettings();
+    await saveSettings({ remoteAudioConfirmed: { ...remoteAudioConfirmed, [service]: true } });
+    await start(waiting.file);
+  }
 
   // Si se llega desde "Nuevo proyecto", empieza solo en cuanto el archivo está disponible.
   // Solo si el archivo llegó EN MEMORIA desde "Nuevo proyecto": el `state` del historial sobrevive a una recarga,
@@ -236,8 +287,8 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
   useEffect(() => {
     if (!autostart || autoStarted.current || file === null || phase.kind !== 'idle') return;
     autoStarted.current = true;
-    void start(file);
-  }, [autostart, file, phase.kind, start]);
+    void begin(file);
+  }, [autostart, file, phase.kind, begin]);
 
   const pause = () => {
     intent.current = 'pause';
@@ -267,7 +318,9 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
       phase.kind === 'error'
         ? phase.error
         : new Error(
-            phase.kind === 'failed' ? `${phase.failure} ${phase.detail ?? ''}` : 'sin error',
+            phase.kind === 'failed'
+              ? `${phase.failure} ${phase.service ?? ''} ${phase.detail ?? ''}`
+              : 'sin error',
           );
     setCopied((await copyText(buildErrorReport(error))) ? 'ok' : 'failed');
   }
@@ -311,7 +364,9 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
           </Link>
         </div>
         <h1 className={styles.title}>{t('processing.title')}</h1>
-        <p className="lead">{t('processing.intro')}</p>
+        <p className="lead">
+          {service ? t('processing.introRemote', { provider: serviceName }) : t('processing.intro')}
+        </p>
         <p className={`muted ${styles.file}`}>
           {t('processing.file')}: <span className="mono">{project.source.fileName}</span>
         </p>
@@ -327,6 +382,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
         <FailureNotice
           t={t}
           failure={phase.failure}
+          service={phase.service}
           detail={phase.detail}
           copied={copied}
           onCopy={() => void copyDetails()}
@@ -370,9 +426,14 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
             </p>
           ) : null}
           <ul className={styles.notes}>
-            <li>{t('processing.privacy')}</li>
+            <li>
+              {service
+                ? t('processing.privacyRemote', { provider: serviceName })
+                : t('processing.privacy')}
+            </li>
+            {project.settings.mode === 'ai' ? <li>{t('processing.privacyAi')}</li> : null}
             {model ? <li>{t('processing.modelNote', { size: modelSize })}</li> : null}
-            <li>{t('processing.howLong')}</li>
+            {service ? null : <li>{t('processing.howLong')}</li>}
             <li>{t('processing.keepOpen')}</li>
           </ul>
 
@@ -390,7 +451,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
               type="button"
               className="btn btn-primary btn-lg"
               disabled={!canStart}
-              onClick={() => void start(file)}
+              onClick={() => void begin(file)}
             >
               {startLabel}
             </button>
@@ -487,11 +548,13 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
             ) : null}
             {loadedModel ? (
               <p>
-                {loadedModel.device === 'webgpu'
-                  ? t('processing.device.gpu')
-                  : loadedModel.threads > 1
-                    ? t('processing.device.cpu', { threads: loadedModel.threads })
-                    : t('processing.device.cpuOne')}
+                {loadedModel.device === 'remote'
+                  ? t('processing.device.remote', { service: loadedModel.service })
+                  : loadedModel.device === 'webgpu'
+                    ? t('processing.device.gpu')
+                    : loadedModel.threads > 1
+                      ? t('processing.device.cpu', { threads: loadedModel.threads })
+                      : t('processing.device.cpuOne')}
               </p>
             ) : null}
             {language ? (
@@ -510,6 +573,12 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
                 time: formatDuration(timing ? (now - timing.startedAt) / 1000 : 0),
               })}
             </p>
+            {stage === 'score' && aiInfo ? <p>{aiInfo}</p> : null}
+            {progress?.waitSeconds ? (
+              <p role="status">
+                {t('ai.wait', { provider: aiName, seconds: progress.waitSeconds })}
+              </p>
+            ) : null}
             {stage === 'transcribe' ? <EtaLine t={t} remaining={remaining} /> : null}
           </div>
 
@@ -539,6 +608,15 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
         onConfirm={discard}
         onCancel={() => setConfirmDiscard(false)}
       />
+      <ConfirmDialog
+        open={awaitingConsent !== null}
+        title={t('processing.consent.title', { provider: serviceName })}
+        message={t('processing.consent.text', { provider: serviceName })}
+        confirmLabel={t('processing.consent.confirm')}
+        onConfirm={() => void acceptRemoteAudio()}
+        onCancel={() => setAwaitingConsent(null)}
+      />
+      {aiDialog}
     </div>
   );
 }
@@ -631,6 +709,7 @@ function FileSource({
 function FailureNotice({
   t,
   failure,
+  service,
   detail,
   copied,
   onCopy,
@@ -638,6 +717,7 @@ function FailureNotice({
 }: {
   t: TFunction;
   failure: ProcessingFailure;
+  service?: LlmErrorKind;
   detail?: string;
   copied: 'idle' | 'ok' | 'failed';
   onCopy: () => void;
@@ -646,12 +726,19 @@ function FailureNotice({
   return (
     <div className={`${styles.notice} ${styles.noticeError}`} role="alert">
       <h2>{t('processing.failed.title')}</h2>
-      <p>{t(`processing.failed.${failure}`)}</p>
+      {service ? (
+        <p>
+          <RichText text={t(`ai.error.${service}`)} />
+        </p>
+      ) : null}
+      <p>
+        <RichText text={t(`processing.failed.${failure}`)} />
+      </p>
       {failure === 'cannotDecode' && detail ? (
         <p className="muted">{t('processing.failed.codec', { codec: detail })}</p>
       ) : null}
       <div className={styles.actions}>
-        {failure === 'engineUnavailable' ? (
+        {failure === 'engineUnavailable' || failure === 'service' ? (
           <button type="button" className="btn btn-primary btn-sm" onClick={onLocal}>
             {t('processing.useLocal')}
           </button>

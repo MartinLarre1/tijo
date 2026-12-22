@@ -231,7 +231,7 @@ test.describe('pausar, reanudar y cancelar', () => {
 });
 
 test.describe('motor y errores', () => {
-  test('un motor remoto que aún no existe se explica y se puede cambiar a Whisper local', async ({
+  test('un motor remoto sin clave se explica y se puede cambiar a Whisper local', async ({
     page,
     context,
   }) => {
@@ -239,7 +239,7 @@ test.describe('motor y errores', () => {
     await analyze(page, SAMPLE_30S, 'Groq (envía el audio a Groq)');
 
     await expect(
-      page.getByText(/Este motor de transcripción \(Groq u OpenAI\) todavía no está disponible/),
+      page.getByText(/Para transcribir con Groq u OpenAI hace falta tu clave/),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Usar Whisper local' }).click();
     await page.getByRole('button', { name: /^(Reintentar|Empezar)$/ }).click();

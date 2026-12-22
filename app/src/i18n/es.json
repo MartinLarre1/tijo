@@ -576,7 +576,8 @@
       "groq": "Groq (envía el audio a Groq)",
       "openai": "OpenAI (envía el audio a OpenAI)",
       "remoteWarning": "Con este motor el audio sale de tu navegador y se envía al proveedor. Te pediremos confirmarlo antes de empezar.",
-      "download": "La primera vez se descarga el modelo ({size}) y queda guardado en tu navegador."
+      "download": "La primera vez se descarga el modelo ({size}) y queda guardado en tu navegador.",
+      "openaiNote": "OpenAI va a retirar este modelo (whisper-1) el 26 de febrero de 2027."
     },
     "mode": {
       "heuristic": "Sin IA: reglas locales (no sale nada de tu navegador)",
@@ -620,7 +621,9 @@
       "segmenting": "Buscando dónde empiezan y terminan las ideas",
       "scoring": "Puntuando cada fragmento",
       "selecting": "Eligiendo las mejores",
-      "done": "Listo"
+      "done": "Listo",
+      "asking": "Pidiendo ideas a la IA",
+      "ranking": "Comparando las ideas entre sí"
     },
     "cancelAnalysis": "Cancelar análisis",
     "cancelled": "Análisis cancelado. No se cambió nada: tus ideas y tu transcripción siguen como estaban.",
@@ -639,7 +642,10 @@
     "noTranscriptMediaText": "Tijo puede transcribir el audio con Whisper dentro de tu navegador: el video no sale de tu equipo. También puedes traer una transcripción en SRT o VTT.",
     "transcribe": "Transcribir con Whisper",
     "resumeTranscription": "Reanudar la transcripción",
-    "resumeInfo": "Hay trabajo guardado: {audio} de {total} bloques de audio y {transcribed} transcritos."
+    "resumeInfo": "Hay trabajo guardado: {audio} de {total} bloques de audio y {transcribed} transcritos.",
+    "useAi": "Buscar con IA",
+    "askAgain": "Volver a pedir a la IA",
+    "useRules": "Usar reglas locales"
   },
   "ideas": {
     "listLabel": "Ideas del video",
@@ -941,13 +947,19 @@
     },
     "keys": {
       "title": "Claves de API",
-      "privacy": "Las claves se guardan solo en este navegador y se usan únicamente para hablar con el proveedor que elijas. No las pegues en sitios públicos.",
+      "privacy": "Las claves se guardan solo en este navegador, sin cifrar: no las uses en un equipo compartido. Viajan directo de tu navegador al proveedor, nunca a un servidor de Tijo. Para buscar ideas se envía el texto de la transcripción; el audio solo se envía si eliges transcribir con Groq u OpenAI.",
       "label": "Clave de {provider}",
       "placeholder": "Pega tu clave",
       "clear": "Borrar claves",
       "cleared": "Claves borradas.",
       "help": "¿No tienes una? Mira la [ayuda](/ayuda).",
-      "soon": "La prueba de conexión de cada proveedor llega con la función de IA."
+      "model": "Modelo de {provider} para las ideas",
+      "test": "Probar conexión",
+      "testLabel": "Probar conexión con {provider}",
+      "testing": "Probando…",
+      "testOk": "{provider} respondió bien. Recuerda guardar los cambios.",
+      "testAuth": "El proveedor rechazó la clave. Revisa que la hayas copiado completa.",
+      "testModel": "Ese modelo no existe o tu cuenta no puede usarlo. Elige otro de la lista."
     },
     "defaults": {
       "title": "Duración por defecto de los Shorts"
@@ -1014,7 +1026,8 @@
     "device": {
       "gpu": "Transcribiendo con la tarjeta gráfica.",
       "cpu": "Transcribiendo con la CPU ({threads} hilos).",
-      "cpuOne": "Transcribiendo con la CPU (un solo hilo)."
+      "cpuOne": "Transcribiendo con la CPU (un solo hilo).",
+      "remote": "Transcribiendo con {service}. El audio se envía por partes."
     },
     "audioDone": "Audio transcrito: {done} de {total}",
     "elapsed": "Tiempo transcurrido: {time}",
@@ -1038,10 +1051,11 @@
       "codec": "Códec del audio: {codec}",
       "unreadable": "No se pudo leer el archivo. Puede estar dañado o ser de un formato que Tijo no entiende.",
       "wrongFile": "Este no es el archivo con el que se creó el proyecto (el tamaño es distinto). Elige el original.",
-      "engineUnavailable": "Este motor de transcripción (Groq u OpenAI) todavía no está disponible. Puedes usar Whisper local, que corre en tu navegador.",
+      "engineUnavailable": "Para transcribir con Groq u OpenAI hace falta tu clave. Guárdala en [Ajustes](/app/ajustes) o usa Whisper local, que corre en tu navegador.",
       "noSpeech": "No se oyó ninguna palabra. Si el video sí tiene voz, crea el proyecto otra vez eligiendo el idioma del audio.",
       "notMedia": "Este proyecto es solo una transcripción: no hay audio que procesar.",
-      "needsFile": "Para seguir hace falta el video otra vez: el audio todavía no estaba extraído por completo. Elígelo para continuar donde quedó."
+      "needsFile": "Para seguir hace falta el video otra vez: el audio todavía no estaba extraído por completo. Elígelo para continuar donde quedó.",
+      "service": "Lo que ya se transcribió quedó guardado: al reintentar sigue desde ahí. Si cambias a Whisper local, la transcripción empieza de nuevo."
     },
     "useLocal": "Usar Whisper local",
     "error": {
@@ -1052,6 +1066,43 @@
     "copied": "Detalles copiados.",
     "copyFailed": "No se pudo copiar. Selecciona el texto a mano.",
     "noFileNeeded": "No hace falta elegir el video otra vez: el audio ya está guardado en tu navegador y se sigue desde ahí.",
-    "language": "Idioma del audio: {language}"
+    "language": "Idioma del audio: {language}",
+    "introRemote": "Tijo lee el audio de tu video, lo envía a {provider} para transcribirlo y busca los mejores momentos para Shorts.",
+    "privacyRemote": "El video no sale de tu navegador, pero su audio sí: se envía a {provider} con tu clave.",
+    "privacyAi": "Al terminar, el texto de la transcripción se envía al proveedor de IA que elegiste para buscar ideas.",
+    "consent": {
+      "title": "¿Enviar el audio a {provider}?",
+      "text": "Para transcribir con {provider}, el audio de tu video sale de este navegador y va a sus servidores con tu clave. Se aplican sus condiciones y sus precios. Solo te lo preguntamos esta vez.",
+      "confirm": "Enviar el audio"
+    }
+  },
+  "ai": {
+    "sending": "Ideas con {provider} ({model}). Se envía solo el texto: unos {tokens} tokens. Peticiones: {requests}. Costo aproximado: {cost}.",
+    "lessThan": "menos de {cost}",
+    "wait": "{provider} pidió esperar {seconds} s por su límite de uso. Tijo sigue solo.",
+    "confirm": {
+      "title": "¿Pedir ideas a {provider}?",
+      "free": "Este proveedor tiene una capa gratuita: si la usas, puede no costarte nada.",
+      "send": "Enviar el texto",
+      "rules": "Usar reglas locales"
+    },
+    "fallback": "No se pudo usar la IA. {reason} Estas ideas salieron de las reglas locales.",
+    "partial": "La IA respondió solo una parte. {reason} Estas son las ideas que alcanzó a dar.",
+    "kept": "{reason} Tus ideas siguen como estaban.",
+    "error": {
+      "noKey": "Falta elegir un proveedor de IA y guardar su clave en [Ajustes](/app/ajustes).",
+      "auth": "El proveedor rechazó la clave. Revísala en [Ajustes](/app/ajustes).",
+      "permission": "Tu clave no tiene permiso para esto. Revisa los permisos en la página del proveedor.",
+      "billing": "Tu cuenta del proveedor no tiene saldo o cuota disponible.",
+      "rateLimit": "Llegaste al límite de uso del proveedor. Espera un rato y vuelve a intentarlo.",
+      "server": "El proveedor está saturado o tiene una falla. Prueba en unos minutos.",
+      "network": "No se pudo conectar con el proveedor. Revisa tu internet o si un bloqueador lo impide.",
+      "timeout": "El proveedor tardó demasiado en responder.",
+      "model": "Ese modelo no existe o tu cuenta no puede usarlo. Elige otro en [Ajustes](/app/ajustes).",
+      "tooLarge": "El envío no cabe en los límites de tu cuenta con ese proveedor.",
+      "refusal": "El modelo no quiso responder sobre este contenido.",
+      "invalid": "El modelo respondió algo que Tijo no pudo usar.",
+      "badRequest": "El proveedor no aceptó el pedido."
+    }
   }
 }

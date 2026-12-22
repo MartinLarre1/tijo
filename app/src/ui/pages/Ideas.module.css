@@ -130,6 +130,12 @@
   gap: 12px 24px;
 }
 
+.askButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .viewToggle {
   display: inline-flex;
   border: 1px solid var(--ink-muted);

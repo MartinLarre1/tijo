@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { AI_PROVIDERS } from '../../src/providers/models';
 import {
   headersForPath,
   matchesPattern,
@@ -85,13 +86,13 @@ describe('public/_headers (fuente única de cabeceras)', () => {
     expect(directives['worker-src']).toContain('blob:');
     expect(csp).not.toContain("'unsafe-inline'");
     expect(csp).not.toContain("'unsafe-eval'");
-    // Los únicos orígenes externos permitidos son los de los modelos de Whisper, y solo para conectarse.
-    // TODO(fase 7): se añadirán las APIs de IA (Groq, OpenAI, Gemini, Anthropic), verificadas.
+    // Los únicos orígenes externos son los modelos de Whisper y las APIs de IA, y solo para conectarse.
     expect(directives['connect-src']).toEqual([
       "'self'",
       'https://huggingface.co',
       'https://*.huggingface.co',
       'https://*.hf.co',
+      ...Object.values(AI_PROVIDERS).map((provider) => provider.origin),
     ]);
     for (const [name, values] of Object.entries(directives)) {
       if (name !== 'connect-src') expect(values.join(' '), name).not.toMatch(/https?:/);

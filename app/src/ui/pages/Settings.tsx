@@ -1,13 +1,8 @@
 import { useCallback, useState } from 'react';
 import { formatBytes } from '@/core/format';
-import {
-  IDEAS_PROVIDERS,
-  PROVIDERS,
-  clampLengths,
-  type ProviderId,
-  type Settings,
-} from '@/core/settings';
+import { IDEAS_PROVIDERS, PROVIDERS, clampLengths, type Settings } from '@/core/settings';
 import { TRANSCRIPTION_ENGINES } from '@/core/types';
+import { AI_PROVIDERS } from '@/providers/models';
 import { LOCALES, type Locale } from '@/i18n';
 import { useT } from '@/i18n/use-t';
 import {
@@ -18,6 +13,7 @@ import {
   saveSettings,
 } from '@/storage/db';
 import { ConfirmDialog } from '@/ui/components/Dialog';
+import { ProviderSettings } from '@/ui/components/ProviderSettings';
 import { RichText } from '@/ui/components/RichText';
 import { useAsync } from '@/ui/lib/use-async';
 import { usePageTitle } from '@/ui/lib/use-page-title';
@@ -25,13 +21,6 @@ import { usePreferences } from '@/ui/state/preferences';
 import { THEME_PREFERENCES } from '@/core/theme';
 import styles from './App.module.css';
 
-// Nombres propios de los proveedores: no se traducen.
-const PROVIDER_NAMES: Record<ProviderId, string> = {
-  anthropic: 'Anthropic',
-  openai: 'OpenAI',
-  gemini: 'Google Gemini',
-  groq: 'Groq',
-};
 const LOCALE_NAMES: Record<Locale, string> = { es: 'Español', en: 'English' };
 
 export function Component() {
@@ -171,6 +160,9 @@ export function Component() {
           {form.transcriptionEngine === 'groq' || form.transcriptionEngine === 'openai' ? (
             <p className="muted">{t('newProject.engine.remoteWarning')}</p>
           ) : null}
+          {form.transcriptionEngine === 'openai' ? (
+            <p className="muted">{t('newProject.engine.openaiNote')}</p>
+          ) : null}
         </section>
 
         <section className={styles.section} aria-labelledby="ideas-title">
@@ -193,7 +185,7 @@ export function Component() {
                 <option key={provider} value={provider}>
                   {provider === 'heuristic'
                     ? t('settings.ideas.heuristic')
-                    : PROVIDER_NAMES[provider]}
+                    : AI_PROVIDERS[provider].name}
                 </option>
               ))}
             </select>
@@ -206,28 +198,11 @@ export function Component() {
           </h2>
           <p className="muted">{t('settings.keys.privacy')}</p>
           {PROVIDERS.map((provider) => (
-            <div key={provider}>
-              <label className="field-label" htmlFor={`key-${provider}`}>
-                {t('settings.keys.label', { provider: PROVIDER_NAMES[provider] })}
-              </label>
-              <input
-                id={`key-${provider}`}
-                className="field"
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={t('settings.keys.placeholder')}
-                value={form.apiKeys[provider] ?? ''}
-                onChange={(event) =>
-                  update({ apiKeys: { ...form.apiKeys, [provider]: event.target.value } })
-                }
-              />
-            </div>
+            <ProviderSettings key={provider} provider={provider} form={form} onChange={update} />
           ))}
           <p className="muted">
             <RichText text={t('settings.keys.help')} />
           </p>
-          <p className="muted">{t('settings.keys.soon')}</p>
           <div>
             <button type="button" className="btn btn-secondary" onClick={() => void clearKeys()}>
               {t('settings.keys.clear')}

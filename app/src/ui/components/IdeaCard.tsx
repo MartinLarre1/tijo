@@ -79,7 +79,7 @@ export const IdeaCard = memo(function IdeaCard({
     return highlightParts(excerptFor(text, tokens), keywordsFor(text, lang, corpus), tokens);
   }, [words, lang, corpus, start, end, query]);
   // El gancho (primera frase) se muestra aparte solo cuando el título ya no lo repite: tras renombrar la idea,
-  // o cuando el título quedó recortado. Con una IA (Fase 7) los títulos y ganchos serán distintos.
+  // o cuando el título quedó recortado. Con IA, el título y el gancho son distintos.
   // Si la persona movió el recorte, el gancho original puede ya no ser la primera frase: no se muestra.
   const trimmed = isTrimmed(idea);
   const showHook = !trimmed && idea.hook.trim() !== '' && !sameText(idea.title, idea.hook);

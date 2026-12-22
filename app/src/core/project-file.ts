@@ -135,6 +135,7 @@ const ideaSchema = z.object({
   start: seconds,
   end: seconds,
   title: z.string().max(300),
+  suggestedTitle: z.string().max(300).optional(),
   hook: z.string().max(1000),
   why: z.array(z.string().max(500)).max(20),
   tags: z.array(z.string().max(60)).max(30),

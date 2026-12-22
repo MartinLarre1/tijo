@@ -15,6 +15,10 @@ export function formatBytes(bytes: number): string {
   return `${text} ${UNITS[unit] ?? 'B'}`;
 }
 
+/** Dólares en el formato del idioma: 0.05 -> "0,05 US$" o "$0.05". */
+export const formatUsd = (amount: number, locale: string): string =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(amount);
+
 /** 4324 -> "1 h 12 min", 90 -> "1 min", 45 -> "45 s". Redondea al segundo. */
 export function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));

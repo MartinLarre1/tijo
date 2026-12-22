@@ -8,7 +8,8 @@
 # `Access-Control-Allow-Origin` = el origen que pregunta, y los archivos grandes se redirigen a un CDN
 # (`us.aws.cdn.hf.co`, con `Access-Control-Allow-Origin: *`). Por eso connect-src admite *.huggingface.co y *.hf.co.
 # 'wasm-unsafe-eval' es lo único que deja compilar WebAssembly (ONNX Runtime) sin abrir 'unsafe-eval' para JS.
-# TODO(fase 7): añadir a connect-src las APIs de IA (Groq, OpenAI, Gemini, Anthropic), una vez verificadas.
+# Fase 7 (verificado el 2026-12-22 con curl): las cuatro APIs de IA aceptan llamadas directas del navegador (CORS), así
+# que la clave va de la persona al proveedor sin pasar por Netlify. Son los `origin` de src/providers/models.ts.
 # TODO(fase 8): ffmpeg.wasm puede pedir más (comprobarlo entonces; no se asume).
 #
 # Aislamiento entre orígenes (COOP + COEP require-corp): activa SharedArrayBuffer, que ONNX Runtime usa para
@@ -22,7 +23,7 @@
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.groq.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # Archivos con hash en el nombre: nunca cambian, caché de un año.
 /assets/*

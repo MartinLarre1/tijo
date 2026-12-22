@@ -259,7 +259,10 @@ describe('ayudas de generateIdeas', () => {
     expect(isUntouched(fresh({ status: 'selected' }))).toBe(false);
     expect(isUntouched(fresh({ status: 'discarded' }))).toBe(false);
     expect(isUntouched(fresh({ origin: 'manual' }))).toBe(false);
-    expect(isUntouched(fresh({ origin: 'ai' }))).toBe(false);
+    // Una idea de IA se compara con el título que propuso la IA, que no sale del gancho.
+    const ai = fresh({ origin: 'ai', title: 'Título de la IA', suggestedTitle: 'Título de la IA' });
+    expect(isUntouched(ai)).toBe(true);
+    expect(isUntouched({ ...ai, title: 'Lo renombré yo' })).toBe(false);
     expect(isUntouched(fresh({ title: 'Lo renombré yo' }))).toBe(false);
     expect(
       isUntouched(

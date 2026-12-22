@@ -1,5 +1,5 @@
-// Analizar un proyecto: interpretar la transcripción y generar ideas. Hoy solo hay el proveedor por reglas;
-// la IA llega en la Fase 7.
+// Analizar un proyecto: interpretar la transcripción y generar ideas, con reglas locales o con la IA que eligió la
+// persona (si la IA falla, ver `generateFresh`).
 //
 // Regla de oro: **un análisis se confirma de una sola vez al final** (`commitIdeas`, una transacción). Hasta
 // entonces no se ha escrito nada, así cancelar o fallar deja el proyecto exactamente como estaba. Y al
@@ -11,15 +11,20 @@ import { clipRange } from '@/core/clip';
 import { isUntouched, targetCount } from '@/core/ideas';
 import { overlapRatio } from '@/core/segment';
 import { parseTranscript, type ParseWarning } from '@/core/transcript-parse';
-import type { Idea, ProjectSettings, RawTranscript, Transcript } from '@/core/types';
+import type { Idea, IdeasMode, ProjectSettings, RawTranscript, Transcript } from '@/core/types';
 import { getLimits } from '@/plans/limits';
+import { createAiIdeas, estimateAi, type AiEstimate } from '@/providers/ideas/ai';
 import { HeuristicIdeas } from '@/providers/ideas/heuristic';
-import type { IdeaProgress } from '@/providers/ideas/types';
+import type { IdeaProgress, IdeaRequest } from '@/providers/ideas/types';
+import { createLlmClient, type CreateLlmClient } from '@/providers/llm';
+import { LlmError, type LlmErrorKind } from '@/providers/llm/errors';
+import { AI_PROVIDERS, aiTarget, type AiTarget } from '@/providers/models';
 import {
   NotFoundError,
   commitIdeas,
   getEnergyTrack,
   getProject,
+  getSettings,
   getStoredTranscript,
   listIdeas,
 } from './db';
@@ -52,10 +57,24 @@ export type AnalysisMode =
   /** Conserva TODAS las ideas y añade más. */
   | 'more';
 
+/** Qué hacer antes de enviar el texto a la IA: enviarlo, usar las reglas locales esta vez, o no hacer nada. */
+export type AiDecision = 'ai' | 'rules' | 'cancel';
+
+export type AiOptions = {
+  /** Se llama SIEMPRE antes de enviar nada, con el costo aproximado, para mostrarlo o pedir confirmación. */
+  confirm: (estimate: AiEstimate, target: AiTarget) => AiDecision | Promise<AiDecision>;
+  /** Solo para las pruebas. */
+  createClient?: CreateLlmClient;
+};
+
 export type AnalysisOptions = {
   mode: AnalysisMode;
   /** 0-4, solo para `replace`. */
   sensitivityLevel?: number;
+  /** Cambia el modo del proyecto (reglas o IA). Se guarda junto con las ideas: si se cancela o falla, no cambia. */
+  ideasMode?: IdeasMode;
+  /** Hace falta si el proyecto usa IA. Sin esto no se envía nada. */
+  ai?: AiOptions;
   /**
    * Reemplaza la transcripción del proyecto. Las ideas anteriores se descartan **todas** (eran de otro texto),
    * y todo se guarda al terminar: si se cancela, no cambia nada.
@@ -65,9 +84,65 @@ export type AnalysisOptions = {
   onProgress?: (progress: IdeaProgress) => void;
 };
 
+/** La IA no respondió (se usaron las reglas) o respondió solo una parte. */
+export type AiProblem = { kind: 'fallback' | 'partial'; error: LlmErrorKind };
+
 export type AnalysisOutcome =
-  | { status: 'ok'; ideas: Idea[]; added: number }
+  | { status: 'ok'; ideas: Idea[]; added: number; aiProblem?: AiProblem }
   | { status: 'noTranscript' | 'noTimings' | 'empty' | 'noCues' };
+
+const cancelled = () => new DOMException('Análisis cancelado', 'AbortError');
+
+/** Espera una promesa que no sabe de cancelaciones (un diálogo abierto) sin quedarse colgada si se cancela. */
+function orAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(cancelled());
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(cancelled());
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
+type Fresh = { ideas: Idea[]; aiProblem?: AiProblem; declined?: boolean };
+
+/**
+ * Las ideas nuevas, con IA si el proyecto la usa. Si la IA falla se usan las reglas y se avisa, SALVO que eso fuera a
+ * reemplazar ideas que ya están (`mayFallBack` false): ahí se lanza el error y todo queda como estaba.
+ */
+async function generateFresh(
+  request: IdeaRequest,
+  ai: AiOptions | undefined,
+  mayFallBack: boolean,
+): Promise<Fresh> {
+  if (request.settings.mode !== 'ai') return { ideas: await HeuristicIdeas.generate(request) };
+  try {
+    const target = ai ? aiTarget(await getSettings()) : null;
+    if (!ai || !target) throw new LlmError('noKey');
+    const decision = await orAbort(
+      Promise.resolve(ai.confirm(estimateAi(request, target), target)),
+      request.signal,
+    );
+    if (decision === 'cancel') throw cancelled();
+    if (decision === 'rules')
+      return { ideas: await HeuristicIdeas.generate(request), declined: true };
+    let aiProblem: AiProblem | undefined;
+    const provider = createAiIdeas({
+      client: (ai.createClient ?? createLlmClient)(target),
+      blockMinutes: AI_PROVIDERS[target.provider].blockMinutes,
+      onPartial: (error) => {
+        aiProblem = { kind: 'partial', error: error.kind };
+      },
+    });
+    return { ideas: await provider.generate(request), aiProblem };
+  } catch (error) {
+    if (!(error instanceof LlmError) || !mayFallBack) throw error;
+    return {
+      ideas: await HeuristicIdeas.generate(request),
+      aiProblem: { kind: 'fallback', error: error.kind },
+    };
+  }
+}
 
 export async function runAnalysis(
   projectId: string,
@@ -95,7 +170,10 @@ export async function runAnalysis(
   const existing = replacing ? [] : await listIdeas(projectId);
   const keep =
     options.mode === 'more' || replacing ? existing : existing.filter((idea) => !isUntouched(idea));
-  const settings: ProjectSettings = project.settings;
+  const settings: ProjectSettings = {
+    ...project.settings,
+    mode: options.ideasMode ?? project.settings.mode,
+  };
   const { maxIdeasPerProject } = getLimits();
   const room = Math.max(0, maxIdeasPerProject - keep.length);
 
@@ -117,23 +195,27 @@ export async function runAnalysis(
   const track = await getEnergyTrack(projectId);
   const energy = track ? (makeEnergyScorer(track) ?? undefined) : undefined;
 
-  const fresh =
+  const fresh: Fresh =
     wanted > 0 && room > 0
-      ? await HeuristicIdeas.generate({
-          projectId,
-          transcript,
-          settings,
-          keep,
-          count: Math.min(wanted, room),
-          sensitivityLevel: 2, // la sensibilidad ya está aplicada en `wanted`
-          maxIdeas: room,
-          energy,
-          signal: options.signal,
-          onProgress: options.onProgress,
-        })
-      : [];
+      ? await generateFresh(
+          {
+            projectId,
+            transcript,
+            settings,
+            keep,
+            count: Math.min(wanted, room),
+            sensitivityLevel: 2, // la sensibilidad ya está aplicada en `wanted`
+            maxIdeas: room,
+            energy,
+            signal: options.signal,
+            onProgress: options.onProgress,
+          },
+          options.ai,
+          existing.length === 0 || options.mode === 'more',
+        )
+      : { ideas: [] };
 
-  if (options.signal?.aborted) throw new DOMException('Análisis cancelado', 'AbortError');
+  if (options.signal?.aborted) throw cancelled();
 
   const keptIds = new Set(keep.map((idea) => idea.id));
   const { ideas, added } = await commitIdeas(projectId, {
@@ -147,7 +229,7 @@ export async function runAnalysis(
           ? current
           : current.filter((idea) => keptIds.has(idea.id) || !isUntouched(idea));
       const accepted: Idea[] = [];
-      for (const idea of fresh) {
+      for (const idea of fresh.ideas) {
         if (retained.length + accepted.length >= maxIdeasPerProject) break;
         const clashes = [...retained, ...accepted].some(
           (other) => overlapRatio(idea, clipRange(other)) > 0.5,
@@ -171,8 +253,14 @@ export async function runAnalysis(
         toSave && current.source.kind === 'transcript'
           ? { ...current.source, duration: toSave.parsed.duration }
           : current.source;
-      return { stage, source };
+      const mode = fresh.declined ? current.settings.mode : settings.mode;
+      return { stage, source, settings: { ...current.settings, mode } };
     },
   });
-  return { status: 'ok', ideas, added };
+  return {
+    status: 'ok',
+    ideas,
+    added,
+    ...(fresh.aiProblem ? { aiProblem: fresh.aiProblem } : {}),
+  };
 }

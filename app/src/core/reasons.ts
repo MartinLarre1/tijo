@@ -1,6 +1,6 @@
 // Razones y etiquetas de las ideas generadas por reglas. Se guardan como CÓDIGOS con prefijo "@" y la
 // interfaz los traduce (`reasons.hook.question`, `tags.question`...). Un texto sin "@" es texto libre
-// (por ejemplo, el que escriba un modelo de IA en la Fase 7) y se muestra tal cual.
+// (por ejemplo, el que escriba un modelo de IA) y se muestra tal cual.
 
 export const CODE_PREFIX = '@';
 

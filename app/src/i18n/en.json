@@ -576,7 +576,8 @@
       "groq": "Groq (sends the audio to Groq)",
       "openai": "OpenAI (sends the audio to OpenAI)",
       "remoteWarning": "With this engine the audio leaves your browser and is sent to the provider. We will ask you to confirm before starting.",
-      "download": "The first time, the model ({size}) is downloaded and saved in your browser."
+      "download": "The first time, the model ({size}) is downloaded and saved in your browser.",
+      "openaiNote": "OpenAI will retire this model (whisper-1) on February 26, 2027."
     },
     "mode": {
       "heuristic": "No AI: local rules (nothing leaves your browser)",
@@ -620,7 +621,9 @@
       "segmenting": "Finding where ideas start and end",
       "scoring": "Scoring each fragment",
       "selecting": "Picking the best ones",
-      "done": "Done"
+      "done": "Done",
+      "asking": "Asking the AI for ideas",
+      "ranking": "Comparing the ideas with each other"
     },
     "cancelAnalysis": "Cancel analysis",
     "cancelled": "Analysis cancelled. Nothing was changed: your ideas and your transcript are as they were.",
@@ -639,7 +642,10 @@
     "noTranscriptMediaText": "Tijo can transcribe the audio with Whisper inside your browser: the video never leaves your computer. You can also bring a transcript in SRT or VTT.",
     "transcribe": "Transcribe with Whisper",
     "resumeTranscription": "Resume the transcription",
-    "resumeInfo": "There is saved work: {audio} of {total} audio blocks and {transcribed} transcribed."
+    "resumeInfo": "There is saved work: {audio} of {total} audio blocks and {transcribed} transcribed.",
+    "useAi": "Find ideas with AI",
+    "askAgain": "Ask the AI again",
+    "useRules": "Use local rules"
   },
   "ideas": {
     "listLabel": "Video ideas",
@@ -941,13 +947,19 @@
     },
     "keys": {
       "title": "API keys",
-      "privacy": "Keys are saved only in this browser and used only to talk to the provider you choose. Do not paste them on public sites.",
+      "privacy": "Keys are stored only in this browser, unencrypted: do not use them on a shared computer. They go straight from your browser to the provider, never to a Tijo server. To find ideas, the transcript text is sent; the audio is only sent if you choose to transcribe with Groq or OpenAI.",
       "label": "{provider} key",
       "placeholder": "Paste your key",
       "clear": "Delete keys",
       "cleared": "Keys deleted.",
       "help": "Do not have one? See the [help page](/ayuda).",
-      "soon": "Each provider's connection test arrives with the AI feature."
+      "model": "{provider} model for ideas",
+      "test": "Test connection",
+      "testLabel": "Test connection with {provider}",
+      "testing": "Testing…",
+      "testOk": "{provider} answered correctly. Remember to save your changes.",
+      "testAuth": "The provider rejected the key. Check that you copied all of it.",
+      "testModel": "That model does not exist or your account cannot use it. Choose another from the list."
     },
     "defaults": {
       "title": "Default Shorts length"
@@ -1014,7 +1026,8 @@
     "device": {
       "gpu": "Transcribing with the graphics card.",
       "cpu": "Transcribing with the CPU ({threads} threads).",
-      "cpuOne": "Transcribing with the CPU (a single thread)."
+      "cpuOne": "Transcribing with the CPU (a single thread).",
+      "remote": "Transcribing with {service}. The audio is sent in parts."
     },
     "audioDone": "Audio transcribed: {done} of {total}",
     "elapsed": "Time elapsed: {time}",
@@ -1038,10 +1051,11 @@
       "codec": "Audio codec: {codec}",
       "unreadable": "The file could not be read. It may be damaged or in a format Tijo does not understand.",
       "wrongFile": "This is not the file the project was created with (the size is different). Choose the original.",
-      "engineUnavailable": "This transcription engine (Groq or OpenAI) is not available yet. You can use local Whisper, which runs in your browser.",
+      "engineUnavailable": "Transcribing with Groq or OpenAI needs your key. Save it in [Settings](/app/ajustes) or use local Whisper, which runs in your browser.",
       "noSpeech": "No words were heard. If the video does have speech, create the project again and choose the audio language.",
       "notMedia": "This project is only a transcript: there is no audio to process.",
-      "needsFile": "The video is needed again to continue: the audio was not fully extracted yet. Choose it to continue where it stopped."
+      "needsFile": "The video is needed again to continue: the audio was not fully extracted yet. Choose it to continue where it stopped.",
+      "service": "What was already transcribed is saved: retrying continues from there. If you switch to local Whisper, transcription starts over."
     },
     "useLocal": "Use local Whisper",
     "error": {
@@ -1052,6 +1066,43 @@
     "copied": "Details copied.",
     "copyFailed": "Could not copy. Select the text by hand.",
     "noFileNeeded": "You do not need to choose the video again: the audio is already saved in your browser and it continues from there.",
-    "language": "Audio language: {language}"
+    "language": "Audio language: {language}",
+    "introRemote": "Tijo reads the audio of your video, sends it to {provider} to transcribe it, and finds the best moments for Shorts.",
+    "privacyRemote": "The video does not leave your browser, but its audio does: it is sent to {provider} with your key.",
+    "privacyAi": "When it finishes, the transcript text is sent to the AI provider you chose to find ideas.",
+    "consent": {
+      "title": "Send the audio to {provider}?",
+      "text": "To transcribe with {provider}, the audio of your video leaves this browser and goes to their servers with your key. Their terms and prices apply. We only ask this once.",
+      "confirm": "Send the audio"
+    }
+  },
+  "ai": {
+    "sending": "Ideas from {provider} ({model}). Only the text is sent: about {tokens} tokens. Requests: {requests}. Approximate cost: {cost}.",
+    "lessThan": "less than {cost}",
+    "wait": "{provider} asked to wait {seconds} s because of its usage limit. Tijo will continue on its own.",
+    "confirm": {
+      "title": "Ask {provider} for ideas?",
+      "free": "This provider has a free tier: if you are on it, this may cost you nothing.",
+      "send": "Send the text",
+      "rules": "Use local rules"
+    },
+    "fallback": "The AI could not be used. {reason} These ideas come from the local rules.",
+    "partial": "The AI only answered in part. {reason} These are the ideas it managed to give.",
+    "kept": "{reason} Your ideas are unchanged.",
+    "error": {
+      "noKey": "Choose an AI provider and save its key in [Settings](/app/ajustes).",
+      "auth": "The provider rejected the key. Check it in [Settings](/app/ajustes).",
+      "permission": "Your key is not allowed to do this. Check its permissions on the provider’s site.",
+      "billing": "Your provider account has no credit or quota available.",
+      "rateLimit": "You reached the provider’s usage limit. Wait a while and try again.",
+      "server": "The provider is overloaded or failing. Try again in a few minutes.",
+      "network": "Could not connect to the provider. Check your internet or whether a blocker is stopping it.",
+      "timeout": "The provider took too long to answer.",
+      "model": "That model does not exist or your account cannot use it. Choose another in [Settings](/app/ajustes).",
+      "tooLarge": "The request does not fit your account’s limits with that provider.",
+      "refusal": "The model declined to answer about this content.",
+      "invalid": "The model answered something Tijo could not use.",
+      "badRequest": "The provider did not accept the request."
+    }
   }
 }

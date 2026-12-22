@@ -21,13 +21,14 @@ import type { ProcessingStage } from '@/core/processing-stages';
 import { buildTranscript, cleanWords, mergeBlocks, type TimedWord } from '@/core/transcript-merge';
 import type { TranscriptionEngine } from '@/core/types';
 import { wordsInCore } from '@/core/whisper-windows';
-import type { LoadedInfo } from '@/providers/transcription/protocol';
+import { LlmError, type LlmErrorKind } from '@/providers/llm/errors';
 import {
   AbortedError,
   type DownloadProgress,
+  type ReadyInfo,
   type TranscriptionProvider,
 } from '@/providers/transcription/types';
-import { runAnalysis } from './analysis';
+import { runAnalysis, type AiOptions, type AiProblem } from './analysis';
 import {
   NotFoundError,
   clearAsrBlocks,
@@ -53,7 +54,9 @@ export type ProcessingProgress = {
   /** Mientras se descarga el modelo (solo la primera vez). */
   download?: DownloadProgress;
   /** Cómo quedó cargado el modelo (CPU/GPU, hilos). */
-  model?: LoadedInfo;
+  model?: ReadyInfo;
+  /** La IA de ideas pidió esperar estos segundos antes de seguir. */
+  waitSeconds?: number;
   /** Idioma con el que se transcribe (el elegido o el detectado). */
   language?: string;
   /** Si se retomó trabajo anterior: cuánto ya estaba hecho. */
@@ -64,8 +67,10 @@ export type ProcessingFailure =
   | AudioFailure
   /** El archivo elegido no es el del proyecto (distinto tamaño). */
   | 'wrongFile'
-  /** El motor elegido (Groq, OpenAI) todavía no está disponible. */
+  /** El motor elegido (Groq, OpenAI) no se puede usar: falta la clave. */
   | 'engineUnavailable'
+  /** El servicio de transcripción (Groq, OpenAI) falló: `service` dice cómo. */
+  | 'service'
   /** Se transcribió, pero no se oyó ninguna palabra. */
   | 'noSpeech'
   /** El proyecto no tiene un video o audio que procesar (es solo una transcripción). */
@@ -74,12 +79,15 @@ export type ProcessingFailure =
   | 'needsFile';
 
 export type ProcessingOutcome =
-  | { status: 'ok'; ideas: number; words: number }
-  | { status: 'failed'; reason: ProcessingFailure; detail?: string };
+  | { status: 'ok'; ideas: number; words: number; aiProblem?: AiProblem }
+  | { status: 'failed'; reason: ProcessingFailure; detail?: string; service?: LlmErrorKind };
 
 export type ProcessingDeps = {
   openMedia: (file: Blob) => Promise<OpenedMedia>;
-  createProvider: (engine: TranscriptionEngine) => TranscriptionProvider | null;
+  /** null si ese motor no se puede usar (falta la clave). */
+  createProvider: (
+    engine: TranscriptionEngine,
+  ) => TranscriptionProvider | null | Promise<TranscriptionProvider | null>;
   now?: () => Date;
 };
 
@@ -90,6 +98,8 @@ export type ProcessingOptions = {
    * casi todo música). El motor local NO detecta solo: sin idioma asume inglés.
    */
   fallbackLanguage: string;
+  /** Si el proyecto busca ideas con IA (ver `AnalysisOptions.ai`). */
+  ai?: AiOptions;
   signal: AbortSignal;
   onProgress?: (progress: ProcessingProgress) => void;
 };
@@ -141,7 +151,7 @@ export async function processProject(
   const project = await getProject(projectId);
   if (!project) throw new NotFoundError(projectId);
   if (project.source.kind === 'transcript') return { status: 'failed', reason: 'notMedia' };
-  const provider = deps.createProvider(project.settings.engine);
+  const provider = await deps.createProvider(project.settings.engine);
   if (!provider) return { status: 'failed', reason: 'engineUnavailable' };
   if (file && project.source.size > 0 && file.size !== project.source.size) {
     return { status: 'failed', reason: 'wrongFile' };
@@ -424,6 +434,7 @@ export async function processProject(
     const analysis = await runAnalysis(projectId, {
       mode: 'replace',
       replaceTranscript: { parsed: transcript },
+      ai: options.ai,
       signal,
       onProgress: (progress) => {
         if (progress.stage === 'segmenting') {
@@ -432,6 +443,7 @@ export async function processProject(
           emit({
             stage: 'score',
             fraction: Math.min(1, Math.max(0, (progress.fraction - 0.1) / 0.9)),
+            waitSeconds: progress.waitSeconds,
           });
         }
       },
@@ -439,10 +451,19 @@ export async function processProject(
     if (analysis.status !== 'ok') return { status: 'failed', reason: 'noSpeech' };
 
     emit({ stage: 'done', fraction: 1 });
-    return { status: 'ok', ideas: analysis.ideas.length, words: words.length };
+    return {
+      status: 'ok',
+      ideas: analysis.ideas.length,
+      words: words.length,
+      ...(analysis.aiProblem ? { aiProblem: analysis.aiProblem } : {}),
+    };
   } catch (error) {
     // Cancelar (o salir de la pantalla) cuenta igual aunque el error venga de un worker o de otra capa.
     if (signal.aborted || isAbort(error)) throw new AbortedError();
+    // Los bloques ya transcritos quedan guardados: al reintentar no se vuelven a enviar.
+    if (error instanceof LlmError) {
+      return { status: 'failed', reason: 'service', service: error.kind, detail: error.detail };
+    }
     throw error;
   } finally {
     media?.close();

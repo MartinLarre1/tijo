@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { clipRange } from '@/core/clip';
 import { formatDuration } from '@/core/format';
 import { newId } from '@/core/id';
@@ -26,12 +26,14 @@ import {
 } from '@/core/idea-filters';
 import { DEFAULT_SENSITIVITY_LEVEL, SENSITIVITY_LEVELS, resolveLanguage } from '@/core/ideas';
 import { flattenWords } from '@/core/sentences';
-import type { Idea, Project, Transcript } from '@/core/types';
+import type { Idea, IdeasMode, Project, Transcript } from '@/core/types';
 import { useT } from '@/i18n/use-t';
 import type { IdeaProgress } from '@/providers/ideas/types';
+import { LlmError } from '@/providers/llm/errors';
 import {
   prepareTranscript,
   runAnalysis,
+  type AiProblem,
   type AnalysisMode,
   type PreparedTranscript,
 } from '@/storage/analysis';
@@ -45,11 +47,14 @@ import {
 } from '@/storage/db';
 import { getProcessingState, type ProcessingState } from '@/storage/processing';
 import { DownloadIcon, GridIcon, KeyboardIcon, ListIcon, PlusIcon } from '@/ui/components/icons';
+import { useAiGate } from '@/ui/components/AiGate';
 import { IdeaCard } from '@/ui/components/IdeaCard';
 import { PromptDialog } from '@/ui/components/Dialog';
+import { RichText } from '@/ui/components/RichText';
 import { ShortcutsDialog } from '@/ui/components/ShortcutsDialog';
 import { TranscriptImport, type TranscriptSubmit } from '@/ui/components/TranscriptImport';
 import { VideoPanel, type VideoPanelHandle } from '@/ui/components/VideoPanel';
+import { aiProblemText } from '@/ui/lib/ai-messages';
 import { tagLabel } from '@/ui/lib/idea-labels';
 import { useAsync } from '@/ui/lib/use-async';
 import { usePageTitle } from '@/ui/lib/use-page-title';
@@ -65,9 +70,9 @@ type Loaded = {
   processing: ProcessingState;
 };
 
-type Analysis =
-  { kind: 'idle' } | { kind: 'running'; fraction: number; stage: IdeaProgress['stage'] };
-type Message = { kind: 'ok' | 'error'; text: string };
+type Analysis = { kind: 'idle' } | ({ kind: 'running' } & IdeaProgress);
+/** `rich`: el texto lleva enlaces (solo textos de i18n, nunca algo escrito por la persona). */
+type Message = { kind: 'ok' | 'error'; text: string; rich?: boolean };
 type View = 'list' | 'grid';
 
 const SENSITIVITY_APPLY_DELAY_MS = 450;
@@ -136,7 +141,19 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
   const [view, setView] = useState<View>('list');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [level, setLevel] = useState(DEFAULT_SENSITIVITY_LEVEL);
-  const [message, setMessage] = useState<Message | null>(null);
+  const usesAi = project.settings.mode === 'ai';
+  // Si la IA falló durante el procesamiento, esa pantalla lo cuenta al llegar aquí.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const arrivedWith = (location.state as { aiProblem?: AiProblem } | null)?.aiProblem;
+  const [message, setMessage] = useState<Message | null>(() =>
+    arrivedWith ? { kind: 'error', text: aiProblemText(t, arrivedWith), rich: true } : null,
+  );
+  useEffect(() => {
+    // El aviso ya se mostró: que no reaparezca al recargar.
+    if (arrivedWith) void navigate('.', { replace: true, state: null });
+  }, [arrivedWith, navigate]);
+  const { confirm: confirmAi, info: aiInfo, providerName: aiName, dialog: aiDialog } = useAiGate();
   const [analysis, setAnalysis] = useState<Analysis>({ kind: 'idle' });
   const [importOpen, setImportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -171,7 +188,11 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
   const execute = useCallback(
     async (
       mode: AnalysisMode,
-      options: { level?: number; replace?: { transcript: PreparedTranscript; note: string } } = {},
+      options: {
+        level?: number;
+        ideasMode?: IdeasMode;
+        replace?: { transcript: PreparedTranscript; note: string };
+      } = {},
     ) => {
       if (controller.current) return;
       const abort = new AbortController();
@@ -184,13 +205,24 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
           mode,
           sensitivityLevel: options.level,
           replaceTranscript: options.replace?.transcript,
+          ideasMode: options.ideasMode,
+          ai: {
+            // Rehacer las ideas con el deslizador o con un botón vuelve a costar: ahí se pregunta siempre.
+            confirm: (estimate, target) =>
+              confirmAi(
+                estimate,
+                target,
+                options.level !== undefined || options.ideasMode !== undefined,
+              ),
+          },
           signal: abort.signal,
-          onProgress: (progress) =>
-            setAnalysis({ kind: 'running', fraction: progress.fraction, stage: progress.stage }),
+          onProgress: (progress) => setAnalysis({ kind: 'running', ...progress }),
         });
         if (outcome.status !== 'ok') {
           const code = outcome.status === 'noTranscript' ? 'empty' : outcome.status;
           setMessage({ kind: 'error', text: t(`transcriptImport.error.${code}`) });
+        } else if (outcome.aiProblem) {
+          setMessage({ kind: 'error', text: aiProblemText(t, outcome.aiProblem), rich: true });
         } else if (options.replace) {
           setMessage({ kind: 'ok', text: options.replace.note });
         } else if (mode === 'more') {
@@ -203,7 +235,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
                   ? t('projectView.moreAddedOne')
                   : t('projectView.moreAddedMany', { n: outcome.added }),
           });
-        } else if (options.level !== undefined) {
+        } else if (options.level !== undefined || options.ideasMode !== undefined) {
           setMessage({ kind: 'ok', text: t('projectView.refreshed') });
         }
       } catch (failure) {
@@ -211,12 +243,18 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
         setMessage(
           cancelled
             ? { kind: 'ok', text: t('projectView.cancelled') }
-            : {
-                kind: 'error',
-                text: t('projectView.failed', {
-                  details: failure instanceof Error ? failure.message : String(failure),
-                }),
-              },
+            : failure instanceof LlmError
+              ? {
+                  kind: 'error',
+                  text: t('ai.kept', { reason: t(`ai.error.${failure.kind}`) }),
+                  rich: true,
+                }
+              : {
+                  kind: 'error',
+                  text: t('projectView.failed', {
+                    details: failure instanceof Error ? failure.message : String(failure),
+                  }),
+                },
         );
       } finally {
         controller.current = null;
@@ -224,7 +262,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
         reload();
       }
     },
-    [project.id, reload, t],
+    [confirmAi, project.id, reload, t],
   );
 
   // Un proyecto creado con el texto pegado trae la transcripción sin interpretar: se analiza al abrirlo (una vez).
@@ -439,7 +477,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
           className={`${styles.status} ${message.kind === 'error' ? styles.statusError : ''}`}
           role={message.kind === 'error' ? 'alert' : 'status'}
         >
-          {message.text}
+          {message.rich ? <RichText text={message.text} /> : message.text}
         </p>
       ) : null}
 
@@ -454,6 +492,14 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
                 {t('projectView.analyzingTitle')}
               </h2>
               <p>{t(`projectView.stage.${analysis.stage}`)}</p>
+              {aiInfo && (analysis.stage === 'asking' || analysis.stage === 'ranking') ? (
+                <p className="muted">{aiInfo}</p>
+              ) : null}
+              {analysis.waitSeconds ? (
+                <p role="status">
+                  {t('ai.wait', { provider: aiName, seconds: analysis.waitSeconds })}
+                </p>
+              ) : null}
               <progress
                 max={100}
                 value={Math.round(analysis.fraction * 100)}
@@ -619,14 +665,34 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
                     <GridIcon size={16} /> {t('ideas.view.grid')}
                   </button>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={running || !hasTranscript}
-                  onClick={() => void execute('more')}
-                >
-                  <PlusIcon size={16} /> {t('ideas.more')}
-                </button>
+                <div className={styles.askButtons}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={running || !hasTranscript}
+                    onClick={() => void execute('more')}
+                  >
+                    <PlusIcon size={16} /> {t('ideas.more')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={running || !hasTranscript}
+                    onClick={() => void execute('replace', { level, ideasMode: 'ai' })}
+                  >
+                    {usesAi ? t('projectView.askAgain') : t('projectView.useAi')}
+                  </button>
+                  {usesAi ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={running || !hasTranscript}
+                      onClick={() => void execute('replace', { level, ideasMode: 'heuristic' })}
+                    >
+                      {t('projectView.useRules')}
+                    </button>
+                  ) : null}
+                </div>
                 <div className={styles.sensitivity}>
                   <label className="field-label" htmlFor="sensitivity">
                     {t('ideas.sensitivity.label')}
@@ -737,6 +803,7 @@ function IdeasScreen({ data, reload }: { data: Loaded; reload: () => void }) {
           importTranscript(submitted);
         }}
       />
+      {aiDialog}
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <PromptDialog
         open={renameTarget !== null}

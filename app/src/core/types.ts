@@ -158,6 +158,8 @@ export type Idea = {
   start: number;
   end: number;
   title: string;
+  /** Título que propuso la IA: sirve para saber si la persona lo cambió (ver `isUntouched`). */
+  suggestedTitle?: string;
   hook: string;
   why: string[];
   tags: string[];

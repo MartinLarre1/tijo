@@ -20,6 +20,7 @@ import {
 } from '@/core/types';
 import { useT, type TFunction } from '@/i18n/use-t';
 import { getLimits } from '@/plans/limits';
+import { aiTarget } from '@/providers/models';
 import { WHISPER_MODELS, modelForEngine } from '@/providers/transcription/models';
 import { LimitError, createProject, getSettings } from '@/storage/db';
 import { AlertIcon } from '@/ui/components/icons';
@@ -236,9 +237,7 @@ export function Component() {
     }
   }
 
-  const hasAiKey = settings
-    ? settings.ideasProvider !== 'heuristic' && Boolean(settings.apiKeys[settings.ideasProvider])
-    : false;
+  const hasAiKey = settings ? aiTarget(settings) !== null : false;
   const remoteEngine = form.engine === 'groq' || form.engine === 'openai';
   const localModel = modelForEngine(form.engine);
 
@@ -435,6 +434,9 @@ export function Component() {
           </div>
         </div>
         {remoteEngine ? <p className="muted">{t('newProject.engine.remoteWarning')}</p> : null}
+        {form.engine === 'openai' ? (
+          <p className="muted">{t('newProject.engine.openaiNote')}</p>
+        ) : null}
         {localModel ? (
           <p className="muted">
             {t('newProject.engine.download', {

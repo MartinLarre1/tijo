@@ -21,7 +21,7 @@ import {
   selectNonOverlapping,
   type Candidate,
 } from './segment';
-import { flattenWords, splitSentences } from './sentences';
+import { flattenWords, splitSentences, type Sentence } from './sentences';
 import type { Idea, IdeaStyle, Transcript } from './types';
 
 export type IdeasOptions = {
@@ -103,6 +103,20 @@ export type IdeaPlan = {
   options: IdeasOptions;
 };
 
+/** Con qué se puntúa: idioma, ritmo de habla de referencia, energía y pesos del estilo. */
+export function scoreContextFor(
+  sentences: readonly Sentence[],
+  lang: Lang,
+  options: Pick<IdeasOptions, 'style' | 'energy' | 'scoreConfig'>,
+): ScoreContext {
+  return {
+    lang,
+    referenceRate: referenceSpeechRate(sentences),
+    energy: options.energy,
+    config: styleConfig(options.style, options.scoreConfig ?? DEFAULT_SCORE_CONFIG),
+  };
+}
+
 /** Devuelve null si la transcripción es demasiado corta para tener ideas. */
 export function planIdeas(transcript: Transcript, options: IdeasOptions): IdeaPlan | null {
   const words = flattenWords(transcript);
@@ -110,13 +124,7 @@ export function planIdeas(transcript: Transcript, options: IdeasOptions): IdeaPl
 
   const sentences = splitSentences(words);
   const lang = resolveLanguage(transcript);
-  const config = styleConfig(options.style, options.scoreConfig ?? DEFAULT_SCORE_CONFIG);
-  const context: ScoreContext = {
-    lang,
-    referenceRate: referenceSpeechRate(sentences),
-    energy: options.energy,
-    config,
-  };
+  const context = scoreContextFor(sentences, lang, options);
 
   const reserved = options.exclude ?? [];
   const candidates = buildCandidates(sentences, lang, {
@@ -190,12 +198,7 @@ export function describeRange(
       pauseBefore: before ? candidate.start - before.end : Infinity,
       pauseAfter: after ? after.start - candidate.end : Infinity,
     },
-    {
-      lang,
-      referenceRate: referenceSpeechRate(splitSentences(words)),
-      energy: options.energy,
-      config: styleConfig(options.style, DEFAULT_SCORE_CONFIG),
-    },
+    scoreContextFor(splitSentences(words), lang, options),
   );
   const hook = sentences[0]?.text ?? '';
   return {
@@ -211,14 +214,15 @@ export function describeRange(
 /**
  * ¿Es una idea automática que nadie tocó? Solo esas se reemplazan al volver a analizar. Se considera tocada
  * si es favorita, está elegida o descartada, tiene ediciones de clip, o la persona cambió su título (se nota
- * porque el título ya no es el que sale del gancho; si algún día cambia `makeTitle`, la idea se conserva).
+ * porque ya no es el que propuso la IA o, sin IA, el que sale del gancho; si algún día cambia `makeTitle`, la
+ * idea se conserva).
  */
 export function isUntouched(idea: Idea): boolean {
   return (
-    idea.origin === 'heuristic' &&
+    idea.origin !== 'manual' &&
     idea.status === 'new' &&
     !isFavorite(idea) &&
     !idea.edits &&
-    idea.title === makeTitle(idea.hook)
+    idea.title === (idea.suggestedTitle ?? makeTitle(idea.hook))
   );
 }

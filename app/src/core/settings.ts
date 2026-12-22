@@ -21,6 +21,8 @@ export type Settings = {
   transcriptionEngine: TranscriptionEngine;
   ideasProvider: IdeasProvider;
   apiKeys: Partial<Record<ProviderId, string>>;
+  /** Modelo elegido por proveedor. Sin valor (o con uno que ya no existe) se usa el primero de `providers/models.ts`. */
+  models: Partial<Record<ProviderId, string>>;
   /** Duración deseada de los Shorts por defecto, en segundos. */
   defaultMinLen: number;
   defaultMaxLen: number;
@@ -33,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   transcriptionEngine: 'local-base',
   ideasProvider: 'heuristic',
   apiKeys: {},
+  models: {},
   defaultMinLen: 20,
   defaultMaxLen: 60,
   remoteAudioConfirmed: {},
@@ -63,13 +66,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function normalizeSettings(raw: unknown): Settings {
   const input = isRecord(raw) ? raw : {};
 
-  const apiKeys: Settings['apiKeys'] = {};
-  if (isRecord(input.apiKeys)) {
+  const textByProvider = (value: unknown): Partial<Record<ProviderId, string>> => {
+    const result: Partial<Record<ProviderId, string>> = {};
+    if (!isRecord(value)) return result;
     for (const provider of PROVIDERS) {
-      const key = input.apiKeys[provider];
-      if (typeof key === 'string' && key.trim() !== '') apiKeys[provider] = key.trim();
+      const text = value[provider];
+      if (typeof text === 'string' && text.trim() !== '') result[provider] = text.trim();
     }
-  }
+    return result;
+  };
 
   const remoteAudioConfirmed: Settings['remoteAudioConfirmed'] = {};
   if (isRecord(input.remoteAudioConfirmed)) {
@@ -90,7 +95,8 @@ export function normalizeSettings(raw: unknown): Settings {
     ideasProvider: isOneOf(IDEAS_PROVIDERS, input.ideasProvider)
       ? input.ideasProvider
       : DEFAULT_SETTINGS.ideasProvider,
-    apiKeys,
+    apiKeys: textByProvider(input.apiKeys),
+    models: textByProvider(input.models),
     defaultMinLen: min,
     defaultMaxLen: max,
     remoteAudioConfirmed,

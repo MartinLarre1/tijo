@@ -10,6 +10,7 @@ import type {
   TranscribeOptions,
   TranscriptionProvider,
 } from '../../src/providers/transcription/types';
+import { LlmError } from '../../src/providers/llm/errors';
 import { AbortedError } from '../../src/providers/transcription/types';
 import {
   closeDb,
@@ -604,7 +605,28 @@ describe('processProject: casos que no se pueden procesar', () => {
     expect(await getAudioMeta(project.id)).toBeUndefined();
   });
 
-  it('un motor que todavía no existe (Groq, OpenAI) se avisa en vez de fallar', async () => {
+  it('si el servicio remoto falla, dice cómo y conserva los bloques ya transcritos', async () => {
+    const project = await makeProject('groq');
+    const provider = new FakeProvider();
+    const transcribe = provider.transcribe.bind(provider);
+    provider.transcribe = (audio, options) =>
+      provider.transcribed.length === 1
+        ? Promise.reject(new LlmError('rateLimit', 'HTTP 429'))
+        : transcribe(audio, options);
+    const outcome = await processProject(project.id, makeFile(), {
+      deps: deps(newLog(), provider),
+      signal: new AbortController().signal,
+    });
+    expect(outcome).toEqual({
+      status: 'failed',
+      reason: 'service',
+      service: 'rateLimit',
+      detail: 'HTTP 429',
+    });
+    expect(await listAsrBlocks(project.id)).toHaveLength(1);
+  });
+
+  it('un motor remoto sin clave se avisa en vez de fallar', async () => {
     const project = await makeProject('groq');
     const outcome = await processProject(project.id, makeFile(), {
       deps: deps(newLog(), null),

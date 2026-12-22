@@ -1,12 +1,15 @@
-// Contrato de los proveedores de ideas. Agregar uno nuevo (IA, Fase 7) es crear un archivo que implemente
-// `IdeaProvider` y registrarlo en `index.ts`; no hay que tocar el resto.
+// Contrato de los proveedores de ideas: reglas locales (`heuristic.ts`) o un modelo de IA (`ai.ts`, igual para todos
+// los servicios). Agregar otro servicio de IA es crear su cliente en `providers/llm/`.
 
 import type { Idea, ProjectSettings, Transcript } from '@/core/types';
 
 export type IdeaProgress = {
   /** 0 a 1. */
   fraction: number;
-  stage: 'segmenting' | 'scoring' | 'selecting' | 'done';
+  /** `asking` y `ranking` son las dos pasadas de la IA. */
+  stage: 'segmenting' | 'scoring' | 'asking' | 'ranking' | 'selecting' | 'done';
+  /** El proveedor de IA pidió esperar estos segundos antes de seguir. */
+  waitSeconds?: number;
 };
 
 export type IdeaRequest = {

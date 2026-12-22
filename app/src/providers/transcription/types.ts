@@ -1,10 +1,13 @@
-// Contrato de un motor de transcripción. Hoy solo existe `LocalWhisper`; Groq y OpenAI serán
-// otro archivo que cumpla esto, sin tocar el resto (Fase 7).
+// Contrato de un motor de transcripción: `LocalWhisper` (en el navegador) o `RemoteWhisper` (Groq u OpenAI, con la
+// clave de la persona).
 
 import type { LoadedInfo } from './protocol';
 
 /** Una palabra con tiempos en segundos DESDE EL INICIO del audio que se entregó al motor. */
 export type RawWord = { text: string; start: number; end: number };
+
+/** Cómo quedó listo el motor: el modelo cargado en este equipo, o el servicio al que se envía el audio. */
+export type ReadyInfo = LoadedInfo | { device: 'remote'; service: string };
 
 export type DownloadProgress = {
   loadedBytes: number;
@@ -30,11 +33,11 @@ export interface TranscriptionProvider {
   /** Se guarda en `Transcript.provider`, por ejemplo "local-whisper-base". */
   readonly id: string;
   /** Carga el modelo (y lo descarga la primera vez). Hay que llamarlo antes de `transcribe`. */
-  prepare(options?: PrepareOptions): Promise<LoadedInfo>;
+  prepare(options?: PrepareOptions): Promise<ReadyInfo>;
   transcribe(audio: Float32Array, options: TranscribeOptions): Promise<RawWord[]>;
   /**
-   * Idioma (código) en el que se habla un fragmento de voz de hasta 30 s, o null si no se pudo saber. Opcional: un
-   * motor remoto (Groq, OpenAI) lo detecta él solo al transcribir.
+   * Idioma (código) en el que se habla un fragmento de voz de hasta 30 s, o null si no se pudo saber. Sin esto, con
+   * "autodetectar" se usa el idioma de la interfaz.
    */
   detectLanguage?(audio: Float32Array, options?: { signal?: AbortSignal }): Promise<string | null>;
   /** Libera el modelo y el worker. */
