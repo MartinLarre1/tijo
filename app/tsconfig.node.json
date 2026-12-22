@@ -26,6 +26,7 @@
     "eslint.config.js",
     "tests",
     "scripts/**/*.ts",
+    "netlify/**/*.ts",
     "src"
   ]
 }

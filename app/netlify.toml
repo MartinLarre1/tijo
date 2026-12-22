@@ -2,7 +2,7 @@
 #
 # - Versión de Node: archivo `.nvmrc` (24).
 # - Cabeceras de seguridad y de caché: `public/_headers` (única fuente; también se usa en `vite preview`).
-# - Funciones: `netlify/functions` (la función `llm-proxy` llega en la Fase 7).
+# - Funciones: `netlify/functions` (`llm-proxy`, hoy sin proveedores: ver el archivo).
 
 [build]
   command = "npm run build"
