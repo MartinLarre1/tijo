@@ -12,7 +12,7 @@ Licencias leídas del `package.json` de cada paquete instalado (Fases 1-2: 2026-
 | idb | ISC (licencia permisiva, equivalente a MIT) | Capa tipada sobre IndexedDB |
 | zod | MIT | Validar los archivos `.tijo.json` que se importan |
 | **@huggingface/transformers** 4.3.2 | Apache-2.0 | Whisper local (transcripción en el navegador) |
-| onnxruntime-web 1.31.0-dev (lo trae transformers.js) | MIT | Ejecuta el modelo; sus dos archivos (`.mjs` y `.wasm` de 27 MB) se sirven desde nuestro sitio, no desde un CDN |
+| onnxruntime-web 1.31.0-dev (lo trae transformers.js) | MIT | Ejecuta el modelo; sus dos archivos (`.mjs` y `.wasm` de 27 MB, partido en trozos sin modificarlo) se sirven desde nuestro sitio, no desde un CDN |
 | **mediabunny** 1.66.8 | **MPL-2.0** | Lee el audio de MP4, MOV, MKV, WebM, MP3, WAV… por bloques, con WebCodecs |
 | fflate 0.8.4 | MIT | Arma el `.zip` de la exportación (se carga solo al exportar) |
 
@@ -45,6 +45,9 @@ La licencia OFL permite uso comercial y redistribución con la fuente, siempre q
 | typescript | Apache-2.0 |
 | eslint, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-react-refresh, eslint-plugin-jsx-a11y, prettier | MIT |
 | @playwright/test | Apache-2.0 |
+| **cf** 1.3.0 (CLI de Cloudflare, para publicar) | MIT o Apache-2.0 |
+| **@cloudflare/vite-plugin** 2.2.3 y miniflare (probar en local con el motor de Cloudflare) | MIT |
+| workerd (el motor de Cloudflare, lo traen los dos anteriores) | Apache-2.0 |
 | sharp (genera iconos e imagen social) | Apache-2.0 |
 | wawoff2 (convierte Fascinate a woff2) | MIT |
 | fake-indexeddb (IndexedDB falsa para las pruebas de almacenamiento) | Apache-2.0 |

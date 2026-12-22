@@ -13,6 +13,7 @@
 | 5. Editor de clip | **Hecha y verificada con videos y transcripciones de prueba** (`npm run check` en verde; 593 unitarias + 186 e2e, 2 corridas completas seguidas sin fallos). **Con un video real de una persona hablando no está verificada** (ver "Lo que NO verifiqué en la Fase 5") |
 | 6. Exportación | **Hecha y verificada estructuralmente** (`npm run check` en verde; 627 unitarias + 193 e2e, 2 corridas completas seguidas sin fallos; 4 opcionales del modelo real omitidas). El XML y el EDL pasan la validación y coinciden con archivos esperados calculados a mano, **pero no se abrieron en un editor real** (ver "Pruebas manuales en DaVinci Resolve") |
 | 7. IA opcional | **Hecha y verificada con respuestas simuladas** (`npm run check` en verde; 701 unitarias + 199 e2e). **Con una clave real no está verificada**: hace falta que la ponga una persona (ver "Prueba con tu clave") |
+| 7B. Alojamiento en Cloudflare | **Hecha y verificada en local** con el motor de Cloudflare (`npm run check` en verde; 736 unitarias + 201 e2e en `vite preview` y las mismas 201 en Cloudflare local; transcripción real con el motor unido). **No está publicada**: eso lo haces tú (ver `DEPLOY.md`) |
 | 8. Render de clips MP4 | Pendiente |
 | 9. Pulido y despliegue | Pendiente |
 
@@ -224,7 +225,7 @@ Tamaño: el JS de la landing sigue en **119,6 KB gzip** (`zod` e `idb` van en un
 2. A mitad de una transcripción **cierra la pestaña** y vuelve a abrir Tijo: el proyecto debería ofrecer "Reanudar la transcripción" y seguir sin repetir. Si el audio ya estaba extraído, **no** debería pedirte el video otra vez.
 3. Prueba con un **video de una hora**: ¿cuánto tarda de verdad? ¿La pantalla se mantiene fluida? Dime el tiempo y el procesador.
 4. Prueba un **MOV, MKV o WebM** tuyo: ¿se lee el audio?
-5. **Despliega en Netlify** (`DEPLOY.md`): ¿acepta el `.wasm` de 27 MB? Y en `/ayuda/diagnostico`, ¿dice "Sí" el aislamiento entre orígenes?
+5. **Publica** (`DEPLOY.md`) y mira: en `/ayuda/diagnostico`, ¿dice "Sí" el aislamiento entre orígenes?
 6. Si usas Firefox o Safari, abre `/ayuda/diagnostico` y cuéntame qué dice.
 7. Para repetir las mediciones con el modelo real: `node scripts/make-speech-sample.mjs` y luego `set TIJO_E2E_WHISPER=long` + `npm run test:e2e -- tests/e2e/whisper.spec.ts` (dentro de `app/`).
 
@@ -338,6 +339,27 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 2. Nuevo proyecto → Transcripción → pega `app/tests/fixtures/realistic.srt` (3 min) → "Con IA" → Crear.
 3. Si las ideas tienen sentido, prueba con un video largo.
 
+## Fase 7B: qué está hecho
+
+- **Se publica con un comando** (`npm run deploy`) en Cloudflare: solo archivos estáticos, sin tarjeta ni dominio. `npm run deploy:dry` lo ensaya sin cuenta.
+- **El motor de Whisper (25,6 MiB) ya no se pasa del límite:** el build lo parte en dos trozos y el navegador los une, los comprueba y los guarda. El mismo módulo servirá para ffmpeg en la Fase 8.
+- **El build falla** si algún archivo pasa de 25 MiB o si hay más de 20.000.
+- **Netlify eliminado:** `netlify.toml`, la función `llm-proxy` y su test. Lo que dicen de Netlify las fases anteriores es historial.
+
+### Qué verifiqué (2026-12-22)
+
+- `npm run deploy:dry` termina bien sin credenciales. Con el build anterior fallaba por el tamaño.
+- Los 201 e2e pasan en `vite preview` y también contra el motor local de Cloudflare: rutas al recargar, cabeceras, CSP y caché.
+- Transcripción con el modelo real y el motor unido, sobre Cloudflare local, con 60 s de voz sintética: 11,8 % de palabras erróneas en español y 5,1 % en inglés, sin errores de CSP y con `crossOriginIsolated` activo.
+- Trozos: orden, hash incorrecto, descarga cortada, cancelación, HTML en lugar del trozo y navegador sin caché. En Chrome, además: se guardan y al recargar no se vuelven a pedir.
+- `npm run dev` también carga el motor.
+
+### Lo que NO verifiqué en la Fase 7B
+
+- **La publicación real**, el inicio de sesión y volver a una versión anterior: necesitan tu cuenta.
+- Que Cloudflare comprima los trozos en producción. Lo dice su documentación; el motor local no lo muestra.
+- Firefox y Safari, igual que en las fases anteriores.
+
 ## Nota sobre el lint (resuelta)
 
 `eslint.config.js` tuvo dos errores míos de configuración (un plugin declarado dos veces y un bloque de "sin reglas tipadas" que pisaba su propia opción). Un hook de protección del entorno bloquea editar ese archivo; **pedí autorización al usuario por separado para cada uno de los dos cambios** y apliqué solo esas dos líneas por shell, sin quitar ni aflojar ninguna regla. Con eso, ESLint (incluidas las reglas de hooks de React 19 y de jsx-a11y) pasa sin errores ni advertencias.
@@ -347,7 +369,7 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 - Firefox y Safari (solo probé Chrome 159). El aviso de "funciones limitadas" se probó **simulando** el user agent de Firefox sobre Chrome; no se abrió Tijo en un Firefox o Safari reales.
 - Un lector de pantalla real (NVDA, VoiceOver). axe es una comprobación automática, no la sustituye.
 - Lighthouse (queda para la Fase 9).
-- Un despliegue real en Netlify. Solo validé la configuración con sus analizadores. No verifiqué que `tijo.netlify.app` esté libre.
+- Un despliegue real (ver la Fase 7B).
 
 ## Registro de `TODO(fase N)`
 
@@ -370,4 +392,4 @@ Si usas Premiere en vez de Resolve: **Archivo > Importar** el `.xml` y las misma
 
 1. `cd app && npm install && npm run dev`, abre http://localhost:5173 y revisa la landing en tu navegador y en tu móvil.
 2. Cambia de tema y de idioma; recarga y confirma que se recuerdan.
-3. Comprueba si `tijo.netlify.app` está libre (o elige otro nombre) y pon el enlace de tu canal de YouTube en `app/.env.local` (ver `app/.env.example`).
+3. Pon el enlace de tu canal de YouTube en `app/.env.local` (ver `app/.env.example`).

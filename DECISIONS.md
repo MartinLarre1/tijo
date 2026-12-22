@@ -16,6 +16,8 @@ Una línea por decisión: qué elegí, por qué y qué descarté. Las verificaci
 - **`@axe-core/playwright` (MPL-2.0) solo como dependencia de desarrollo** para auditar accesibilidad. No se distribuye con la app; queda anotada en `THIRD_PARTY.md`. Es la única dependencia no MIT/Apache/BSD/OFL y nunca llega al navegador del usuario.
 - **Solo `tsc -p` explícito** (dos tsconfig: app y node) en vez de `tsc -b`, para tener `noEmit` simple y ESLint con tipos (`parserOptions.project`).
 
+> **Desde el 2026-12-22 Tijo se aloja en Cloudflare** (ver "Fase 7B"). Lo que sigue sobre Netlify, aquí y en las demás fases, es historial.
+
 ### Netlify: costo cero con una salvedad importante (verificado en docs.netlify.com el 2026-12-20)
 
 - El plan **Free** actual (basado en créditos) da **300 créditos al mes, fijos**, y no se pueden comprar extras ni añadir miembros. Si se agotan, **todos los sitios de la cuenta se pausan** ("Site not available") hasta el siguiente ciclo. Nunca hay cobro, pero la app se cae.
@@ -277,3 +279,37 @@ Las dos filas en negrita son las que prueban que **el idioma lo decide el modelo
 - **Preguntas sin signos solo con tilde** ("por qué", "cómo", "cuál"…): sin mirar la tilde, "como te decía" o "porque" contarían. Solo en español.
 - **Prompt v2:** pide empezar en la pregunta. Es una ayuda; la garantía es el código.
 - **Límites:** el caso de prueba es una reconstrucción (`tests/fixtures/polling-rate.srt`), no la transcripción real, y no se probó contra ningún proveedor de verdad. Si la pregunta y la respuesta quedaron en una misma frase, no se suma; fuera del caso del relativo, tampoco si el título no repite ninguna palabra de la frase anterior.
+
+## Fase 7B: alojamiento en Cloudflare (2026-12-22)
+
+Decisión del usuario: Cloudflare en vez de Netlify.
+
+### Verificado antes de depender de ello (developers.cloudflare.com, 2026-12-22)
+
+- **Límites:** 25 MiB por archivo y 20.000 archivos por versión en el plan gratis. Las peticiones a archivos estáticos son gratis e ilimitadas.
+- **El problema era real:** `cf deploy ./dist --dry-run` con el build anterior falla con "Asset too large", por el `.wasm` de ONNX Runtime (26.861.777 bytes).
+- **`--dry-run` no pide credenciales** ni llama a la API.
+- **`_headers`:** si dos reglas repiten una cabecera, los valores se unen con una coma (no gana la última). El plugin local ahora hace lo mismo.
+- **Un archivo que no existe responde 200 con el HTML de la portada** y con las cabeceras de su ruta: en `/assets/`, caché de un año. Comprobado con el motor local.
+- **ONNX Runtime 1.31:** con `env.backends.onnx.wasm.wasmBinary` no pide el `.wasm` a la red.
+- **ffmpeg.wasm 0.13 (Fase 8):** los dos núcleos se pasan del límite (34,7 MB el de un hilo, 32,9 MB el multihilo). Se podrán partir igual.
+
+### Decisiones
+
+- **Partir en el build y unir en el navegador**, como pedía la fase. `import x from '….wasm?chunks'` da un manifiesto (orden, tamaños y SHA-256) y `loadLargeFile(x)` devuelve el archivo comprobado. Sirve para cualquier archivo, también para ffmpeg. Descartado: CDN externo, R2 y la variante `jspi`.
+- **El manifiesto va dentro del JavaScript** que lo usa, no en un `.json` aparte: así no se mezcla el de una versión con los trozos de otra.
+- **Los trozos terminan en `.wasm`:** Cloudflare comprime ese tipo y no comprime `octet-stream`. Con gzip, 27 MB quedan en unos 6,7 MB.
+- **Cada trozo se comprueba por hash, y si falla se pide una vez más sin la caché del navegador.** Es lo que evita quedarse un año con el HTML guardado en lugar del trozo.
+- **El archivo unido se guarda en su propia caché** (`tijo-large-files`), aparte de la de los modelos. Al cambiar de versión se borra la anterior. Si el navegador no deja guardar, funciona igual y se descarga cada vez.
+- **Condición `onnxruntime-web-use-extern-wasm`** al resolver paquetes: sin ella, ONNX Runtime trae una referencia propia a su `.wasm` y Vite copiaría el archivo entero a `dist/`.
+- **El build falla si `dist/` no cabe** (`vite-plugins/hosting-limits.ts`): vale para `check`, `deploy` y los e2e.
+- **`cf deploy ./dist` con configuración propia y versiones fijas** (`cf` 1.3.0 y `@cloudflare/vite-plugin` 2.2.3). El plugin de Cloudflare va en un archivo aparte, solo para probar en local: no toca el build.
+- **`npm run deploy` corre `check` antes.** Tarda un poco más, pero no se publica nada roto con el mismo comando.
+- **Sin `VITE_SITE_URL` no se inventa una dirección:** se omiten el sitemap y las etiquetas sociales que exigen URL absoluta, y el build avisa.
+- **`llm-proxy` eliminada** con su test: ningún proveedor la necesitaba y ninguna pantalla la llamaba.
+- **El tamaño que se avisa antes de transcribir incluye el motor** (27 MB sin comprimir), para que coincida con la barra de descarga.
+- **La carpeta `.cloudflare/`** (lo que genera la CLI) queda fuera de las revisiones de formato y de lint. Así no hubo que tocar `eslint.config.js` ni `.prettierignore`.
+
+### Riesgo conocido
+
+- El reintento sin caché cubre los trozos, no el resto del JavaScript. Si alguien abre la página justo mientras se publica, podría recibir el HTML en lugar de un `.js` y guardarlo. Es una ventana de segundos y se arregla con Ctrl+F5.
