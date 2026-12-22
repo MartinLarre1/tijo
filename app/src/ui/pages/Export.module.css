@@ -112,6 +112,21 @@
   gap: 4px;
 }
 
+/* En el celular los botones bajan a otra línea, para que el título se lea. */
+@media (max-width: 480px) {
+  .item {
+    flex-wrap: wrap;
+  }
+
+  .itemText {
+    flex-basis: 70%;
+  }
+
+  .itemActions {
+    margin-left: auto;
+  }
+}
+
 .options {
   display: flex;
   flex-direction: column;

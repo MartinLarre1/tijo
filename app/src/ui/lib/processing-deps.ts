@@ -3,7 +3,7 @@
 
 import { openMediaInWorker } from '@/audio/client';
 import { REMOTE_TRANSCRIPTION, type RemoteTranscription } from '@/core/settings';
-import type { TranscriptionEngine } from '@/core/types';
+import { isEngineAvailable, type TranscriptionEngine } from '@/core/types';
 import { LocalWhisper } from '@/providers/transcription/local-whisper';
 import { RemoteWhisper } from '@/providers/transcription/remote-whisper';
 import { getSettings } from '@/storage/db';
@@ -17,6 +17,7 @@ export const realProcessingDeps: ProcessingDeps = {
   async createProvider(engine) {
     const service = remoteService(engine);
     if (!service) return LocalWhisper.forEngine(engine);
+    if (!isEngineAvailable(engine)) return null;
     const { apiKeys, remoteAudioConfirmed } = await getSettings();
     const apiKey = apiKeys[service];
     // La pantalla pide la confirmación antes de empezar; esto es la última barrera: sin ella no sale audio.

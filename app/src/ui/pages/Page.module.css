@@ -251,3 +251,7 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.loading {
+  padding-block: 48px;
+}

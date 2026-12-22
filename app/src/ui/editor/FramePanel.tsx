@@ -15,7 +15,7 @@ type Props = {
 
 /**
  * Forma del clip y qué parte del video se ve.
- * TODO(fase 9): "seguir al rostro". Necesita un detector de caras en el navegador y un encuadre que cambie con el
+ * TODO(después de la beta): "seguir al rostro". Necesita un detector de caras en el navegador y un encuadre que cambie con el
  * tiempo; hoy `crop.x` es un solo valor para todo el clip.
  */
 export function FramePanel({ crop, picture, onChange }: Props) {

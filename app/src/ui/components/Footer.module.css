@@ -42,7 +42,7 @@
 .list a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
   color: var(--ink);
   text-decoration: none;
 }
@@ -55,7 +55,7 @@
 .list span {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 40px;
 }
 
 .bottom {

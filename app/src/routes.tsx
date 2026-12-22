@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { RootLayout } from '@/ui/components/RootLayout';
+import { PageLoading } from '@/ui/components/PageLoading';
 import { ErrorPage } from '@/ui/pages/ErrorPage';
 import { Landing } from '@/ui/pages/Landing';
 
@@ -14,6 +15,8 @@ export const router = createBrowserRouter([
       {
         // Los errores de una página se muestran dentro del layout (se conservan encabezado y pie).
         errorElement: <ErrorPage />,
+        // Al entrar directo a una página, mientras baja su código (después se queda la anterior a la vista).
+        hydrateFallbackElement: <PageLoading />,
         children: [
           { index: true, element: <Landing /> },
           { path: 'planes', lazy: () => import('@/ui/pages/Plans') },

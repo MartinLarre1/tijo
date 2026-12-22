@@ -2,7 +2,7 @@
 // NUNCA se confía en el modelo: los tiempos salen de las frases citadas (que caen en límites de palabra), la
 // duración se ajusta a la pedida, y lo que cita frases que no existen se descarta.
 
-import { z } from 'zod';
+import { z } from '@/core/zod';
 import {
   bare,
   fold,

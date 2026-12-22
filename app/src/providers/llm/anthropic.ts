@@ -1,7 +1,7 @@
 // Anthropic (Claude), API Messages. `anthropic-dangerous-direct-browser-access` es la cabecera oficial para llamar
 // desde el navegador: "dangerous" porque expondría la clave de quien publica el sitio; aquí es la de cada persona.
 
-import { z } from 'zod';
+import { z } from '@/core/zod';
 import { AI_PROVIDERS } from '../models';
 import { LlmError } from './errors';
 import { requestJson } from './http';

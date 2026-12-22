@@ -52,6 +52,21 @@ export const IDEA_STYLES = ['auto', 'didactic', 'fun', 'opinion', 'stories'] as 
 export const IDEAS_MODES = ['ai', 'heuristic'] as const;
 export const TRANSCRIPTION_ENGINES = ['local-tiny', 'local-base', 'groq', 'openai'] as const;
 
+/** Motores con fecha de cierre anunciada por su proveedor: desde ese día no se ofrecen más. */
+const ENGINE_RETIREMENT: Partial<Record<(typeof TRANSCRIPTION_ENGINES)[number], string>> = {
+  // `whisper-1`. Su reemplazo no da tiempos por palabra (verificado el 2026-12-22).
+  openai: '2027-02-26',
+};
+
+export function isEngineAvailable(engine: TranscriptionEngine, today = new Date()): boolean {
+  const retirement = ENGINE_RETIREMENT[engine];
+  return !retirement || today.toISOString().slice(0, 10) < retirement;
+}
+
+/** Los motores que se pueden elegir hoy. */
+export const availableEngines = (today = new Date()): TranscriptionEngine[] =>
+  TRANSCRIPTION_ENGINES.filter((engine) => isEngineAvailable(engine, today));
+
 export type ProjectStage = (typeof PROJECT_STAGES)[number];
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 export type IdeaStyle = (typeof IDEA_STYLES)[number];

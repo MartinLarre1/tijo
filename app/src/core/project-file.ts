@@ -2,7 +2,7 @@
 // Documentado en docs/FORMATO_PROYECTO.md. Un archivo NUNCA lleva: el video, el audio, rutas locales,
 // el identificador del archivo enlazado ni claves de API.
 
-import { z } from 'zod';
+import { z } from './zod';
 import {
   CAPTION_STYLES,
   CROP_MODES,

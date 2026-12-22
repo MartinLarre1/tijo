@@ -6,6 +6,7 @@ import {
   clampLengths,
   normalizeSettings,
 } from '../../src/core/settings';
+import { availableEngines } from '../../src/core/types';
 
 describe('clampLengths', () => {
   it('deja pasar rangos válidos', () => {
@@ -68,6 +69,16 @@ describe('normalizeSettings', () => {
     expect(settings.defaultMinLen).toBe(20);
     expect(settings.defaultMaxLen).toBe(90);
     expect(settings.remoteAudioConfirmed).toEqual({ openai: true });
+  });
+
+  it('un motor retirado por su proveedor deja de ofrecerse y vuelve al local', () => {
+    const before = new Date('2027-02-25T12:00:00Z');
+    const after = new Date('2027-02-26T12:00:00Z');
+    expect(availableEngines(before)).toContain('openai');
+    expect(availableEngines(after)).toEqual(['local-tiny', 'local-base', 'groq']);
+    const raw = { transcriptionEngine: 'openai' };
+    expect(normalizeSettings(raw, before).transcriptionEngine).toBe('openai');
+    expect(normalizeSettings(raw, after).transcriptionEngine).toBe('local-base');
   });
 
   it('no comparte referencias con los valores por defecto (no se pueden alterar por accidente)', () => {

@@ -1,6 +1,6 @@
 // OpenAI, API Responses. `store: false`: por defecto OpenAI guarda cada respuesta en la cuenta.
 
-import { z } from 'zod';
+import { z } from '@/core/zod';
 import { AI_PROVIDERS } from '../models';
 import { LlmError } from './errors';
 import { requestJson } from './http';

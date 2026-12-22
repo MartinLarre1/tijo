@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Tijo: let's create together",
-    "description": "Upload a long video and Tijo suggests the best moments for Shorts, with a title, a hook and a score. Everything runs in your browser. Free, no account."
+    "description": "Pick a long video and Tijo suggests the best moments for Shorts, with a title, a hook and a score. Everything runs in your browser. Free, no account."
   },
   "pages": {
     "plans": "Plans",
@@ -178,7 +178,7 @@
     "hero": {
       "eyebrow": "Free beta",
       "title": "Let's create together.",
-      "subtitle": "Upload your long video. Tijo shows you the best moments for Shorts, with a title, a hook and why they work. You choose, then take it to your editor.",
+      "subtitle": "Pick your long video. Tijo shows you the best moments for Shorts, with a title, a hook and why they work. You choose, then take it to your editor.",
       "ctaPrimary": "Try Tijo",
       "ctaSecondary": "How it works",
       "note": "Free in beta. No account, no card, no forms."
@@ -206,7 +206,7 @@
     },
     "how": {
       "title": "How it works",
-      "lead": "Three steps, no account, and nothing to wait for while it uploads.",
+      "lead": "Three steps, no account, and no upload to wait for.",
       "step1": {
         "title": "Add your video",
         "text": "Drag in a long video or audio file, or paste a transcript you already have."
@@ -233,7 +233,7 @@
       },
       "finalcut": {
         "name": "Final Cut Pro",
-        "detail": "FCPXML (experimental)"
+        "detail": "CSV cut list and SRT captions"
       },
       "capcut": {
         "name": "CapCut",
@@ -592,7 +592,7 @@
     },
     "warning": {
       "tooLong": "This video lasts {minutes} min and the beta allows up to {limit} min. Use a shorter one or trim it first.",
-      "veryBig": "The file weighs {size}. It may take a long time or run out of memory; later you will be able to process only a range.",
+      "veryBig": "The file weighs {size}. It may take a long time or run out of memory. If it fails, split it into shorter parts first.",
       "doubtfulFormat": "The .{extension} format is not among the supported ones. Your browser may not read it well.",
       "unknownDuration": "The file duration could not be read."
     },
@@ -1099,7 +1099,7 @@
       "codec": "Audio codec: {codec}",
       "unreadable": "The file could not be read. It may be damaged or in a format Tijo does not understand.",
       "wrongFile": "This is not the file the project was created with (the size is different). Choose the original.",
-      "engineUnavailable": "Transcribing with Groq or OpenAI needs your key. Save it in [Settings](/app/ajustes) or use local Whisper, which runs in your browser.",
+      "engineUnavailable": "This engine can't be used: your key is missing (save it in [Settings](/app/ajustes)) or the provider has retired it. You can also use local Whisper, which runs in your browser.",
       "noSpeech": "No words were heard. If the video does have speech, create the project again and choose the audio language.",
       "notMedia": "This project is only a transcript: there is no audio to process.",
       "needsFile": "The video is needed again to continue: the audio was not fully extracted yet. Choose it to continue where it stopped.",

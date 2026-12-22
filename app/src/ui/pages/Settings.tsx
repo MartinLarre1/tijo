@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { formatBytes } from '@/core/format';
 import { IDEAS_PROVIDERS, PROVIDERS, clampLengths, type Settings } from '@/core/settings';
-import { TRANSCRIPTION_ENGINES } from '@/core/types';
+import { availableEngines } from '@/core/types';
 import { AI_PROVIDERS } from '@/providers/models';
 import { LOCALES, type Locale } from '@/i18n';
 import { useT } from '@/i18n/use-t';
@@ -144,7 +144,7 @@ export function Component() {
           </h2>
           <fieldset className={styles.group}>
             <legend className="sr-only">{t('settings.transcription.title')}</legend>
-            {TRANSCRIPTION_ENGINES.map((engine) => (
+            {availableEngines().map((engine) => (
               <label key={engine} className={styles.radio}>
                 <input
                   type="radio"

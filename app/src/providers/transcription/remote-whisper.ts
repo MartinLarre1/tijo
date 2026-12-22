@@ -1,7 +1,7 @@
 // Whisper en la nube (Groq u OpenAI) con la clave de la persona. AQUÍ SÍ SALE EL AUDIO del navegador, directo al
 // proveedor: quien crea este motor tiene que haber comprobado que la persona lo confirmó (ver processing-deps.ts).
 
-import { z } from 'zod';
+import { z } from '@/core/zod';
 import { languageCode, restorePunctuation } from '@/core/remote-words';
 import type { RemoteTranscription } from '@/core/settings';
 import { encodeWav } from '@/core/wav';

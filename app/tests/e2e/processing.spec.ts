@@ -238,9 +238,7 @@ test.describe('motor y errores', () => {
     await useFakeWhisper(context);
     await analyze(page, SAMPLE_30S, 'Groq (envía el audio a Groq)');
 
-    await expect(
-      page.getByText(/Para transcribir con Groq u OpenAI hace falta tu clave/),
-    ).toBeVisible();
+    await expect(page.getByText(/Este motor no se puede usar: falta tu clave/)).toBeVisible();
     await page.getByRole('button', { name: 'Usar Whisper local' }).click();
     await page.getByRole('button', { name: /^(Reintentar|Empezar)$/ }).click();
     await expect(page).toHaveURL(/\/app\/p\/[^/]+$/, { timeout: 60_000 });

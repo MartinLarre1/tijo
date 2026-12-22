@@ -31,7 +31,9 @@ export function RootLayout() {
         <Outlet />
       </main>
       <Footer />
-      <ScrollRestoration />
+      {/* Toda carga completa tiene la clave 'default': sin distinguir la dirección, al abrir otra página en la misma
+          pestaña se restauraba el desplazamiento de la anterior. */}
+      <ScrollRestoration getKey={({ key, pathname }) => (key === 'default' ? pathname : key)} />
     </>
   );
 }

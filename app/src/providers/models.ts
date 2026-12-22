@@ -85,8 +85,8 @@ export const AI_PROVIDERS: Record<ProviderId, AiProviderInfo> = {
 /** Modelos de transcripción remota. Los dos devuelven tiempos POR PALABRA, imprescindibles para cortar clips. */
 export const REMOTE_WHISPER: Record<RemoteTranscription, { model: string; path: string }> = {
   groq: { model: 'whisper-large-v3-turbo', path: '/openai/v1/audio/transcriptions' },
-  // OpenAI retira `whisper-1` el 2027-02-26 y su reemplazo (`gpt-transcribe`) no da tiempos por palabra.
-  // TODO(fase 9): si para entonces no hay otro modelo con tiempos por palabra, quitar este motor.
+  // OpenAI retira `whisper-1` el 2027-02-26 y su reemplazo (`gpt-transcribe`) no da tiempos por palabra. Desde ese día
+  // el motor deja de ofrecerse solo (ver `ENGINE_RETIREMENT` en core/types.ts).
   openai: { model: 'whisper-1', path: '/v1/audio/transcriptions' },
 };
 

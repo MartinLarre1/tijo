@@ -1,7 +1,7 @@
 // Google Gemini, `generateContent`. Google ya recomienda la API Interactions, pero esa GUARDA lo enviado por
 // defecto (hasta 55 días); `generateContent` sigue soportada del todo y no guarda la conversación.
 
-import { z } from 'zod';
+import { z } from '@/core/zod';
 import { AI_PROVIDERS } from '../models';
 import { LlmError } from './errors';
 import { requestJson } from './http';

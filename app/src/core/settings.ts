@@ -2,7 +2,7 @@
 // Puro: la lectura y escritura en IndexedDB está en storage/db.ts.
 // PRIVACIDAD: las claves de API viven solo en este navegador. Nunca se versionan ni se exportan.
 
-import { TRANSCRIPTION_ENGINES, type TranscriptionEngine } from './types';
+import { availableEngines, type TranscriptionEngine } from './types';
 
 export const PROVIDERS = ['anthropic', 'openai', 'gemini', 'groq'] as const;
 export type ProviderId = (typeof PROVIDERS)[number];
@@ -63,7 +63,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Convierte lo que haya guardado (puede venir de una versión anterior o estar corrupto) en ajustes
  * válidos. Cada campo malo vuelve a su valor por defecto; nunca lanza.
  */
-export function normalizeSettings(raw: unknown): Settings {
+export function normalizeSettings(raw: unknown, today = new Date()): Settings {
   const input = isRecord(raw) ? raw : {};
 
   const textByProvider = (value: unknown): Partial<Record<ProviderId, string>> => {
@@ -89,7 +89,7 @@ export function normalizeSettings(raw: unknown): Settings {
   );
 
   return {
-    transcriptionEngine: isOneOf(TRANSCRIPTION_ENGINES, input.transcriptionEngine)
+    transcriptionEngine: isOneOf(availableEngines(today), input.transcriptionEngine)
       ? input.transcriptionEngine
       : DEFAULT_SETTINGS.transcriptionEngine,
     ideasProvider: isOneOf(IDEAS_PROVIDERS, input.ideasProvider)

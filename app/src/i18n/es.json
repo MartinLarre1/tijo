@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Tijo: creemos juntos",
-    "description": "Sube un video largo y Tijo te propone los mejores momentos para Shorts, con título, gancho y puntaje. Todo se procesa en tu navegador. Gratis, sin cuenta."
+    "description": "Elige un video largo y Tijo te propone los mejores momentos para Shorts, con título, gancho y puntaje. Todo se procesa en tu navegador. Gratis, sin cuenta."
   },
   "pages": {
     "plans": "Planes",
@@ -178,7 +178,7 @@
     "hero": {
       "eyebrow": "Beta gratuita",
       "title": "Creemos juntos.",
-      "subtitle": "Sube tu video largo. Tijo te muestra los mejores momentos para Shorts, con título, gancho y por qué funcionan. Tú eliges y lo llevas a tu editor.",
+      "subtitle": "Elige tu video largo. Tijo te muestra los mejores momentos para Shorts, con título, gancho y por qué funcionan. Tú eliges y lo llevas a tu editor.",
       "ctaPrimary": "Probar Tijo",
       "ctaSecondary": "Cómo funciona",
       "note": "Gratis en beta. Sin cuenta, sin tarjeta, sin formularios."
@@ -208,7 +208,7 @@
       "title": "Cómo funciona",
       "lead": "Tres pasos, sin cuenta y sin esperar a que se suba nada.",
       "step1": {
-        "title": "Sube tu video",
+        "title": "Elige tu video",
         "text": "Arrastra un video o un audio largo, o pega una transcripción que ya tengas."
       },
       "step2": {
@@ -233,7 +233,7 @@
       },
       "finalcut": {
         "name": "Final Cut Pro",
-        "detail": "FCPXML (experimental)"
+        "detail": "Lista de cortes CSV y subtítulos SRT"
       },
       "capcut": {
         "name": "CapCut",
@@ -350,7 +350,7 @@
     "intro": "Lo que necesitas para empezar y qué hacer si algo falla.",
     "start": {
       "title": "Empieza en 3 pasos",
-      "step1": "Sube un video largo o pega una transcripción.",
+      "step1": "Elige un video largo o pega una transcripción.",
       "step2": "Revisa las ideas que propone Tijo y elige las que te gusten.",
       "step3": "Ajusta cada clip y exporta a tu editor."
     },
@@ -592,7 +592,7 @@
     },
     "warning": {
       "tooLong": "Este video dura {minutes} min y la beta permite hasta {limit} min. Usa uno más corto o recórtalo antes.",
-      "veryBig": "El archivo pesa {size}. Puede tardar mucho o quedarse sin memoria; más adelante podrás procesar solo un rango.",
+      "veryBig": "El archivo pesa {size}. Puede tardar mucho o quedarse sin memoria. Si falla, recórtalo antes en partes más cortas.",
       "doubtfulFormat": "El formato .{extension} no está entre los compatibles. Puede que tu navegador no lo lea bien.",
       "unknownDuration": "No se pudo leer la duración del archivo."
     },
@@ -1099,7 +1099,7 @@
       "codec": "Códec del audio: {codec}",
       "unreadable": "No se pudo leer el archivo. Puede estar dañado o ser de un formato que Tijo no entiende.",
       "wrongFile": "Este no es el archivo con el que se creó el proyecto (el tamaño es distinto). Elige el original.",
-      "engineUnavailable": "Para transcribir con Groq u OpenAI hace falta tu clave. Guárdala en [Ajustes](/app/ajustes) o usa Whisper local, que corre en tu navegador.",
+      "engineUnavailable": "Este motor no se puede usar: falta tu clave (guárdala en [Ajustes](/app/ajustes)) o el proveedor ya lo retiró. También puedes usar Whisper local, que corre en tu navegador.",
       "noSpeech": "No se oyó ninguna palabra. Si el video sí tiene voz, crea el proyecto otra vez eligiendo el idioma del audio.",
       "notMedia": "Este proyecto es solo una transcripción: no hay audio que procesar.",
       "needsFile": "Para seguir hace falta el video otra vez: el audio todavía no estaba extraído por completo. Elígelo para continuar donde quedó.",

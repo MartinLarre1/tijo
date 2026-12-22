@@ -1,6 +1,6 @@
 // Groq, API compatible con Chat Completions. Los modelos `gpt-oss` admiten esquemas estrictos.
 
-import { z } from 'zod';
+import { z } from '@/core/zod';
 import { AI_PROVIDERS } from '../models';
 import { LlmError } from './errors';
 import { requestJson } from './http';

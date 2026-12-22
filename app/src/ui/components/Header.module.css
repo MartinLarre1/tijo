@@ -16,6 +16,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   margin-right: 8px;
   border-radius: var(--radius-sm);
 }

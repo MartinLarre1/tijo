@@ -11,7 +11,7 @@ import { assessMedia, hasBlockingWarning, type MediaWarning } from '@/core/media
 import { clampLengths } from '@/core/settings';
 import {
   IDEA_STYLES,
-  TRANSCRIPTION_ENGINES,
+  availableEngines,
   type IdeaStyle,
   type IdeasMode,
   type NewProjectInput,
@@ -425,7 +425,7 @@ export function Component() {
               value={form.engine}
               onChange={(event) => set({ engine: event.target.value as TranscriptionEngine })}
             >
-              {TRANSCRIPTION_ENGINES.map((engine) => (
+              {availableEngines().map((engine) => (
                 <option key={engine} value={engine}>
                   {t(`newProject.engine.${engine}`)}
                 </option>
