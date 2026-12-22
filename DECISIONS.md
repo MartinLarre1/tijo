@@ -267,3 +267,13 @@ Las dos filas en negrita son las que prueban que **el idioma lo decide el modelo
 - **Costo estimado con caracteres/4:** es una aproximación; el gasto real depende también de lo que el modelo piense.
 - **Las claves se guardan sin cifrar** en IndexedDB y el texto lo dice: cifrarlas con una clave que vive en el mismo navegador no protegería nada.
 - **Claude Opus 5.6** es el primero de Anthropic en la lista; exige que la cuenta admita retención de datos de 30 días. Sonnet y Haiku se pueden elegir.
+
+### Clips que arrancaban en la respuesta (2026-12-22, reporte del usuario con Gemini)
+
+- **Con IA, `fitCandidate` suma la frase anterior** si comparte una palabra con contenido con el título y, además, el tramo arranca como respuesta ("En cuál…", "Básicamente…", "Eso es…") **o** esa frase es una pregunta y el tramo no abre con otra. La segunda condición va un poco más allá de la propuesta: sin ella, reconocer preguntas no cambiaría dónde empieza un clip de IA. No se suma si para hacerle lugar habría que recortar más de una frase del final, o dejarlo cortado.
+- **Un relativo colgado ("En cual…", "El cual…", "Lo cual…", sin "¿") suma la frase anterior sin mirar el título:** la transcripción puede escribir mal el término clave y entonces no coincide ninguna palabra.
+- **Vale para Gemini, Claude, OpenAI y Groq:** los cuatro pasan por `createAiIdeas`; hay una prueba por proveedor con la red simulada.
+- **Sin IA no hay regla nueva:** la ventana que empieza en la pregunta ya se genera, y ahora puntúa como gancho.
+- **Preguntas sin signos solo con tilde** ("por qué", "cómo", "cuál"…): sin mirar la tilde, "como te decía" o "porque" contarían. Solo en español.
+- **Prompt v2:** pide empezar en la pregunta. Es una ayuda; la garantía es el código.
+- **Límites:** el caso de prueba es una reconstrucción (`tests/fixtures/polling-rate.srt`), no la transcripción real, y no se probó contra ningún proveedor de verdad. Si la pregunta y la respuesta quedaron en una misma frase, no se suma; fuera del caso del relativo, tampoco si el título no repite ninguna palabra de la frase anterior.

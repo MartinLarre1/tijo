@@ -3,8 +3,15 @@
 // duración se ajusta a la pedida, y lo que cita frases que no existen se descarta.
 
 import { z } from 'zod';
-import type { Lang } from '@/core/language';
-import { fold } from '@/core/language';
+import {
+  bare,
+  fold,
+  isContentWord,
+  isQuestion,
+  startsLikeAnswer,
+  startsWithRelative,
+  type Lang,
+} from '@/core/language';
 import { makeTitle } from '@/core/ideas';
 import {
   MIN_USEFUL_SECONDS,
@@ -60,11 +67,58 @@ export function parseRanking(text: string): Ranking | null {
   return rankingSchema.safeParse(parseJson(text)).data?.ranking ?? null;
 }
 
+const contentWords = (lang: Lang, text: string) =>
+  text
+    .split(/\s+/)
+    .filter((word) => isContentWord(lang, word))
+    .map(bare);
+
 /**
- * El tramo citado, con la duración pedida: si se pasa, se recorta por el final; si se queda corto, se alarga hacia
- * adelante y luego hacia atrás, siempre por frases enteras. null si no hay forma.
+ * ¿El tramo arranca en la respuesta y la frase de antes es lo que la plantea? Un relativo colgado ("En cual...") la
+ * necesita siempre. En los demás casos, esa frase tiene que hablar de lo mismo que el título (que la transcripción
+ * puede no escribir igual), y ser una pregunta o el tramo empezar como quien responde.
+ */
+function needsPrevious(
+  first: number,
+  title: string,
+  sentences: readonly Sentence[],
+  lang: Lang,
+): boolean {
+  const opening = sentences[first]?.text;
+  const previous = sentences[first - 1]?.text;
+  if (opening === undefined || previous === undefined) return false;
+  if (startsWithRelative(opening)) return true;
+  // Un tramo que ya abre con su propia pregunta tiene gancho: no se le cambia por la pregunta de antes.
+  const answers = startsLikeAnswer(opening) || (isQuestion(previous) && !isQuestion(opening));
+  if (!answers) return false;
+  const topic = new Set(contentWords(lang, title));
+  return contentWords(lang, previous).some((word) => topic.has(word));
+}
+
+/**
+ * El tramo citado, ajustado a la duración pedida. Si el modelo arrancó en la respuesta, se suma la frase anterior como
+ * gancho, salvo que para hacerle lugar haya que recortar más de una frase del final o dejarlo cortado. null si no
+ * hay forma.
  */
 export function fitCandidate(
+  raw: Pick<RawIdea, 'first' | 'last'> & Partial<Pick<RawIdea, 'title'>>,
+  sentences: readonly Sentence[],
+  lang: Lang,
+  range: LengthRange,
+): Candidate | null {
+  const cited = fitRange(raw, sentences, lang, range);
+  if (!needsPrevious(raw.first, raw.title ?? '', sentences, lang)) return cited;
+  const led = fitRange({ first: raw.first - 1, last: raw.last }, sentences, lang, range);
+  if (!led || led.last < raw.first) return cited;
+  if (cited && (led.last < cited.last - 1 || (led.endsCut && !cited.endsCut))) return cited;
+  return led;
+}
+
+/**
+ * Si se pasa de largo, se recorta por el final; si se queda corto, se alarga hacia adelante y luego hacia atrás,
+ * siempre por frases enteras.
+ */
+function fitRange(
   raw: Pick<RawIdea, 'first' | 'last'>,
   sentences: readonly Sentence[],
   lang: Lang,

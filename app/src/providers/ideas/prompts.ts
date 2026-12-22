@@ -1,6 +1,8 @@
 // Lo que se le pide al modelo de IA. Sube PROMPT_VERSION al cambiar el sentido de un prompt y anota por qué.
 //
 // v1 (2026-12-22): primera versión.
+// v2 (2026-12-22): pide incluir la pregunta que se responde (un Short arrancaba en la respuesta). Es una ayuda:
+//   la garantía está en `fitCandidate`.
 //
 // Reglas de diseño:
 // - El modelo cita NÚMEROS DE FRASE, nunca tiempos: los tiempos los calcula Tijo (un modelo los inventa).
@@ -10,7 +12,7 @@
 import type { IdeaStyle } from '@/core/types';
 import type { LlmRequest } from '../llm/types';
 
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 
 const STYLE: Record<IdeaStyle, string> = {
   auto: 'Sin preferencia: elige lo mejor del video, sea del tipo que sea.',
@@ -27,6 +29,7 @@ Cada línea de la transcripción es una frase con su número y el segundo en que
 Un buen fragmento:
 - Gancho: la primera frase atrapa (pregunta, dato, afirmación fuerte, contraste).
 - Autonomía: se entiende sin ver el resto. No empieza con "y", "pero" o "eso" ni depende de algo dicho antes.
+- Pregunta y respuesta: si el fragmento responde una pregunta o explica algo que la frase anterior plantea, "first" es esa frase anterior.
 - Valor: deja una idea, un consejo, una emoción o una risa.
 - Cierre: termina en una frase completa que remata. Nunca a mitad de una idea.
 

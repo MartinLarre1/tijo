@@ -1,4 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { generateIdeas } from '../../src/core/ideas';
+import { PROVIDERS, type ProviderId } from '../../src/core/settings';
+import { createAnthropic } from '../../src/providers/llm/anthropic';
+import { createGemini } from '../../src/providers/llm/gemini';
+import { createGroq } from '../../src/providers/llm/groq';
+import { createOpenAi } from '../../src/providers/llm/openai';
+import { parseTranscript } from '../../src/core/transcript-parse';
 import type { IdeaProgress, IdeaRequest } from '../../src/providers/ideas/types';
 import {
   fitCandidate,
@@ -151,6 +160,171 @@ describe('tiempos: nunca los del modelo', () => {
       'la frase NÚMERO 3',
     );
     expect(ideaTexts({ ...raw, title: ' ' }, candidate).title).not.toBe('');
+  });
+});
+
+// Reconstrucción de un caso reportado: la IA citó desde la respuesta y el Short arrancaba sin la pregunta.
+describe('el clip no arranca en la respuesta: incluye la pregunta anterior', () => {
+  const parsed = parseTranscript(
+    readFileSync(resolve(import.meta.dirname, '../fixtures/polling-rate.srt'), 'utf8'),
+  );
+  if (!parsed.ok) throw new Error('el fixture no se pudo leer');
+  const transcript = parsed.transcript;
+  const sentences = sentencesOf(transcript);
+  const QUESTION = 'Para qué sirve el Polling Rate';
+  const TITLE = 'Qué es el Polling Rate del mouse';
+
+  it('con la respuesta de Gemini que cortaba la pregunta, el Short empieza en ella', async () => {
+    expect(sentences[2]?.text).toBe(QUESTION);
+    const { client } = fakeClient(() =>
+      answer(idea(3, 7, { title: TITLE, hook: 'Básicamente es cuántas veces por segundo' })),
+    );
+    const [only] = await createAiIdeas({ client, blockMinutes: 12 }).generate(input(transcript));
+    expect(only?.start).toBe(sentences[2]?.start);
+    expect(only?.end).toBe(sentences[7]?.end);
+    expect(only?.hook).toBe(QUESTION);
+    expect(only?.title).toBe(TITLE);
+  });
+
+  const talkFrom = (lines: readonly string[]) => sentencesFrom(lines, { gap: 1 });
+  const filler = (n: number) => `El mouse número ${n} tiene botones cómodos y buen cable.`;
+  const fitted = (lines: readonly string[], first: number, title = TITLE, maxLen = 60) => {
+    const all = talkFrom(lines);
+    const candidate = fitCandidate({ first, last: all.length - 1, title }, all, 'es', {
+      minLen: 10,
+      maxLen,
+    });
+    return candidate?.sentences[0]?.text;
+  };
+  const rest = [filler(1), filler(2), filler(3)];
+
+  it.each([
+    'En cuál mouse se nota esto.',
+    'Básicamente es la frecuencia de reporte.',
+    'Eso es lo que manda el mouse.',
+  ])('"%s" es una respuesta: suma la frase anterior si habla de lo mismo', (opening) => {
+    const before = 'Hoy toca explicar el Polling Rate.';
+    expect(fitted([filler(0), before, opening, ...rest], 2)).toBe(before);
+  });
+
+  it('una pregunta anterior sobre el tema del título también se suma', () => {
+    const question = '¿Qué es el polling rate?';
+    expect(fitted([filler(0), question, 'El mouse reporta su posición.', ...rest], 2)).toBe(
+      question,
+    );
+  });
+
+  it.each([
+    ['habla de otra cosa', 'Primero limpia bien la mesa.', 'Básicamente es la frecuencia.'],
+    ['no es pregunta ni el clip responde', 'El Polling Rate va en hercios.', 'El mouse reporta.'],
+  ])('no suma nada si la frase anterior %s', (_name, before, opening) => {
+    expect(fitted([filler(0), before, opening, ...rest], 2)).toBe(opening);
+  });
+
+  // "En cual..." o "El cual..." sin tilde no se sostienen solos: aunque la frase anterior haya quedado mal
+  // transcrita y no comparta ninguna palabra con el título, hace falta.
+  it.each([
+    'En cual básicamente es la frecuencia.',
+    'El cual manda la posición del mouse.',
+    'Y lo cual se nota al jugar.',
+  ])('"%s" continúa la frase anterior, hable como hable el título', (opening) => {
+    const before = 'Vamos ahora con el Poderate.';
+    expect(fitted([filler(0), before, opening, ...rest], 2)).toBe(before);
+  });
+
+  it.each(['¿En cuál se nota más?', 'Básicamente es la frecuencia.', 'Cual es mejor para jugar.'])(
+    '"%s" no suma una frase que habla de otra cosa',
+    (opening) => {
+      expect(fitted([filler(0), 'Primero limpia bien la mesa.', opening, ...rest], 2)).toBe(
+        opening,
+      );
+    },
+  );
+
+  const providers = {
+    anthropic: {
+      create: createAnthropic,
+      reply: (text: string) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }),
+    },
+    openai: {
+      create: createOpenAi,
+      reply: (text: string) => ({
+        status: 'completed',
+        output: [{ type: 'message', content: [{ type: 'output_text', text }] }],
+      }),
+    },
+    gemini: {
+      create: createGemini,
+      reply: (text: string) => ({
+        candidates: [{ finishReason: 'STOP', content: { parts: [{ text }] } }],
+      }),
+    },
+    groq: {
+      create: createGroq,
+      reply: (text: string) => ({
+        choices: [{ finish_reason: 'stop', message: { content: text } }],
+      }),
+    },
+  } satisfies Record<ProviderId, unknown>;
+
+  it.each(PROVIDERS)(
+    'vale igual con %s: pide la pregunta y el clip empieza en ella',
+    async (id) => {
+      const fetchFn = vi.fn<typeof fetch>(() =>
+        Promise.resolve(Response.json(providers[id].reply(answer(idea(3, 7, { title: TITLE }))))),
+      );
+      const client = providers[id].create({
+        apiKey: 'clave-de-mentira',
+        model: AI_PROVIDERS[id].models[0].id,
+        maxOutputTokens: AI_PROVIDERS[id].maxOutputTokens,
+        fetchFn,
+      });
+      const [only] = await createAiIdeas({ client, blockMinutes: 12 }).generate(input(transcript));
+      expect(only?.hook).toBe(QUESTION);
+      expect(fetchFn.mock.calls[0]?.[1]?.body).toContain('Pregunta y respuesta');
+    },
+  );
+
+  it('la primera frase del video no tiene anterior', () => {
+    const opening = 'Básicamente es el Polling Rate.';
+    expect(fitted([opening, ...rest], 0)).toBe(opening);
+  });
+
+  it('si la pregunta no entra en la duración máxima, se queda el tramo citado', () => {
+    const question = `¿Para qué sirve el Polling Rate ${'y todo lo demás '.repeat(6)}?`;
+    const opening = 'Básicamente es la frecuencia de reporte.';
+    expect(fitted([question, opening, filler(1), filler(2)], 1, TITLE, 14)).toBe(opening);
+  });
+
+  it('no suma la pregunta si para hacerle lugar se pierde buena parte de la respuesta', () => {
+    const question = `¿Para qué sirve el Polling Rate ${'y todo lo demás '.repeat(6)}?`;
+    const opening = 'Básicamente es la frecuencia de reporte.';
+    // Con 16 s entran la pregunta y la primera frase de la respuesta, pero no las dos que siguen.
+    expect(fitted([question, opening, filler(1), filler(2)], 1, TITLE, 16)).toBe(opening);
+  });
+
+  it('"¿En cuál...?" con signos también cuenta como respuesta', () => {
+    const before = 'Hoy toca explicar el Polling Rate.';
+    expect(fitted([filler(0), before, '¿En cuál mouse se nota esto?', ...rest], 2)).toBe(before);
+  });
+
+  it('si el clip ya abre con su propia pregunta, no lo reemplaza por la anterior', () => {
+    const opening = '¿Cuál conviene usar para jugar?';
+    expect(fitted([filler(0), '¿Qué es el Polling Rate?', opening, ...rest], 2)).toBe(opening);
+  });
+
+  it('sin IA, el mismo video también propone empezar en la pregunta', () => {
+    let n = 0;
+    const ideas = generateIdeas(transcript, {
+      projectId: 'p1',
+      minLen: 20,
+      maxLen: 60,
+      style: 'auto',
+      count: 'auto',
+      maxIdeas: 100,
+      makeId: () => `i${++n}`,
+    });
+    expect(ideas.map((item) => item.hook)).toContain(QUESTION);
   });
 });
 

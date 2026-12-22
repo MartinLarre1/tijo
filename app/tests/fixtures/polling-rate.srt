@@ -1,0 +1,35 @@
+1
+00:00:00,500 --> 00:00:04,000
+Hoy vamos a revisar los ajustes del mouse para jugar mejor.
+
+2
+00:00:04,300 --> 00:00:08,000
+Primero limpia el sensor y usa una superficie pareja.
+
+3
+00:00:09,000 --> 00:00:11,000
+Para qué sirve el Polling Rate
+
+4
+00:00:11,900 --> 00:00:17,000
+Básicamente es cuántas veces por segundo el mouse le avisa a la computadora dónde está.
+
+5
+00:00:17,300 --> 00:00:21,500
+Un mouse de 125 hercios avisa cada ocho milisegundos.
+
+6
+00:00:21,800 --> 00:00:25,500
+Uno de 1000 hercios lo hace cada milisegundo.
+
+7
+00:00:25,800 --> 00:00:30,500
+Esa diferencia se nota sobre todo en juegos rápidos de disparos.
+
+8
+00:00:30,800 --> 00:00:35,500
+Por eso conviene subirlo si tu computadora lo aguanta.
+
+9
+00:00:36,800 --> 00:00:41,000
+Ahora hablemos de la sensibilidad y de los botones laterales.

@@ -118,12 +118,35 @@ const QUESTION_WORDS =
   set(`que como por cuando donde cual cuales quien quienes cuanto cuanta cuantos cuantas what
   how why when where which who whose`);
 
-/** ¿Es una pregunta? Signo de cierre, o empieza con una palabra interrogativa y lleva "¿". */
+// Whisper a veces omite los signos. Aquí NO se pliegan las tildes: es lo único que separa "cómo" de "como" y
+// "por qué" de "porque". "Qué" solo cuenta seguido de ciertos verbos, para no tomar "Qué bueno" como pregunta.
+const UNSIGNED_QUESTION =
+  /^(?:(?:y|pero|entonces|bueno)[,\s]+)?(?:(?:para|por) qué|cómo|cuál(?:es)?|cuánt[oa]s?|dónde|cuándo|quién(?:es)?|qué (?:es|son|significa|sirve|hace|pasa|tan))(?![\p{L}])/u;
+
+/** ¿Es una pregunta? Por los signos, o (sin ellos) porque arranca con un interrogativo con tilde. */
 export function isQuestion(sentenceText: string): boolean {
   const t = sentenceText.trim();
   if (/\?["')»\]]*$/.test(t) || t.startsWith('¿')) return true;
-  return QUESTION_WORDS.has(bare(t.split(/\s+/)[0] ?? '')) && /\?/.test(t);
+  if (QUESTION_WORDS.has(bare(t.split(/\s+/)[0] ?? '')) && /\?/.test(t)) return true;
+  // Una exclamación ("¡Cómo...!") o algo de dos palabras ("Cómo no.") no cuentan.
+  if (/!["')»\]]*$/.test(t) || t.split(/\s+/).length < 3) return false;
+  return UNSIGNED_QUESTION.test(t.normalize('NFC').toLowerCase());
 }
+
+// Sobre texto plegado. Separado de STARTERS a propósito: esos descuentan puntaje en cualquier clip.
+const ANSWER_OPENER = /^(?:(?:y|pues|bueno|entonces)[,\s]+)?(?:en cual|basicamente|eso es)\b/;
+
+/** ¿La oración arranca respondiendo algo que se preguntó o planteó antes ("Básicamente...", "Eso es...")? */
+export const startsLikeAnswer = (sentenceText: string): boolean =>
+  ANSWER_OPENER.test(fold(sentenceText).replace(/^[^\p{L}]+/u, ''));
+
+// Sin plegar y sin "¿" delante: "¿En cuál...?" es una pregunta completa; "En cual..." cuelga de lo anterior.
+const RELATIVE_OPENER =
+  /^(?:(?:y|pues|bueno|entonces)[,\s]+)?(?:(?:en|de|por|con|a|para) (?:(?:el|la|lo|los|las) )?|(?:el|la|lo|los|las|del|al) )cual(?:es)?(?![\p{L}])/u;
+
+/** ¿Arranca con un relativo ("En cual...", "Lo cual...") que sin la frase anterior no se entiende? */
+export const startsWithRelative = (sentenceText: string): boolean =>
+  RELATIVE_OPENER.test(sentenceText.trim().normalize('NFC').toLowerCase());
 
 type Patterns = Record<'es' | 'en', RegExp[]>;
 

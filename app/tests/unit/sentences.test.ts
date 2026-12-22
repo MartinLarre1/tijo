@@ -142,6 +142,26 @@ describe('language: utilidades', () => {
     expect(isQuestion('¿Sabes qué pasó')).toBe(true);
     expect(isQuestion('Esto es una pregunta?')).toBe(true);
     expect(isQuestion('Esto es una afirmación.')).toBe(false);
+    // Whisper a veces omite los signos: la tilde de la palabra interrogativa alcanza.
+    for (const text of [
+      'Para qué sirve el Polling Rate',
+      'Por qué se nota el cambio.',
+      'Cómo se configura el mouse',
+      'Y cuánto cuesta uno bueno',
+      'Qué es la sensibilidad',
+    ])
+      expect(isQuestion(text), text).toBe(true);
+    for (const text of [
+      'Como te decía antes, esto sirve.',
+      'Cuando grabas, cierra la puerta.',
+      'Porque el sensor es mejor.',
+      'Para que se note, súbelo.',
+      'Qué bueno quedó esto.',
+      'Cómo me gusta este mouse!',
+      'En cuál se nota más.',
+      'Cómo no.',
+    ])
+      expect(isQuestion(text), text).toBe(false);
     expect(isHookPhrase('es', 'Este es el error más común de todos')).toBe(true);
     expect(isHookPhrase('es', 'Nadie te dice esto')).toBe(true);
     expect(isHookPhrase('es', 'Graba siempre en un cuarto')).toBe(false); // "siempre" solo es señal débil
