@@ -43,8 +43,11 @@ export type LoadedInfo = {
   fallbackReason?: string;
 };
 
+/** Nombre con el que se informa la descarga de ONNX Runtime, que no es parte del modelo. */
+export const RUNTIME_FILE = 'onnxruntime';
+
 export type WorkerEvent =
-  /** Progreso de descarga de un archivo del modelo (bytes). */
+  /** Progreso de descarga de un archivo del modelo, o de ONNX Runtime (bytes). */
   | { type: 'download'; id: number; file: string; loaded: number; total: number }
   | ({ type: 'loaded'; id: number } & LoadedInfo)
   /** Terminó una ventana de 30 s del audio (`done` de `total`). */

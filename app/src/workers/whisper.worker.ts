@@ -8,7 +8,8 @@ import { env, pipeline } from '@huggingface/transformers';
 // ONNX Runtime necesita dos archivos (un módulo y un .wasm). Por defecto transformers.js los pide a un CDN
 // (jsDelivr); aquí se sirven desde nuestro propio sitio, con nombre con hash (`/assets/*`, caché de un año).
 import ortFactoryUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
-import ortWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+// El .wasm pesa más que el máximo por archivo del alojamiento: el build lo parte y aquí se une (`?chunks`).
+import ortWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?chunks';
 import {
   WHISPER_DTYPES,
   WHISPER_MODELS,
@@ -17,11 +18,13 @@ import {
 } from '@/providers/transcription/models';
 import { chunksToWords, type WhisperWordChunk } from '@/core/whisper-output';
 import { planWindows, wordsInCore } from '@/core/whisper-windows';
-import type {
-  LoadedInfo,
-  WhisperWord,
-  WorkerEvent,
-  WorkerRequest,
+import { loadLargeFile } from '@/storage/large-file';
+import {
+  RUNTIME_FILE,
+  type LoadedInfo,
+  type WhisperWord,
+  type WorkerEvent,
+  type WorkerRequest,
 } from '@/providers/transcription/protocol';
 
 type WorkerScope = {
@@ -35,7 +38,17 @@ const scope = self as unknown as WorkerScope;
 env.allowLocalModels = false;
 env.useWasmCache = false;
 const wasmEnv = env.backends.onnx.wasm;
-if (wasmEnv) wasmEnv.wasmPaths = { mjs: ortFactoryUrl, wasm: ortWasmUrl };
+if (wasmEnv) wasmEnv.wasmPaths = { mjs: ortFactoryUrl };
+
+/** Le da a ONNX Runtime su .wasm (una vez por worker). Se puede cancelar mientras baja. */
+async function prepareRuntime(id: number, signal: AbortSignal): Promise<void> {
+  if (!wasmEnv || wasmEnv.wasmBinary) return;
+  wasmEnv.wasmBinary = await loadLargeFile(ortWasm, {
+    signal,
+    onProgress: (loaded, total) =>
+      post({ type: 'download', id, file: RUNTIME_FILE, loaded, total }),
+  });
+}
 
 type AsrOutput = { text: string; chunks?: WhisperWordChunk[] };
 type AsrCall = (audio: Float32Array, options: Record<string, unknown>) => Promise<AsrOutput>;
@@ -51,6 +64,8 @@ type AsrPipeline = AsrCall & {
 type Loaded = { model: WhisperModelId; device: WhisperDevice; asr: AsrPipeline; info: LoadedInfo };
 let loaded: Loaded | null = null;
 let aborted = false;
+/** Corta la descarga de ONNX Runtime. (La del modelo la hace transformers.js, que no admite cancelar.) */
+let loading: AbortController | null = null;
 
 class AbortSignalError extends Error {
   constructor() {
@@ -134,6 +149,9 @@ async function handleLoad(request: Extract<WorkerRequest, { type: 'load' }>): Pr
     return;
   }
   loaded = null;
+  aborted = false;
+  loading = new AbortController();
+  await prepareRuntime(request.id, loading.signal);
 
   let device: WhisperDevice = 'wasm';
   let gpuName: string | undefined;
@@ -304,6 +322,7 @@ scope.addEventListener('message', (event) => {
   const request = event.data;
   if (request.type === 'abort') {
     aborted = true;
+    loading?.abort();
     return;
   }
   queue = queue.then(async () => {

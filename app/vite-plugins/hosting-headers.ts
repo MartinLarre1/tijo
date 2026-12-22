@@ -1,6 +1,6 @@
-// Aplica en `vite preview` las mismas cabeceras que Netlify aplicará en producción.
+// Aplica en `vite preview` las mismas cabeceras que el alojamiento (Cloudflare) aplicará en producción.
 //
-// La fuente de verdad es `public/_headers` (Netlify la copia a `dist/`). Sin este plugin,
+// La fuente de verdad es `public/_headers` (Vite la copia a `dist/` y Cloudflare la lee de ahí). Sin este plugin,
 // `vite preview` ignora la CSP y los errores de CSP solo aparecerían ya desplegado.
 // En `vite dev` NO se aplica: el HMR de React usa scripts en línea que la CSP bloquearía.
 
@@ -10,7 +10,7 @@ import type { Plugin } from 'vite';
 
 export type HeaderRule = { pattern: string; headers: Record<string, string> };
 
-/** Lee el formato de `_headers` de Netlify: rutas sin sangría y cabeceras con sangría debajo. */
+/** Lee el formato de `_headers` de Cloudflare: rutas sin sangría y cabeceras con sangría debajo. */
 export function parseHeadersFile(text: string): HeaderRule[] {
   const rules: HeaderRule[] = [];
   let current: HeaderRule | null = null;
@@ -39,23 +39,26 @@ export function matchesPattern(pattern: string, path: string): boolean {
   return new RegExp(`^${pattern.split('*').map(escapeRegex).join('.*')}$`).test(path);
 }
 
-/** Cabeceras que corresponden a una ruta. Si dos reglas repiten una cabecera, gana la última. */
+/** Cabeceras que corresponden a una ruta. Si dos reglas repiten una, Cloudflare une los valores con una coma. */
 export function headersForPath(rules: HeaderRule[], path: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const rule of rules) {
-    if (matchesPattern(rule.pattern, path)) Object.assign(result, rule.headers);
+    if (!matchesPattern(rule.pattern, path)) continue;
+    for (const [name, value] of Object.entries(rule.headers)) {
+      result[name] = result[name] === undefined ? value : `${result[name]}, ${value}`;
+    }
   }
   return result;
 }
 
-export function netlifyHeaders(): Plugin {
+export function hostingHeaders(): Plugin {
   return {
-    name: 'tijo:netlify-headers',
+    name: 'tijo:hosting-headers',
     configurePreviewServer(server) {
       const file = resolve(server.config.root, server.config.build.outDir, '_headers');
       if (!existsSync(file)) {
         server.config.logger.warn(
-          '[tijo:netlify-headers] no hay dist/_headers; ejecuta `npm run build` antes.',
+          '[tijo:hosting-headers] no hay dist/_headers; ejecuta `npm run build` antes.',
         );
         return;
       }

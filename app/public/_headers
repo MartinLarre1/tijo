@@ -1,15 +1,17 @@
-# Cabeceras de Netlify para Tijo. FUENTE ÚNICA: `vite preview` (vite-plugins/netlify-headers.ts)
-# lee este mismo archivo, así la CSP real se prueba en local y en los tests e2e.
+# Cabeceras de Tijo en Cloudflare (Workers Static Assets). FUENTE ÚNICA: `vite preview`
+# (vite-plugins/hosting-headers.ts) lee este mismo archivo, así la CSP real se prueba en local y en los tests e2e.
+# Formato y límites (verificados el 2026-12-22): 100 reglas, 2.000 caracteres por línea y un solo `*` por ruta.
+# https://developers.cloudflare.com/workers/static-assets/headers/
 #
-# Regla de mantenimiento: ninguna cabecera se define en dos reglas que puedan coincidir con la misma
-# ruta (un test lo comprueba), porque Netlify y el plugin local no resolverían igual el choque.
+# Regla de mantenimiento: ninguna cabecera se define en dos reglas que puedan coincidir con la misma ruta (un test lo
+# comprueba), porque Cloudflare une los dos valores con una coma y el resultado se contradice.
 
 # Fase 4 (verificado el 2026-12-21 con curl): los modelos de Whisper salen de huggingface.co, que responde con
 # `Access-Control-Allow-Origin` = el origen que pregunta, y los archivos grandes se redirigen a un CDN
 # (`us.aws.cdn.hf.co`, con `Access-Control-Allow-Origin: *`). Por eso connect-src admite *.huggingface.co y *.hf.co.
 # 'wasm-unsafe-eval' es lo único que deja compilar WebAssembly (ONNX Runtime) sin abrir 'unsafe-eval' para JS.
 # Fase 7 (verificado el 2026-12-22 con curl): las cuatro APIs de IA aceptan llamadas directas del navegador (CORS), así
-# que la clave va de la persona al proveedor sin pasar por Netlify. Son los `origin` de src/providers/models.ts.
+# que la clave va de la persona al proveedor sin pasar por ningún servidor de Tijo. Son los `origin` de src/providers/models.ts.
 # TODO(fase 8): ffmpeg.wasm puede pedir más (comprobarlo entonces; no se asume).
 #
 # Aislamiento entre orígenes (COOP + COEP require-corp): activa SharedArrayBuffer, que ONNX Runtime usa para
@@ -25,7 +27,9 @@
   Cross-Origin-Embedder-Policy: require-corp
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.anthropic.com https://api.openai.com https://generativelanguage.googleapis.com https://api.groq.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
-# Archivos con hash en el nombre: nunca cambian, caché de un año.
+# Archivos con hash en el nombre: nunca cambian, caché de un año. Aquí están también los trozos de los archivos grandes
+# (vite-plugins/split-files.ts), que no necesitan nada más: son del mismo origen y, como terminan en .wasm, Cloudflare
+# los sirve como application/wasm y los comprime.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 

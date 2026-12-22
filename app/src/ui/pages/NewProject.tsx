@@ -21,7 +21,7 @@ import {
 import { useT, type TFunction } from '@/i18n/use-t';
 import { getLimits } from '@/plans/limits';
 import { aiTarget } from '@/providers/models';
-import { WHISPER_MODELS, modelForEngine } from '@/providers/transcription/models';
+import { firstDownloadBytes, modelForEngine } from '@/providers/transcription/models';
 import { LimitError, createProject, getSettings } from '@/storage/db';
 import { AlertIcon } from '@/ui/components/icons';
 import { DropZone } from '@/ui/components/DropZone';
@@ -440,7 +440,7 @@ export function Component() {
         {localModel ? (
           <p className="muted">
             {t('newProject.engine.download', {
-              size: formatBytes(WHISPER_MODELS[localModel].downloadBytes.wasm),
+              size: formatBytes(firstDownloadBytes(localModel)),
             })}
           </p>
         ) : null}

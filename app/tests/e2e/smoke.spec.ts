@@ -454,13 +454,14 @@ test.describe('menú en móvil', () => {
 });
 
 test.describe('SEO y recursos estáticos', () => {
-  test('metadatos sociales con URL absoluta y recursos que existen', async ({ page, request }) => {
+  test('metadatos sociales y recursos que existen', async ({ page, request }) => {
     await page.goto('/');
-    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(og).toMatch(/^https:\/\/.+\/og-image\.png$/);
-    expect(await page.locator('meta[property="og:url"]').getAttribute('content')).toMatch(
-      /^https:\/\//,
-    );
+    // Con VITE_SITE_URL llevan la URL absoluta; sin ella no están (nunca una relativa ni una inventada).
+    for (const property of ['og:image', 'og:url']) {
+      const meta = page.locator(`meta[property="${property}"]`);
+      if (await meta.count()) expect(await meta.getAttribute('content')).toMatch(/^https:\/\//);
+    }
+    expect(await page.content()).not.toContain('__SITE_URL__');
     expect(await page.locator('html').getAttribute('lang')).toBe('es');
 
     for (const path of [
@@ -472,7 +473,6 @@ test.describe('SEO y recursos estáticos', () => {
       '/icon-512.png',
       '/og-image.png',
       '/robots.txt',
-      '/sitemap.xml',
       '/brand/tijo-logo-dark.svg',
       '/brand/tijo-logo-light.svg',
     ]) {

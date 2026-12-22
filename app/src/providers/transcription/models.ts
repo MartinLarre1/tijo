@@ -52,6 +52,14 @@ export const WHISPER_MODELS: Record<WhisperModelId, WhisperModel> = {
   },
 };
 
+/** ONNX Runtime, el motor que ejecuta el modelo: también se descarga la primera vez (unos 7 MB, comprimido). */
+const RUNTIME_BYTES = 27 * MB;
+
+/** Lo que se avisa antes de la primera transcripción: modelo y motor, igual que la barra de descarga. */
+export function firstDownloadBytes(model: WhisperModelId): number {
+  return WHISPER_MODELS[model].downloadBytes.wasm + RUNTIME_BYTES;
+}
+
 /** Con qué números se carga el modelo en cada dispositivo (ver DECISIONS.md, Fase 4). */
 export const WHISPER_DTYPES: Record<WhisperDevice, WhisperDtype> = {
   wasm: 'q8',

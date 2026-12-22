@@ -21,12 +21,14 @@
   },
   "include": [
     "vite.config.ts",
+    "vite.cloudflare.config.ts",
+    "cloudflare.config.ts",
     "vite-plugins",
     "playwright.config.ts",
+    "playwright.cloudflare.config.ts",
     "eslint.config.js",
     "tests",
     "scripts/**/*.ts",
-    "netlify/**/*.ts",
     "src"
   ]
 }

@@ -10,7 +10,7 @@
 //   - public/og-image.png          (1200x630: wordmark sobre el color --bg)
 //
 // Las salidas SE VERSIONAN. Este script no corre dentro de `npm run build`,
-// así Netlify no necesita `sharp` ni `wawoff2`.
+// así el build no necesita `sharp` ni `wawoff2`.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

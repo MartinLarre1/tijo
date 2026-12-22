@@ -11,7 +11,7 @@ import {
 } from '@/core/processing-stages';
 import type { Project } from '@/core/types';
 import { useLocale, useT, type TFunction } from '@/i18n/use-t';
-import { WHISPER_MODELS, modelForEngine } from '@/providers/transcription/models';
+import { firstDownloadBytes, modelForEngine } from '@/providers/transcription/models';
 import type { LlmErrorKind } from '@/providers/llm/errors';
 import { AI_PROVIDERS } from '@/providers/models';
 import { AbortedError, type ReadyInfo } from '@/providers/transcription/types';
@@ -327,7 +327,7 @@ function ProcessingScreen({ data, reload }: { data: Loaded; reload: () => void }
 
   // ---------- Qué mostrar ----------
   const model = modelForEngine(project.settings.engine);
-  const modelSize = model ? formatBytes(WHISPER_MODELS[model].downloadBytes.wasm) : '';
+  const modelSize = model ? formatBytes(firstDownloadBytes(model)) : '';
   const stage = progress?.stage ?? 'read';
   const overall = progress ? overallFraction(progress.stage, progress.fraction) : 0;
 

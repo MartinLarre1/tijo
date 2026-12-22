@@ -1,5 +1,12 @@
 /// <reference types="vite/client" />
 
+/** Archivo que el build parte en trozos (vite-plugins/split-files.ts); se abre con `loadLargeFile`. */
+declare module '*?chunks' {
+  import type { LargeFile } from '@/storage/large-file';
+  const file: LargeFile;
+  export default file;
+}
+
 /** Versión de package.json, inyectada por Vite (ver `define` en vite.config.ts). */
 declare const __APP_VERSION__: string;
 

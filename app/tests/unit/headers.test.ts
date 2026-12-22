@@ -6,7 +6,7 @@ import {
   headersForPath,
   matchesPattern,
   parseHeadersFile,
-} from '../../vite-plugins/netlify-headers';
+} from '../../vite-plugins/hosting-headers';
 
 const file = readFileSync(resolve(import.meta.dirname, '../../public/_headers'), 'utf8');
 const rules = parseHeadersFile(file);
@@ -17,6 +17,7 @@ const SAMPLE_PATHS = [
   '/app/nuevo',
   '/assets/index-abc.js',
   '/fonts/a.woff2',
+  '/assets/motor.1-2.abc.wasm',
   '/brand/x.svg',
 ];
 
@@ -45,7 +46,20 @@ describe('parseHeadersFile / matchesPattern', () => {
   });
 });
 
+it('si dos reglas repiten una cabecera se unen con una coma, como en Cloudflare', () => {
+  const repeated = parseHeadersFile(
+    '/*\n  X-Robots-Tag: noindex\n/a/*\n  X-Robots-Tag: nosnippet\n',
+  );
+  expect(headersForPath(repeated, '/a/b')['X-Robots-Tag']).toBe('noindex, nosnippet');
+});
+
 describe('public/_headers (fuente única de cabeceras)', () => {
+  it('respeta el formato de Cloudflare: 100 reglas, 2.000 caracteres por línea y un solo * por ruta', () => {
+    expect(rules.length).toBeLessThanOrEqual(100);
+    for (const line of file.split(/\r?\n/)) expect(line.length).toBeLessThanOrEqual(2000);
+    for (const { pattern } of rules) expect(pattern.split('*').length).toBeLessThanOrEqual(2);
+  });
+
   it('ninguna cabecera se define en dos reglas que coincidan con la misma ruta', () => {
     for (const path of SAMPLE_PATHS) {
       const seen = new Set<string>();
@@ -110,6 +124,9 @@ describe('public/_headers (fuente única de cabeceras)', () => {
   it('los archivos con hash tienen caché inmutable de un año y el HTML no recibe caché larga', () => {
     expect(headersForPath(rules, '/assets/index-abc.js')['Cache-Control']).toBe(
       'public, max-age=31536000, immutable',
+    );
+    expect(headersForPath(rules, '/assets/motor.1-2.abc.wasm')['Cache-Control']).toContain(
+      'immutable',
     );
     expect(headersForPath(rules, '/')['Cache-Control']).toBeUndefined();
     expect(headersForPath(rules, '/planes')['Cache-Control']).toBeUndefined();

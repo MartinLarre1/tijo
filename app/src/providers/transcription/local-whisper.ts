@@ -1,5 +1,5 @@
 import { WHISPER_MODELS, modelForEngine, type WhisperDevice, type WhisperModelId } from './models';
-import type { LoadedInfo, WorkerEvent, WorkerRequest } from './protocol';
+import { RUNTIME_FILE, type LoadedInfo, type WorkerEvent, type WorkerRequest } from './protocol';
 import {
   AbortedError,
   type PrepareOptions,
@@ -138,9 +138,11 @@ export class LocalWhisper implements TranscriptionProvider {
             seenTotal += file.total;
           }
           // El total real solo se conoce archivo por archivo: se usa el mayor entre lo visto y lo esperado.
+          // ONNX Runtime va aparte: solo cuenta si se está bajando (la próxima vez ya está guardado).
+          const runtime = this.downloaded.get(RUNTIME_FILE)?.total ?? 0;
           const expected = Math.max(
             seenTotal,
-            modelInfo.downloadBytes[this.info?.device ?? 'wasm'],
+            modelInfo.downloadBytes[this.info?.device ?? 'wasm'] + runtime,
           );
           options.onDownload?.({
             loadedBytes,
