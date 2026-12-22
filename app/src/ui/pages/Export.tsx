@@ -25,6 +25,7 @@ import {
   type StoredTranscript,
 } from '@/core/types';
 import { useLocale, useT } from '@/i18n/use-t';
+import { getLimits } from '@/plans/limits';
 import {
   getProject,
   getStoredTranscript,
@@ -33,6 +34,7 @@ import {
   updateIdea,
   updateProject,
 } from '@/storage/db';
+import { ClipRender } from '@/ui/components/ClipRender';
 import { DownloadIcon, TrashIcon } from '@/ui/components/icons';
 import { downloadBlob } from '@/ui/lib/download';
 import { useAsync } from '@/ui/lib/use-async';
@@ -96,6 +98,8 @@ function Exporter({ project: initialProject, transcript, ideas: initialIdeas }: 
   }));
   const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Mientras se crean clips no se cambia lo que los define (tamaño, cuadros por segundo). */
+  const [rendering, setRendering] = useState(false);
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
 
@@ -418,6 +422,7 @@ function Exporter({ project: initialProject, transcript, ideas: initialIdeas }: 
                   id="export-fps"
                   className="field"
                   value={fps ?? ''}
+                  disabled={rendering}
                   aria-describedby={detected ? undefined : 'export-fps-hint'}
                   onChange={(event) =>
                     saveSettings({ fps: Number(event.target.value) as FrameRate })
@@ -447,6 +452,7 @@ function Exporter({ project: initialProject, transcript, ideas: initialIdeas }: 
                   id="export-width"
                   className="field"
                   value={settings.width}
+                  disabled={rendering}
                   onChange={(event) =>
                     saveSettings({ width: Number(event.target.value) as ExportSettings['width'] })
                   }
@@ -553,14 +559,7 @@ function Exporter({ project: initialProject, transcript, ideas: initialIdeas }: 
                     </label>
                   );
                 })}
-                {/* TODO(fase 8): clips MP4. FCPXML (opcional, experimental) queda sin hacer: ver PROGRESS.md. */}
-                <label className={`${styles.option} ${styles.optionDisabled}`}>
-                  <input type="checkbox" disabled checked={false} readOnly />
-                  <span>
-                    {t('exportPage.mp4')}
-                    <span className={`chip ${styles.soon}`}>{t('exportPage.soon')}</span>
-                  </span>
-                </label>
+                {/* FCPXML (opcional, experimental) queda sin hacer: ver PROGRESS.md. */}
                 <label className={`${styles.option} ${styles.optionDisabled}`}>
                   <input type="checkbox" disabled checked={false} readOnly />
                   <span>
@@ -616,6 +615,20 @@ function Exporter({ project: initialProject, transcript, ideas: initialIdeas }: 
                 </>
               )}
             </section>
+
+            {getLimits().renderClips ? (
+              <ClipRender
+                project={project}
+                queue={queue}
+                words={words}
+                settings={settings}
+                fps={fps}
+                duration={duration}
+                onSettings={saveSettings}
+                onRendering={setRendering}
+                onDownloaded={markDone}
+              />
+            ) : null}
 
             <section className={styles.section} aria-labelledby="export-guide">
               <h2 id="export-guide" className={styles.sectionTitle}>

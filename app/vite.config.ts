@@ -36,6 +36,9 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
     },
+    // @ffmpeg/ffmpeg abre su worker con `new URL('./worker.js', import.meta.url)`: si Vite lo empaqueta antes, en
+    // desarrollo esa ruta deja de existir.
+    optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
     server: { port: 5173 },
     preview: { port: 4173, strictPort: true },
     test: {

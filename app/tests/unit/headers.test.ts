@@ -103,6 +103,7 @@ describe('public/_headers (fuente única de cabeceras)', () => {
     // Los únicos orígenes externos son los modelos de Whisper y las APIs de IA, y solo para conectarse.
     expect(directives['connect-src']).toEqual([
       "'self'",
+      'blob:', // ffmpeg.wasm recibe su .wasm, ya unido, como dirección blob: de la propia página
       'https://huggingface.co',
       'https://*.huggingface.co',
       'https://*.hf.co',

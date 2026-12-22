@@ -45,9 +45,50 @@
     },
     "xmlNote": "Validado en su estructura; todavía sin probar en un editor real. El encuadre va como escala y posición aproximadas.",
     "noSubtitles": "Este proyecto no tiene transcripción: no se pueden generar subtítulos.",
-    "mp4": "Clips MP4 listos para subir",
     "soon": "Próximamente",
     "fcpxml": "FCPXML (Final Cut Pro actual)",
+    "render": {
+      "title": "Clips MP4",
+      "lead": "Crea los videos ya terminados, en tu navegador. Tu video no se sube a ningún lado.",
+      "modeLabel": "Cómo crear los clips",
+      "mode": {
+        "precise": {
+          "name": "Preciso (recomendado)",
+          "help": "Corta en el cuadro exacto, encuadra en vertical y graba los subtítulos y el gancho en la imagen. Tarda más."
+        },
+        "fast": {
+          "name": "Rápido",
+          "help": "Copia el tramo tal cual, en segundos: queda con el tamaño original, sin encuadre, subtítulos ni gancho, y puede empezar unos segundos antes del corte."
+        }
+      },
+      "captions": "Grabar los subtítulos en el video",
+      "slow": "Tu navegador tarda bastante más que un editor de video y usa cerca de 1 GB de memoria: prueba primero con un clip. Si son muchos o largos, conviene exportar la línea de tiempo.",
+      "slowSingle": "Este navegador solo puede usar un hilo, así que va a ser lento: calcula varios minutos por clip. Si son muchos o largos, conviene exportar la línea de tiempo.",
+      "firstDownload": "La primera vez se descarga la herramienta de video ({size}); después queda guardada.",
+      "missingCharacters": "La letra de los subtítulos no tiene estos caracteres y no van a aparecer en el MP4: {list}",
+      "audioOnly": "Este proyecto es solo de audio: no hay imagen para crear un MP4.",
+      "transcriptOnly": "Este proyecto se creó con una transcripción, sin video: no hay imagen para crear un MP4.",
+      "waiting": "en espera",
+      "ready": "listo, {size}, tardó {time}",
+      "createOne": "Crear",
+      "createOneLabel": "Crear el MP4 de {title}",
+      "retry": "Reintentar",
+      "createAll": "Crear los {n} clips",
+      "createAllOne": "Crear el clip",
+      "downloadAll": "Descargar los {n} clips (.zip)",
+      "working": "Creando clips: {percent} %",
+      "downloading": "Descargando la herramienta de video: {loaded} de {total}",
+      "remaining": "faltan unos {time}",
+      "cancelled": "Cancelado. Los clips que ya estaban listos siguen aquí.",
+      "clipError": "No se pudo crear este clip. Prueba otra vez o usa la línea de tiempo.",
+      "copyDetails": "Copiar detalles técnicos",
+      "keepOpen": "Los clips se pierden al salir de esta página: descárgalos antes.",
+      "leaveTitle": "¿Salir sin los clips?",
+      "leaveText": "Se cancela lo que se está creando y se pierden los clips que no descargaste.",
+      "leaveConfirm": "Salir",
+      "noPicture": "este archivo no tiene imagen",
+      "license": "Usa FFmpeg (licencia GPL)"
+    },
     "settingsTitle": "Ajustes",
     "fps": "Cuadros por segundo",
     "fpsDetected": "{fps} (detectado en el video)",
@@ -91,7 +132,7 @@
       },
       "capcut": {
         "name": "CapCut",
-        "steps": "CapCut no importa XML ni EDL. Recorta el clip a mano usando los tiempos del .csv e importa el .srt desde Subtítulos > Añadir subtítulos > Importar archivo (Captions > Add captions > Import file). Cuando lleguen los MP4, será un solo paso."
+        "steps": "CapCut no importa XML ni EDL. Lo más simple: crea los clips MP4 e impórtalos. Si prefieres los subtítulos editables, créalos sin subtítulos grabados e importa el .srt desde Subtítulos > Añadir subtítulos > Importar archivo (Captions > Add captions > Import file)."
       }
     },
     "limitsTitle": "Lo que no viaja",
@@ -264,7 +305,7 @@
     },
     "memory": {
       "q": "¿Por qué mi navegador se queda sin memoria con videos largos?",
-      "a": "El navegador limita la memoria que puede usar cada pestaña. Tijo procesa el audio por bloques para ahorrar memoria, pero renderizar clips MP4 de un video muy largo puede no caber. En ese caso exporta la línea de tiempo y renderiza en tu editor. Si ves lentitud, cierra otras pestañas pesadas."
+      "a": "El navegador limita la memoria que puede usar cada pestaña. Tijo lee tu video por partes, así que un archivo largo no es problema, pero crear clips MP4 es lento y usa cerca de 1 GB mientras trabaja. En un equipo modesto, o con muchos clips, exporta la línea de tiempo y renderiza en tu editor. Si ves lentitud, cierra otras pestañas pesadas."
     }
   },
   "footer": {
@@ -340,8 +381,7 @@
     "status": {
       "yes": "Sí",
       "no": "No",
-      "unknown": "No se pudo saber",
-      "pending": "Pendiente"
+      "unknown": "No se pudo saber"
     },
     "row": {
       "browser": {
@@ -354,7 +394,7 @@
       },
       "sharedArrayBuffer": {
         "label": "SharedArrayBuffer",
-        "note": "Permite usar varios hilos en la CPU para transcribir y, más adelante, en ffmpeg."
+        "note": "Permite usar varios hilos en la CPU para transcribir y para crear los clips MP4."
       },
       "isolated": {
         "label": "Aislamiento entre orígenes",
@@ -398,7 +438,7 @@
       },
       "ffmpeg": {
         "label": "Prueba de ffmpeg.wasm",
-        "note": "Disponible cuando llegue la exportación de clips MP4."
+        "note": "Codifica un segundo de video de prueba. La primera vez descarga la herramienta ({size})."
       },
       "audioDecoder": {
         "label": "Decodificar audio AAC",
@@ -426,7 +466,15 @@
     "copy": "Copiar detalles técnicos",
     "copied": "Copiado",
     "copyError": "No se pudo copiar. Selecciona el texto a mano.",
-    "copyHint": "Los detalles incluyen datos de tu navegador, no tu video ni tu transcripción."
+    "copyHint": "Los detalles incluyen datos de tu navegador, no tu video ni tu transcripción.",
+    "ffmpeg": {
+      "run": "Probar",
+      "running": "Probando…",
+      "ok": "Funciona ({threads}, {seconds} s)",
+      "multi": "varios hilos",
+      "single": "un hilo",
+      "failed": "Falló: {details}"
+    }
   },
   "browser": {
     "limited": {

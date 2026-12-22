@@ -14,6 +14,7 @@ import {
   IDEA_STATUSES,
   IDEA_STYLES,
   PROJECT_STAGES,
+  RENDER_MODES,
   SEQUENCE_MODES,
   SOURCE_KINDS,
   TRANSCRIPTION_ENGINES,
@@ -106,6 +107,7 @@ const projectSchema = z.object({
       sequenceMode: z.enum(SEQUENCE_MODES),
       handles: z.number().min(0).max(10),
       formats: z.array(z.enum(EXPORT_FORMATS)).max(EXPORT_FORMATS.length),
+      render: z.object({ mode: z.enum(RENDER_MODES), captions: z.boolean() }).optional(),
     })
     .optional(),
 });

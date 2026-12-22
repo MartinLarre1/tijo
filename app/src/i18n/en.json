@@ -45,9 +45,50 @@
     },
     "xmlNote": "Structurally validated; not yet tested in a real editor. Framing is exported as an approximate scale and position.",
     "noSubtitles": "This project has no transcript, so no subtitles can be generated.",
-    "mp4": "MP4 clips ready to upload",
     "soon": "Coming soon",
     "fcpxml": "FCPXML (current Final Cut Pro)",
+    "render": {
+      "title": "MP4 clips",
+      "lead": "Create the finished videos right in your browser. Your video is not uploaded anywhere.",
+      "modeLabel": "How to create the clips",
+      "mode": {
+        "precise": {
+          "name": "Precise (recommended)",
+          "help": "Cuts on the exact frame, crops to vertical and burns the captions and the hook into the picture. Takes longer."
+        },
+        "fast": {
+          "name": "Fast",
+          "help": "Copies the section as is, in seconds: it keeps the original size, with no crop, captions or hook, and may start a few seconds before the cut."
+        }
+      },
+      "captions": "Burn the captions into the video",
+      "slow": "Your browser takes quite a bit longer than a video editor and uses about 1 GB of memory: try one clip first. For many or long clips, exporting the timeline works better.",
+      "slowSingle": "This browser can only use one thread, so it will be slow: expect several minutes per clip. For many or long clips, exporting the timeline works better.",
+      "firstDownload": "The first time, the video tool is downloaded ({size}); after that it stays saved.",
+      "missingCharacters": "The caption font does not have these characters, so they will not appear in the MP4: {list}",
+      "audioOnly": "This project is audio only: there is no picture to create an MP4.",
+      "transcriptOnly": "This project was created from a transcript, without video: there is no picture to create an MP4.",
+      "waiting": "waiting",
+      "ready": "ready, {size}, took {time}",
+      "createOne": "Create",
+      "createOneLabel": "Create the MP4 for {title}",
+      "retry": "Retry",
+      "createAll": "Create the {n} clips",
+      "createAllOne": "Create the clip",
+      "downloadAll": "Download the {n} clips (.zip)",
+      "working": "Creating clips: {percent}%",
+      "downloading": "Downloading the video tool: {loaded} of {total}",
+      "remaining": "about {time} left",
+      "cancelled": "Cancelled. The clips that were ready are still here.",
+      "clipError": "This clip could not be created. Try again or use the timeline.",
+      "copyDetails": "Copy technical details",
+      "keepOpen": "Clips are lost when you leave this page: download them first.",
+      "leaveTitle": "Leave without the clips?",
+      "leaveText": "The clip in progress is cancelled and any clips you did not download are lost.",
+      "leaveConfirm": "Leave",
+      "noPicture": "this file has no picture",
+      "license": "Uses FFmpeg (GPL license)"
+    },
     "settingsTitle": "Settings",
     "fps": "Frames per second",
     "fpsDetected": "{fps} (detected in the video)",
@@ -91,7 +132,7 @@
       },
       "capcut": {
         "name": "CapCut",
-        "steps": "CapCut doesn't import XML or EDL. Trim the clip by hand using the .csv times and import the .srt from Captions > Add captions > Import file. Once MP4 export arrives, it'll be one step."
+        "steps": "CapCut doesn't import XML or EDL. The simplest way: create the MP4 clips and import them. If you'd rather have editable captions, create them without burned-in captions and import the .srt from Captions > Add captions > Import file."
       }
     },
     "limitsTitle": "What doesn't carry over",
@@ -264,7 +305,7 @@
     },
     "memory": {
       "q": "Why does my browser run out of memory with long videos?",
-      "a": "Browsers limit how much memory each tab can use. Tijo processes audio in chunks to save memory, but rendering MP4 clips from a very long video may not fit. In that case, export the timeline and render in your editor. If things feel slow, close other heavy tabs."
+      "a": "Browsers limit how much memory each tab can use. Tijo reads your video in parts, so a long file is not a problem, but creating MP4 clips is slow and uses about 1 GB while it works. On a modest computer, or with many clips, export the timeline and render in your editor. If things feel slow, close other heavy tabs."
     }
   },
   "footer": {
@@ -340,8 +381,7 @@
     "status": {
       "yes": "Yes",
       "no": "No",
-      "unknown": "Could not tell",
-      "pending": "Pending"
+      "unknown": "Could not tell"
     },
     "row": {
       "browser": {
@@ -354,7 +394,7 @@
       },
       "sharedArrayBuffer": {
         "label": "SharedArrayBuffer",
-        "note": "Lets the CPU use several threads to transcribe and, later, in ffmpeg."
+        "note": "Lets the CPU use several threads to transcribe and to create MP4 clips."
       },
       "isolated": {
         "label": "Cross-origin isolation",
@@ -398,7 +438,7 @@
       },
       "ffmpeg": {
         "label": "ffmpeg.wasm test",
-        "note": "Available once MP4 clip export arrives."
+        "note": "Encodes one second of test video. The first time it downloads the tool ({size})."
       },
       "audioDecoder": {
         "label": "AAC audio decoding",
@@ -426,7 +466,15 @@
     "copy": "Copy technical details",
     "copied": "Copied",
     "copyError": "Could not copy. Select the text by hand.",
-    "copyHint": "The details include browser data, not your video or your transcript."
+    "copyHint": "The details include browser data, not your video or your transcript.",
+    "ffmpeg": {
+      "run": "Test",
+      "running": "Testing…",
+      "ok": "Works ({threads}, {seconds} s)",
+      "multi": "several threads",
+      "single": "one thread",
+      "failed": "Failed: {details}"
+    }
   },
   "browser": {
     "limited": {

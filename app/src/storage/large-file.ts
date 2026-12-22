@@ -1,5 +1,5 @@
 // Descarga un archivo que el build partió en trozos (`import x from '...?chunks'`, ver vite-plugins/split-files.ts), lo
-// une, comprueba que esté intacto y lo guarda en Cache Storage. Lo usa ONNX Runtime; en la Fase 8, también ffmpeg.
+// une, comprueba que esté intacto y lo guarda en Cache Storage. Lo usan ONNX Runtime y ffmpeg.wasm.
 //
 // Por qué no basta con mirar el código de estado: el sitio es una SPA, así que si un trozo no existe (por ejemplo, justo
 // mientras se publica una versión nueva) el servidor contesta 200 con el HTML de la portada, y con caché de un año por

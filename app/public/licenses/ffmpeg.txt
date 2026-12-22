@@ -1,0 +1,21 @@
+Tijo uses ffmpeg.wasm to create MP4 clips in your browser.
+Tijo usa ffmpeg.wasm para crear los clips MP4 en tu navegador.
+
+  @ffmpeg/core 0.13.0 and @ffmpeg/core-mt 0.13.0
+  License: GPL-2.0-or-later. Full text: /licenses/GPL-2.0.txt
+  Used unmodified. The .wasm file is only split into parts for download and
+  joined again, byte for byte, in your browser.
+
+  They are FFmpeg compiled to WebAssembly together with libraries such as
+  x264 (and x265 in the multi-thread build), libass, FreeType, FriBidi,
+  HarfBuzz, dav1d, libvpx, Opus and LAME. Each keeps its own license.
+
+  Source code and build scripts for these exact versions:
+  https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.13.0
+  FFmpeg: https://ffmpeg.org
+
+  @ffmpeg/ffmpeg 0.13.0 (the JavaScript wrapper)
+  License: MIT. Copyright (c) 2019 Jerome Wu
+
+Captions are drawn with DM Sans (SIL Open Font License 1.1):
+  /fonts/OFL-DMSans.txt

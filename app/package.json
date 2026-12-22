@@ -26,6 +26,10 @@
     "deploy:dry": "npm run build && cf deploy ./dist --dry-run"
   },
   "dependencies": {
+    "@expo-google-fonts/dm-sans": "0.4.2",
+    "@ffmpeg/core": "0.13.0",
+    "@ffmpeg/core-mt": "0.13.0",
+    "@ffmpeg/ffmpeg": "0.13.0",
     "@huggingface/transformers": "4.3.2",
     "fflate": "0.8.4",
     "idb": "^8.0.4",
