@@ -53,11 +53,6 @@ export function Header() {
               </Link>
             </li>
             <li>
-              <NavLink className={styles.link} to="/planes">
-                {t('nav.plans')}
-              </NavLink>
-            </li>
-            <li>
               <NavLink className={styles.link} to="/ayuda" end>
                 {t('nav.help')}
               </NavLink>

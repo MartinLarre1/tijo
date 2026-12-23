@@ -42,7 +42,7 @@ describe('sitemap.xml y robots.txt', () => {
   it('el sitemap lista solo páginas públicas, con URL absoluta', () => {
     const xml = buildSitemap(site);
     expect(xml).toContain('<loc>https://tijo.test/</loc>');
-    expect(xml).toContain('<loc>https://tijo.test/planes</loc>');
+    expect(xml).toContain('<loc>https://tijo.test/ayuda</loc>');
     expect(xml).toContain('<loc>https://tijo.test/ayuda</loc>');
     expect(xml).not.toContain('/app');
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);

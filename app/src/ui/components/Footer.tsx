@@ -8,13 +8,10 @@ type Social = { name: string; url: string };
 
 export function Footer() {
   const t = useT();
-  // Los nombres de las redes son nombres propios: no se traducen.
-  const socials: Social[] = [
-    { name: 'YouTube', url: links.youtube },
-    { name: 'Instagram', url: links.instagram },
-    { name: 'TikTok', url: links.tiktok },
-    { name: 'X', url: links.x },
-  ];
+  // Los nombres de las redes son nombres propios: no se traducen. Una red sin enlace no se muestra.
+  const socials: Social[] = [{ name: 'Instagram', url: links.instagram }].filter(
+    (social) => social.url,
+  );
 
   return (
     <footer className={styles.footer}>
@@ -34,9 +31,6 @@ export function Footer() {
               <li>
                 <Link to={{ pathname: '/', hash: '#como-funciona' }}>{t('nav.how')}</Link>
               </li>
-              <li>
-                <Link to="/planes">{t('nav.plans')}</Link>
-              </li>
             </ul>
           </div>
           <div>
@@ -50,25 +44,21 @@ export function Footer() {
               </li>
             </ul>
           </div>
-          <div>
-            <h2 className={styles.colTitle}>{t('footer.follow')}</h2>
-            <ul className={styles.list}>
-              {socials.map((social) => (
-                <li key={social.name}>
-                  {social.url ? (
+          {socials.length > 0 ? (
+            <div>
+              <h2 className={styles.colTitle}>{t('footer.follow')}</h2>
+              <ul className={styles.list}>
+                {socials.map((social) => (
+                  <li key={social.name}>
                     <a href={social.url} target="_blank" rel="noopener noreferrer">
                       {social.name}
                       <span className="sr-only"> {t('common.opensInNewTab')}</span>
                     </a>
-                  ) : (
-                    <span className="muted">
-                      {social.name} · {t('footer.soon')}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </nav>
       </div>
 

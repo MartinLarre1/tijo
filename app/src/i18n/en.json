@@ -4,7 +4,6 @@
     "description": "Pick a long video and Tijo suggests the best moments for Shorts, with a title, a hook and a score. Everything runs in your browser. Free, no account."
   },
   "pages": {
-    "plans": "Plans",
     "help": "Help",
     "diagnostics": "Diagnostics",
     "projects": "Projects",
@@ -45,8 +44,6 @@
     },
     "xmlNote": "Structurally validated; not yet tested in a real editor. Framing is exported as an approximate scale and position.",
     "noSubtitles": "This project has no transcript, so no subtitles can be generated.",
-    "soon": "Coming soon",
-    "fcpxml": "FCPXML (current Final Cut Pro)",
     "render": {
       "title": "MP4 clips",
       "lead": "Create the finished videos right in your browser. Your video is not uploaded anywhere.",
@@ -128,7 +125,7 @@
       },
       "finalcut": {
         "name": "Final Cut Pro",
-        "steps": "Current Final Cut Pro only imports FCPXML, which Tijo doesn't generate yet. For now: open the video, use the .csv as a cut list and import the .srt as captions."
+        "steps": "Current Final Cut Pro only imports FCPXML, which Tijo doesn't generate. Open the video, use the .csv as a cut list and import the .srt as captions."
       },
       "capcut": {
         "name": "CapCut",
@@ -170,18 +167,16 @@
   },
   "nav": {
     "how": "How it works",
-    "plans": "Plans",
     "help": "Help",
     "diagnostics": "Diagnostics"
   },
   "landing": {
     "hero": {
-      "eyebrow": "Free beta",
       "title": "Let's create together.",
       "subtitle": "Pick your long video. Tijo shows you the best moments for Shorts, with a title, a hook and why they work. You choose, then take it to your editor.",
       "ctaPrimary": "Try Tijo",
       "ctaSecondary": "How it works",
-      "note": "Free in beta. No account, no card, no forms."
+      "note": "Free. No account, no card, no forms."
     },
     "mock": {
       "caption": "Example of ideas found in a 1 h 12 min video",
@@ -262,9 +257,8 @@
       }
     },
     "beta": {
-      "title": "Free during the beta",
-      "text": "No account, no card, no email. There are limits to protect your browser's memory: you can see them on the plans page.",
-      "cta": "See plans and limits"
+      "title": "Free, no account",
+      "text": "No account, no card, no email. To protect your browser's memory there are limits: up to {projects} projects, {minutes} minutes per video and {ideas} ideas per project."
     },
     "faq": {
       "title": "Frequently asked questions"
@@ -289,7 +283,7 @@
     },
     "free": {
       "q": "How much does it cost?",
-      "a": "Nothing. Tijo is free during the beta, with no account, no email and no card. You can see the current limits on [Plans](/planes)."
+      "a": "Nothing. Tijo is free, with no account, no email and no card. To protect your browser's memory there are limits: up to 20 projects, 120 minutes per video and 100 ideas per project."
     },
     "browser": {
       "q": "Which browser does it work in?",
@@ -313,37 +307,8 @@
     "product": "Product",
     "help": "Help",
     "follow": "Follow",
-    "soon": "coming soon",
     "privacyLine": "No cookies, no analytics, no accounts.",
     "copyright": "© {year} Tijo. Free beta."
-  },
-  "plans": {
-    "title": "Plans",
-    "intro": "Tijo is free during the beta. There are no charges or accounts: the other plans are informational only.",
-    "price": {
-      "free": "Free",
-      "soon": "Coming soon"
-    },
-    "status": {
-      "active": "Active now",
-      "soon": "Coming soon"
-    },
-    "description": {
-      "beta": "All of Tijo, at no cost, while the beta lasts.",
-      "creator": "Designed for creators with a lot of content.",
-      "pro": "Designed for channels and teams."
-    },
-    "limits": {
-      "title": "Beta limits",
-      "projects": "Projects saved in your browser",
-      "minutes": "Maximum length per video",
-      "minutesValue": "{n} minutes",
-      "ideas": "Ideas per project",
-      "render": "MP4 clips rendered in your browser",
-      "yes": "Yes",
-      "no": "No",
-      "explain": "These limits exist because everything runs in your browser, which has limited memory, and because Tijo has no accounts yet: they apply on your own computer. They may change during the beta."
-    }
   },
   "help": {
     "title": "Help",
@@ -360,8 +325,7 @@
     "report": {
       "title": "Report a problem",
       "text": "If something does not work, open the diagnostics, copy the technical details and tell us what happened. The details do not include your video or your transcript.",
-      "link": "Report a problem",
-      "missing": "The link for reporting problems is not configured yet."
+      "link": "Report a problem"
     },
     "diagnostics": {
       "title": "Browser diagnostics",

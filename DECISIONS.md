@@ -350,3 +350,11 @@ Decisión del usuario: Cloudflare en vez de Netlify.
 - **"Elige tu video" en lugar de "Sube tu video":** nada se sube, y era justo la duda que hay que evitar. `brand/BRAND.md` conserva la frase vieja como ejemplo de tono.
 - **"Seguir al rostro" y alinear un texto sin tiempos quedan para después de la beta.** Los había pasado a esta fase, pero son funciones nuevas (otro modelo que descargar, y un encuadre que cambie con el tiempo), no pulido. La interfaz no los promete. Para un texto sin tiempos ya existe la salida de transcribir el video.
 - **SEO 66 en `/app/*` es a propósito:** `robots.txt` no deja indexar la herramienta.
+
+## Sin planes ni "próximamente" (2026-12-22)
+
+Decisión del usuario: no va a haber planes de pago, así que se quitó la página de planes. También se quitó todo lo anunciado como "próximamente".
+
+- **Los límites siguen** (20 proyectos, 120 minutos, 100 ideas) en `src/plans/limits.ts`; se dicen en la portada y en las preguntas frecuentes.
+- **Redes:** solo Instagram (`VITE_INSTAGRAM_URL`). Sin dirección, el pie no muestra redes.
+- **FCPXML:** se quitó la casilla deshabilitada de Exportar.

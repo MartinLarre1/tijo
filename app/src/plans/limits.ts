@@ -1,18 +1,21 @@
-import { PLANS, type Plan, type PlanId, type PlanLimits } from './plans';
+// Límites de la app. Tijo es gratis, sin cuentas ni cobros: existen para cuidar la memoria del navegador.
+// La portada y las preguntas frecuentes dicen estos números (hay una prueba que lo comprueba).
 
-/** El único plan vigente. Cuando existan cuentas, esto dejará de ser una constante. */
-export const ACTIVE_PLAN_ID: PlanId = 'beta';
+export type Limits = {
+  maxProjects: number;
+  maxVideoMinutes: number;
+  maxIdeasPerProject: number;
+  renderClips: boolean;
+};
 
-export function getActivePlan(): Plan {
-  const plan = PLANS.find((candidate) => candidate.id === ACTIVE_PLAN_ID && candidate.active);
-  if (!plan) throw new Error(`El plan activo "${ACTIVE_PLAN_ID}" no existe o no está activo.`);
-  return plan;
-}
+const LIMITS: Limits = {
+  maxProjects: 20,
+  maxVideoMinutes: 120,
+  maxIdeasPerProject: 100,
+  renderClips: true,
+};
 
-/**
- * Límites que aplica la app. Hoy devuelve SIEMPRE los de la beta.
- * Devuelve una copia para que nadie modifique la definición por accidente.
- */
-export function getLimits(): PlanLimits {
-  return { ...getActivePlan().limits };
+/** Devuelve una copia para que nadie modifique la definición por accidente. */
+export function getLimits(): Limits {
+  return { ...LIMITS };
 }

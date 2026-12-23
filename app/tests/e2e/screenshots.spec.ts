@@ -8,7 +8,6 @@ import { expect, test, type Page } from '@playwright/test';
 const OUT = resolve(import.meta.dirname, '../../test-results/screens');
 const PAGES = [
   { name: 'landing', path: '/' },
-  { name: 'planes', path: '/planes' },
   { name: 'ayuda', path: '/ayuda' },
   { name: 'diagnostico', path: '/ayuda/diagnostico' },
   { name: 'app', path: '/app' },
@@ -54,11 +53,11 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
   test(`pantalla de error, ${viewportName}`, async ({ browser }) => {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
-    await page.route('**/assets/Plans-*.js', (route) => route.abort());
+    await page.route('**/assets/Help-*.js', (route) => route.abort());
     await page.goto('/');
     // En móvil los enlaces están dentro del menú plegado: hay que abrirlo primero.
     if (viewport.width < 860) await page.getByRole('button', { name: 'Abrir menú' }).click();
-    await page.locator('header').getByRole('link', { name: 'Planes' }).click();
+    await page.locator('header').getByRole('link', { name: 'Ayuda' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Algo salió mal' })).toBeVisible();
     await page.screenshot({ path: `${OUT}/error-${viewportName}.png` });
     await context.close();

@@ -1,4 +1,4 @@
-/* Estilos compartidos por las páginas internas: planes, ayuda, diagnóstico, 404, error, /app provisional. */
+/* Estilos compartidos por las páginas internas: ayuda, diagnóstico, 404, error, /app provisional. */
 
 .page {
   display: flex;
@@ -34,40 +34,6 @@
   display: flex;
   flex-direction: column;
   gap: 40px;
-}
-
-/* ---------- Planes ---------- */
-.plans {
-  display: grid;
-  gap: 16px;
-}
-
-.plan {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.planActive {
-  border-color: var(--gold);
-}
-
-.planTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.planName {
-  font-size: var(--fs-heading);
-  line-height: var(--lh-heading);
-}
-
-.price {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 .statusActive,

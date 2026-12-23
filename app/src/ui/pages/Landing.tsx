@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useT } from '@/i18n/use-t';
+import { getLimits } from '@/plans/limits';
 import { Faq, type FaqId } from '@/ui/components/Faq';
 import { HeroMock } from '@/ui/components/HeroMock';
 import {
@@ -35,6 +36,7 @@ const FAQ_IDS: readonly FaqId[] = ['formats', 'slow', 'privacy', 'free', 'browse
 
 export function Landing() {
   const t = useT();
+  const limits = getLimits();
   usePageTitle(null);
 
   return (
@@ -43,7 +45,6 @@ export function Landing() {
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroText}>
             <Logo height={72} />
-            <p className="eyebrow">{t('landing.hero.eyebrow')}</p>
             <h1 id="hero-title" className={`display ${styles.heroTitle}`}>
               {t('landing.hero.title')}
             </h1>
@@ -138,11 +139,14 @@ export function Landing() {
               <h2 id="beta-title" className="display display-md">
                 {t('landing.beta.title')}
               </h2>
-              <p>{t('landing.beta.text')}</p>
+              <p>
+                {t('landing.beta.text', {
+                  projects: limits.maxProjects,
+                  minutes: limits.maxVideoMinutes,
+                  ideas: limits.maxIdeasPerProject,
+                })}
+              </p>
             </div>
-            <Link className="btn btn-secondary btn-lg" to="/planes">
-              {t('landing.beta.cta')}
-            </Link>
           </div>
         </div>
       </section>

@@ -6,7 +6,7 @@
 import type { Plugin } from 'vite';
 
 /** Rutas públicas que van al sitemap. `/app/*` es la herramienta y no se indexa. */
-export const SITEMAP_PATHS = ['/', '/planes', '/ayuda'] as const;
+export const SITEMAP_PATHS = ['/', '/ayuda'] as const;
 
 /** La URL sin barra final, o '' si no se definió. */
 export function resolveSiteUrl(raw: string | undefined): string {

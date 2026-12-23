@@ -19,7 +19,6 @@ export const router = createBrowserRouter([
         hydrateFallbackElement: <PageLoading />,
         children: [
           { index: true, element: <Landing /> },
-          { path: 'planes', lazy: () => import('@/ui/pages/Plans') },
           { path: 'ayuda', lazy: () => import('@/ui/pages/Help') },
           { path: 'ayuda/diagnostico', lazy: () => import('@/ui/pages/Diagnostics') },
           {

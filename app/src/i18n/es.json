@@ -4,7 +4,6 @@
     "description": "Elige un video largo y Tijo te propone los mejores momentos para Shorts, con título, gancho y puntaje. Todo se procesa en tu navegador. Gratis, sin cuenta."
   },
   "pages": {
-    "plans": "Planes",
     "help": "Ayuda",
     "diagnostics": "Diagnóstico",
     "projects": "Proyectos",
@@ -45,8 +44,6 @@
     },
     "xmlNote": "Validado en su estructura; todavía sin probar en un editor real. El encuadre va como escala y posición aproximadas.",
     "noSubtitles": "Este proyecto no tiene transcripción: no se pueden generar subtítulos.",
-    "soon": "Próximamente",
-    "fcpxml": "FCPXML (Final Cut Pro actual)",
     "render": {
       "title": "Clips MP4",
       "lead": "Crea los videos ya terminados, en tu navegador. Tu video no se sube a ningún lado.",
@@ -128,7 +125,7 @@
       },
       "finalcut": {
         "name": "Final Cut Pro",
-        "steps": "Final Cut Pro actual solo importa FCPXML, que Tijo todavía no genera. Por ahora: abre el video, usa el .csv como guía de cortes e importa el .srt como subtítulos."
+        "steps": "Final Cut Pro actual solo importa FCPXML, que Tijo no genera. Abre el video, usa el .csv como guía de cortes e importa el .srt como subtítulos."
       },
       "capcut": {
         "name": "CapCut",
@@ -170,18 +167,16 @@
   },
   "nav": {
     "how": "Cómo funciona",
-    "plans": "Planes",
     "help": "Ayuda",
     "diagnostics": "Diagnóstico"
   },
   "landing": {
     "hero": {
-      "eyebrow": "Beta gratuita",
       "title": "Creemos juntos.",
       "subtitle": "Elige tu video largo. Tijo te muestra los mejores momentos para Shorts, con título, gancho y por qué funcionan. Tú eliges y lo llevas a tu editor.",
       "ctaPrimary": "Probar Tijo",
       "ctaSecondary": "Cómo funciona",
-      "note": "Gratis en beta. Sin cuenta, sin tarjeta, sin formularios."
+      "note": "Gratis. Sin cuenta, sin tarjeta, sin formularios."
     },
     "mock": {
       "caption": "Ejemplo de ideas encontradas en un video de 1 h 12 min",
@@ -262,9 +257,8 @@
       }
     },
     "beta": {
-      "title": "Gratis durante la beta",
-      "text": "Sin cuenta, sin tarjeta, sin correo. Hay límites para cuidar la memoria de tu navegador: los ves en la página de planes.",
-      "cta": "Ver planes y límites"
+      "title": "Gratis y sin cuenta",
+      "text": "Sin cuenta, sin tarjeta, sin correo. Para cuidar la memoria de tu navegador hay límites: hasta {projects} proyectos, {minutes} minutos por video y {ideas} ideas por proyecto."
     },
     "faq": {
       "title": "Preguntas frecuentes"
@@ -289,7 +283,7 @@
     },
     "free": {
       "q": "¿Cuánto cuesta?",
-      "a": "Nada. Tijo es gratis durante la beta, sin cuenta, sin correo y sin tarjeta. En [Planes](/planes) ves los límites actuales."
+      "a": "Nada. Tijo es gratis, sin cuenta, sin correo y sin tarjeta. Para cuidar la memoria de tu navegador hay límites: hasta 20 proyectos, 120 minutos por video y 100 ideas por proyecto."
     },
     "browser": {
       "q": "¿En qué navegador funciona?",
@@ -313,37 +307,8 @@
     "product": "Producto",
     "help": "Ayuda",
     "follow": "Síguenos",
-    "soon": "próximamente",
     "privacyLine": "Sin cookies, sin analítica, sin cuentas.",
     "copyright": "© {year} Tijo. Beta gratuita."
-  },
-  "plans": {
-    "title": "Planes",
-    "intro": "Tijo es gratis durante la beta. No hay cobros ni cuentas: los demás planes son solo informativos.",
-    "price": {
-      "free": "Gratis",
-      "soon": "Próximamente"
-    },
-    "status": {
-      "active": "Activo ahora",
-      "soon": "Próximamente"
-    },
-    "description": {
-      "beta": "Todo Tijo, sin costo, mientras dure la beta.",
-      "creator": "Pensado para creadores con mucho contenido.",
-      "pro": "Pensado para canales y equipos."
-    },
-    "limits": {
-      "title": "Límites de la beta",
-      "projects": "Proyectos guardados en tu navegador",
-      "minutes": "Duración máxima por video",
-      "minutesValue": "{n} minutos",
-      "ideas": "Ideas por proyecto",
-      "render": "Clips MP4 renderizados en tu navegador",
-      "yes": "Sí",
-      "no": "No",
-      "explain": "Estos límites existen porque todo se procesa en tu navegador, que tiene memoria limitada, y porque Tijo aún no tiene cuentas: se aplican en tu propio equipo. Pueden cambiar durante la beta."
-    }
   },
   "help": {
     "title": "Ayuda",
@@ -360,8 +325,7 @@
     "report": {
       "title": "Reportar un problema",
       "text": "Si algo no funciona, abre el diagnóstico, copia los detalles técnicos y cuéntanos qué pasó. Los detalles no incluyen tu video ni tu transcripción.",
-      "link": "Reportar un problema",
-      "missing": "El enlace para reportar problemas aún no está configurado."
+      "link": "Reportar un problema"
     },
     "diagnostics": {
       "title": "Diagnóstico del navegador",

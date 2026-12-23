@@ -9,10 +9,10 @@ describe('parseRichText', () => {
 
   it('separa texto y enlaces, internos y externos', () => {
     expect(
-      parseRichText('Mira [Planes](/planes) y [Groq](https://console.groq.com/keys). Fin.'),
+      parseRichText('Mira [Ayuda](/ayuda) y [Groq](https://console.groq.com/keys). Fin.'),
     ).toEqual([
       { type: 'text', text: 'Mira ' },
-      { type: 'link', text: 'Planes', href: '/planes' },
+      { type: 'link', text: 'Ayuda', href: '/ayuda' },
       { type: 'text', text: ' y ' },
       { type: 'link', text: 'Groq', href: 'https://console.groq.com/keys' },
       { type: 'text', text: '. Fin.' },

@@ -58,15 +58,16 @@ export function Component() {
         </Link>
       </section>
 
-      <section
-        className={`card ${styles.narrow} ${styles.linkCard}`}
-        aria-labelledby="report-title"
-      >
-        <h2 id="report-title" className={styles.sectionTitle}>
-          {t('help.report.title')}
-        </h2>
-        <p className="muted">{t('help.report.text')}</p>
-        {links.report ? (
+      {/* Sin un enlace para reportar no hay dónde mandar el problema: la tarjeta no se muestra. */}
+      {links.report ? (
+        <section
+          className={`card ${styles.narrow} ${styles.linkCard}`}
+          aria-labelledby="report-title"
+        >
+          <h2 id="report-title" className={styles.sectionTitle}>
+            {t('help.report.title')}
+          </h2>
+          <p className="muted">{t('help.report.text')}</p>
           <a
             className="btn btn-secondary"
             href={links.report}
@@ -76,10 +77,8 @@ export function Component() {
             {t('help.report.link')}
             <span className="sr-only"> {t('common.opensInNewTab')}</span>
           </a>
-        ) : (
-          <p className="muted">{t('help.report.missing')}</p>
-        )}
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }

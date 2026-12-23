@@ -13,7 +13,6 @@ const rules = parseHeadersFile(file);
 
 const SAMPLE_PATHS = [
   '/',
-  '/planes',
   '/app/nuevo',
   '/assets/index-abc.js',
   '/fonts/a.woff2',
@@ -40,8 +39,8 @@ describe('parseHeadersFile / matchesPattern', () => {
     expect(matchesPattern('/*', '/cualquier/cosa')).toBe(true);
     expect(matchesPattern('/assets/*', '/assets/x.js')).toBe(true);
     expect(matchesPattern('/assets/*', '/otra/x.js')).toBe(false);
-    expect(matchesPattern('/planes', '/planes')).toBe(true);
-    expect(matchesPattern('/planes', '/planes/x')).toBe(false);
+    expect(matchesPattern('/ayuda', '/ayuda')).toBe(true);
+    expect(matchesPattern('/ayuda', '/ayuda/x')).toBe(false);
     expect(matchesPattern('/a.b', '/aXb')).toBe(false); // el punto es literal
   });
 });
@@ -130,6 +129,6 @@ describe('public/_headers (fuente única de cabeceras)', () => {
       'immutable',
     );
     expect(headersForPath(rules, '/')['Cache-Control']).toBeUndefined();
-    expect(headersForPath(rules, '/planes')['Cache-Control']).toBeUndefined();
+    expect(headersForPath(rules, '/ayuda')['Cache-Control']).toBeUndefined();
   });
 });

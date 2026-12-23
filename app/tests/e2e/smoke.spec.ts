@@ -71,20 +71,13 @@ test.describe('landing y navegación', () => {
     expect(loaded).toEqual({ dmSans: true, fascinate: true, mono: true });
   });
 
-  test('"Probar Tijo" lleva a /app y el menú principal recorre planes y ayuda', async ({
-    page,
-  }) => {
+  test('"Probar Tijo" lleva a /app y el menú principal lleva a la ayuda', async ({ page }) => {
     await page.goto('/');
     const header = page.locator('header');
 
     await header.getByRole('link', { name: 'Probar Tijo' }).click();
     await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tus proyectos');
-
-    await header.getByRole('link', { name: 'Planes' }).click();
-    await expect(page).toHaveURL(/\/planes$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planes');
-    await expect(page.getByText('Activo ahora')).toBeVisible();
 
     await header.getByRole('link', { name: 'Ayuda' }).click();
     await expect(page).toHaveURL(/\/ayuda$/);
@@ -134,7 +127,7 @@ test.describe('landing y navegación', () => {
   });
 
   test('"Cómo funciona" lleva a la sección, también desde otra página', async ({ page }) => {
-    await page.goto('/planes');
+    await page.goto('/ayuda');
     await page.locator('header').getByRole('link', { name: 'Cómo funciona' }).click();
     await expect(page).toHaveURL(/\/#como-funciona$/);
     const section = page.locator('#como-funciona');
@@ -292,7 +285,7 @@ test.describe('encabezado según el ancho de pantalla', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     const header = page.locator('header');
-    await expect(header.getByRole('link', { name: 'Planes' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Ayuda' })).toBeVisible();
     await expect(header.getByRole('link', { name: 'Probar Tijo' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   });
@@ -378,9 +371,9 @@ test.describe('pantalla de error', () => {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.route('**/assets/Plans-*.js', (route) => route.abort());
+    await page.route('**/assets/Help-*.js', (route) => route.abort());
     await page.goto('/');
-    await page.locator('header').getByRole('link', { name: 'Planes' }).click();
+    await page.locator('header').getByRole('link', { name: 'Ayuda' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Algo salió mal' })).toBeVisible();
     // El encabezado y el pie siguen ahí: el error no tumba toda la aplicación.
@@ -392,7 +385,7 @@ test.describe('pantalla de error', () => {
     await expect(page.getByText('Copiado')).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain('Tijo 0.1.0');
-    expect(copied).toContain('Ruta: /planes');
+    expect(copied).toContain('Ruta: /ayuda');
     // No lleva datos de la persona: ni video, ni transcripción, ni claves.
     expect(copied).not.toMatch(/api[_-]?key|sk-|transcrip/i);
   });
@@ -408,7 +401,7 @@ test.describe('menú en móvil', () => {
     await page.getByRole('button', { name: 'Abrir menú' }).click();
     const link = page
       .getByRole('navigation', { name: 'Navegación principal' })
-      .getByRole('link', { name: 'Planes' });
+      .getByRole('link', { name: 'Ayuda' });
     const box = await link.boundingBox();
     // 375 px de pantalla menos 2 × 20 px de margen = 335 px.
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(330);
@@ -421,17 +414,17 @@ test.describe('menú en móvil', () => {
     const toggle = page.getByRole('button', { name: 'Abrir menú' });
     const nav = page.getByRole('navigation', { name: 'Navegación principal' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(nav.getByRole('link', { name: 'Planes' })).toBeHidden();
+    await expect(nav.getByRole('link', { name: 'Ayuda' })).toBeHidden();
 
     await toggle.click();
     await expect(page.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
-    await expect(nav.getByRole('link', { name: 'Planes' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Ayuda' })).toBeVisible();
 
     await page.keyboard.press('Escape');
-    await expect(nav.getByRole('link', { name: 'Planes' })).toBeHidden();
+    await expect(nav.getByRole('link', { name: 'Ayuda' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeFocused();
 
     await page.getByRole('button', { name: 'Abrir menú' }).click();
@@ -442,7 +435,7 @@ test.describe('menú en móvil', () => {
   });
 
   test('no hay desbordamiento horizontal en ninguna página', async ({ page }) => {
-    for (const path of ['/', '/planes', '/ayuda', '/ayuda/diagnostico', '/app', '/nada']) {
+    for (const path of ['/', '/ayuda', '/ayuda/diagnostico', '/app', '/nada']) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
       const overflow = await page.evaluate(

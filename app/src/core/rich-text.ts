@@ -1,4 +1,4 @@
-// Texto con enlaces mínimos para los archivos de i18n: "Mira [los planes](/planes) o [Groq](https://...)".
+// Texto con enlaces mínimos para los archivos de i18n: "Mira [la ayuda](/ayuda) o [Groq](https://...)".
 // No es Markdown completo a propósito: solo enlaces, para que los textos traducidos no lleven HTML.
 
 export type RichPart =

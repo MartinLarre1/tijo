@@ -162,10 +162,6 @@
   cursor: default;
 }
 
-.soon {
-  margin-left: 8px;
-}
-
 .fieldGroup {
   display: flex;
   flex-direction: column;

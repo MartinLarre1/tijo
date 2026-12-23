@@ -559,14 +559,6 @@ function Exporter({ project: initialProject, transcript, ideas: initialIdeas }: 
                     </label>
                   );
                 })}
-                {/* FCPXML (opcional, experimental) queda sin hacer: ver PROGRESS.md. */}
-                <label className={`${styles.option} ${styles.optionDisabled}`}>
-                  <input type="checkbox" disabled checked={false} readOnly />
-                  <span>
-                    {t('exportPage.fcpxml')}
-                    <span className={`chip ${styles.soon}`}>{t('exportPage.soon')}</span>
-                  </span>
-                </label>
               </fieldset>
               {formats.has('fcp7xml') ? (
                 <p className="field-hint">{t('exportPage.xmlNote')}</p>

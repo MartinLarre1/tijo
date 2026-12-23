@@ -25,25 +25,24 @@ describe('safeExternalUrl', () => {
 });
 
 describe('buildLinks', () => {
-  const EMPTY = { youtube: '', instagram: '', tiktok: '', x: '', report: '' };
+  const EMPTY = { instagram: '', report: '' };
 
-  it('sin variables, todos los enlaces quedan vacíos (el pie los muestra como "próximamente")', () => {
+  it('sin variables, todos los enlaces quedan vacíos (el pie no los muestra)', () => {
     expect(buildLinks({})).toEqual(EMPTY);
   });
 
   it('lee cada variable y descarta las inseguras', () => {
     expect(
       buildLinks({
-        VITE_YOUTUBE_URL: 'https://www.youtube.com/@x',
-        VITE_TIKTOK_URL: 'http://inseguro.test',
+        VITE_INSTAGRAM_URL: 'https://www.instagram.com/x',
         VITE_REPORT_URL: 'javascript:alert(1)',
       }),
-    ).toEqual({ ...EMPTY, youtube: 'https://www.youtube.com/@x' });
+    ).toEqual({ ...EMPTY, instagram: 'https://www.instagram.com/x' });
   });
 
   // `links` sale del entorno real (por ejemplo, un .env.local de quien desarrolla): no se asume su contenido.
-  it('`links` tiene siempre las cinco claves y todas son texto', () => {
-    expect(Object.keys(links).sort()).toEqual(['instagram', 'report', 'tiktok', 'x', 'youtube']);
+  it('`links` tiene siempre las dos claves y todas son texto', () => {
+    expect(Object.keys(links).sort()).toEqual(['instagram', 'report']);
     for (const value of Object.values(links)) expect(typeof value).toBe('string');
   });
 });
