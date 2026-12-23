@@ -3,7 +3,7 @@ import { formatBytes } from '@/core/format';
 import { IDEAS_PROVIDERS, PROVIDERS, clampLengths, type Settings } from '@/core/settings';
 import { availableEngines } from '@/core/types';
 import { AI_PROVIDERS } from '@/providers/models';
-import { LOCALES, type Locale } from '@/i18n';
+import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n';
 import { useT } from '@/i18n/use-t';
 import {
   clearApiKeys,
@@ -20,8 +20,6 @@ import { usePageTitle } from '@/ui/lib/use-page-title';
 import { usePreferences } from '@/ui/state/preferences';
 import { THEME_PREFERENCES } from '@/core/theme';
 import styles from './App.module.css';
-
-const LOCALE_NAMES: Record<Locale, string> = { es: 'Español', en: 'English' };
 
 export function Component() {
   const t = useT();

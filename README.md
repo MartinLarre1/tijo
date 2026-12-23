@@ -38,7 +38,7 @@ app/          la aplicación desplegable
   src/storage/    IndexedDB, análisis y procesamiento por bloques con reanudación
   src/ui/         React: páginas, componentes, estado
   src/render/     clips MP4 con ffmpeg.wasm
-  src/i18n/       textos es/en
+  src/i18n/       textos es/en/fr/pt
   src/plans/      límites de la app (proyectos, minutos e ideas)
   public/_headers cabeceras de seguridad y caché de Cloudflare (fuente única, CSP incluida)
   vite-plugins/   cabeceras en local, URL del sitio, partir archivos grandes y límites del alojamiento

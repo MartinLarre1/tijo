@@ -134,3 +134,8 @@
     margin-left: auto;
   }
 }
+
+/* La lista cerrada mide lo que su texto, no lo que la opción más larga. */
+.language {
+  field-sizing: content;
+}

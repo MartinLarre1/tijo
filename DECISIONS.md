@@ -358,3 +358,10 @@ Decisión del usuario: no va a haber planes de pago, así que se quitó la pági
 - **Los límites siguen** (20 proyectos, 120 minutos, 100 ideas) en `src/plans/limits.ts`; se dicen en la portada y en las preguntas frecuentes.
 - **Redes:** solo Instagram (`VITE_INSTAGRAM_URL`). Sin dirección, el pie no muestra redes.
 - **FCPXML:** se quitó la casilla deshabilitada de Exportar.
+
+## Selector de idioma: es, en, fr y pt (2026-12-22)
+
+- El botón "English"/"Español" del encabezado pasa a ser una lista nativa que dice "Idioma" (traducido) y marca el actual.
+- Cuatro idiomas de interfaz: español (base), inglés, francés y portugués de Brasil. Los diccionarios van en el paquete principal (unos 168 KB gzip, dentro del presupuesto de 250); con más idiomas conviene cargarlos por separado.
+- Las traducciones a francés y portugués no las revisó una persona nativa.
+- El análisis de ideas sin IA sigue reconociendo solo contenido en español e inglés: el idioma de la interfaz no lo cambia.

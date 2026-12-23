@@ -3,9 +3,18 @@
 
 import en from './en.json';
 import es from './es.json';
+import fr from './fr.json';
+import pt from './pt.json';
 
-export type Locale = 'es' | 'en';
-export const LOCALES: readonly Locale[] = ['es', 'en'];
+export type Locale = 'es' | 'en' | 'fr' | 'pt';
+export const LOCALES: readonly Locale[] = ['es', 'en', 'fr', 'pt'];
+/** Cada idioma se nombra en su propio idioma: no se traducen. */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  es: 'Español',
+  en: 'English',
+  fr: 'Français',
+  pt: 'Português',
+};
 
 type Messages = typeof es;
 
@@ -33,10 +42,12 @@ export function flatten(tree: Record<string, unknown>, prefix = ''): Record<stri
 export const dictionaries: Record<Locale, Record<string, string>> = {
   es: flatten(es),
   en: flatten(en),
+  fr: flatten(fr),
+  pt: flatten(pt),
 };
 
 export function parseLocale(value: unknown, fallback: Locale): Locale {
-  return value === 'es' || value === 'en' ? value : fallback;
+  return LOCALES.find((locale) => locale === value) ?? fallback;
 }
 
 export function translate(locale: Locale, key: MessageKey, vars?: MessageVars): string {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
+import { LOCALE_NAMES, LOCALES, parseLocale } from '@/i18n';
 import { useT } from '@/i18n/use-t';
 import { usePreferences, useResolvedTheme } from '@/ui/state/preferences';
 import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons';
@@ -66,16 +67,22 @@ export function Header() {
         </nav>
 
         <div className={styles.actions}>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}
-            // El botón muestra el nombre del OTRO idioma, escrito en ese idioma ("English", "Español"),
-            // y lleva su propio `lang`. Así el nombre accesible contiene el texto visible (WCAG 2.5.3).
-            lang={t('common.languageCode')}
+          {/* Cerrada siempre dice "Idioma": el actual se marca dentro de la lista. */}
+          <select
+            className={`icon-btn ${styles.language}`}
+            aria-label={t('common.language')}
+            value=""
+            onChange={(event) => setLocale(parseLocale(event.target.value, locale))}
           >
-            {t('common.languageName')}
-          </button>
+            <option value="" disabled hidden>
+              {t('common.language')}
+            </option>
+            {LOCALES.map((code) => (
+              <option key={code} value={code} lang={code}>
+                {code === locale ? `${LOCALE_NAMES[code]} ✓` : LOCALE_NAMES[code]}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             className="icon-btn"

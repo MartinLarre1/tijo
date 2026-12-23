@@ -1,37 +1,47 @@
 import { describe, expect, it } from 'vitest';
 import { parseRichText } from '../../src/core/rich-text';
-import { dictionaries, flatten, parseLocale, translate, type MessageKey } from '../../src/i18n';
+import {
+  dictionaries,
+  flatten,
+  LOCALES,
+  parseLocale,
+  translate,
+  type MessageKey,
+} from '../../src/i18n';
 
 const es = dictionaries.es;
-const en = dictionaries.en;
+const translations = LOCALES.filter((locale) => locale !== 'es');
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-describe('i18n: es y en', () => {
-  it('tienen exactamente las mismas claves', () => {
-    const onlyEs = Object.keys(es).filter((key) => !(key in en));
-    const onlyEn = Object.keys(en).filter((key) => !(key in es));
-    expect(onlyEs, 'claves que faltan en en.json').toEqual([]);
-    expect(onlyEn, 'claves que sobran en en.json').toEqual([]);
+describe('i18n: todos los idiomas', () => {
+  it.each(translations)('%s tiene exactamente las mismas claves que es', (locale) => {
+    const table = dictionaries[locale];
+    const missing = Object.keys(es).filter((key) => !(key in table));
+    const extra = Object.keys(table).filter((key) => !(key in es));
+    expect(missing, `claves que faltan en ${locale}.json`).toEqual([]);
+    expect(extra, `claves que sobran en ${locale}.json`).toEqual([]);
   });
 
   it('no hay textos vacíos', () => {
-    for (const [locale, table] of Object.entries({ es, en })) {
-      for (const [key, value] of Object.entries(table)) {
+    for (const locale of LOCALES) {
+      for (const [key, value] of Object.entries(dictionaries[locale])) {
         expect(value.trim(), `${locale}: ${key}`).not.toBe('');
       }
     }
   });
 
-  it('cada clave usa los mismos {marcadores} en los dos idiomas', () => {
+  it.each(translations)('%s usa los mismos {marcadores} que es en cada clave', (locale) => {
     for (const key of Object.keys(es)) {
-      expect(placeholders(en[key] ?? ''), key).toEqual(placeholders(es[key] ?? ''));
+      expect(placeholders(dictionaries[locale][key] ?? ''), key).toEqual(
+        placeholders(es[key] ?? ''),
+      );
     }
   });
 
   it('todos los enlaces [texto](url) de los textos son válidos y seguros', () => {
-    for (const [locale, table] of Object.entries({ es, en })) {
-      for (const [key, value] of Object.entries(table)) {
+    for (const locale of LOCALES) {
+      for (const [key, value] of Object.entries(dictionaries[locale])) {
         const declared = (value.match(/\]\(/g) ?? []).length;
         const parsed = parseRichText(value).filter((part) => part.type === 'link').length;
         expect(parsed, `${locale}: ${key} tiene un enlace roto o inseguro`).toBe(declared);
@@ -72,9 +82,11 @@ describe('translate()', () => {
     });
   });
 
-  it('parseLocale acepta solo es/en', () => {
+  it('parseLocale acepta solo los idiomas que hay', () => {
     expect(parseLocale('en', 'es')).toBe('en');
-    expect(parseLocale('fr', 'es')).toBe('es');
+    expect(parseLocale('fr', 'es')).toBe('fr');
+    expect(parseLocale('pt', 'es')).toBe('pt');
+    expect(parseLocale('de', 'es')).toBe('es');
     expect(parseLocale(null, 'en')).toBe('en');
   });
 });

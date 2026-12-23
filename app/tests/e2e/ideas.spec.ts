@@ -628,9 +628,9 @@ test.describe('proyecto sin video', () => {
 
 test.describe('idioma', () => {
   test('la pantalla de ideas está completa en inglés', async ({ page }) => {
-    // El proyecto se crea en español y luego se cambia el idioma de la interfaz con el botón del encabezado.
+    // El proyecto se crea en español y luego se cambia el idioma de la interfaz con la lista del encabezado.
     await openAnalyzedProject(page, 'English check');
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('en');
 
     await expect(page.getByRole('status').filter({ hasText: /ideas found in/ })).toBeVisible();
     await expect(page.getByText('Best idea', { exact: true })).toBeVisible();

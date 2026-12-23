@@ -205,7 +205,7 @@ test.describe('tema e idioma', () => {
 
   test('el idioma cambia a inglés, actualiza <html lang> y persiste', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText("Let's create together.");
     await expect(page).toHaveTitle("Tijo: let's create together");
@@ -213,9 +213,23 @@ test.describe('tema e idioma', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText("Let's create together.");
-    await page.getByRole('button', { name: 'Español' }).click();
+    await page.getByRole('combobox', { name: 'Language', exact: true }).selectOption('es');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });
+
+  for (const [locale, label, title] of [
+    ['fr', 'Langue', 'Créons ensemble.'],
+    ['pt', 'Idioma', 'Vamos criar juntos.'],
+  ] as const) {
+    test(`el idioma cambia a ${locale} y persiste`, async ({ page }) => {
+      await page.goto('/');
+      await page.getByRole('combobox', { name: 'Idioma', exact: true }).selectOption(locale);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expect(page.getByRole('combobox', { name: label, exact: true })).toBeVisible();
+    });
+  }
 });
 
 test.describe('accesibilidad por teclado', () => {

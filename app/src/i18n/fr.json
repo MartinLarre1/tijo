@@ -1,0 +1,1119 @@
+{
+  "meta": {
+    "title": "Tijo : créons ensemble",
+    "description": "Choisis une longue vidéo et Tijo te propose les meilleurs moments pour des Shorts, avec titre, accroche et score. Tout se traite dans ton navigateur. Gratuit, sans compte."
+  },
+  "pages": {
+    "help": "Aide",
+    "diagnostics": "Diagnostic",
+    "projects": "Projets",
+    "newProject": "Nouveau projet",
+    "settings": "Réglages",
+    "project": "Projet",
+    "notFound": "Page introuvable",
+    "error": "Un problème est survenu",
+    "processing": "Transcription",
+    "editor": "Éditeur de clip",
+    "export": "Exporter"
+  },
+  "exportPage": {
+    "back": "Revenir aux idées",
+    "title": "Exporter",
+    "lead": "Prépare ta timeline et tes sous-titres pour continuer dans ton logiciel de montage. Tout est généré dans ton navigateur.",
+    "queueTitle": "File d'exportation",
+    "queueSummaryOne": "1 clip · {duration} au total",
+    "queueSummaryMany": "{n} clips · {duration} au total",
+    "queueHelp": "Fais glisser pour changer l'ordre, ou utilise les boutons monter et descendre.",
+    "emptyTitle": "La file est vide",
+    "emptyText": "Choisis des idées à exporter depuis la liste des idées ou depuis l'éditeur d'un clip.",
+    "emptyCta": "Aller aux idées",
+    "moveUp": "Monter {title}",
+    "moveDown": "Descendre {title}",
+    "remove": "Retirer {title} de la file",
+    "moved": "{title} est maintenant en position {n}.",
+    "orderError": "Impossible d'enregistrer l'ordre. Réessaie.",
+    "saveError": "Impossible d'enregistrer le changement. Réessaie.",
+    "formatsTitle": "Formats",
+    "format": {
+      "fcp7xml": "XML Final Cut 7 (Premiere Pro, DaVinci Resolve)",
+      "edl": "EDL CMX 3600 (coupes seulement)",
+      "srt": "Sous-titres SRT, un par clip",
+      "vtt": "Sous-titres WebVTT, un par clip",
+      "json": "Projet Tijo (.tijo.json)",
+      "csv": "Liste des clips (.csv pour tableur)"
+    },
+    "xmlNote": "Structure validée ; pas encore testé dans un vrai logiciel de montage. Le cadrage est exporté comme une échelle et une position approximatives.",
+    "noSubtitles": "Ce projet n'a pas de transcription : impossible de générer des sous-titres.",
+    "render": {
+      "title": "Clips MP4",
+      "lead": "Crée les vidéos terminées, dans ton navigateur. Ta vidéo n'est envoyée nulle part.",
+      "modeLabel": "Comment créer les clips",
+      "mode": {
+        "precise": {
+          "name": "Précis (recommandé)",
+          "help": "Coupe à l'image exacte, cadre à la verticale et incruste les sous-titres et l'accroche. Plus lent."
+        },
+        "fast": {
+          "name": "Rapide",
+          "help": "Copie l'extrait tel quel, en quelques secondes : taille d'origine, sans cadrage, sous-titres ni accroche, et il peut commencer quelques secondes avant la coupe."
+        }
+      },
+      "captions": "Incruster les sous-titres dans la vidéo",
+      "slow": "Ton navigateur est bien plus lent qu'un logiciel de montage et utilise près de 1 Go de mémoire : essaie d'abord avec un clip. S'ils sont nombreux ou longs, mieux vaut exporter la timeline.",
+      "slowSingle": "Ce navigateur ne peut utiliser qu'un seul fil, ce sera donc lent : compte plusieurs minutes par clip. S'ils sont nombreux ou longs, mieux vaut exporter la timeline.",
+      "firstDownload": "La première fois, l'outil vidéo est téléchargé ({size}) ; il reste ensuite enregistré.",
+      "missingCharacters": "La police des sous-titres n'a pas ces caractères et ils n'apparaîtront pas dans le MP4 : {list}",
+      "audioOnly": "Ce projet est uniquement audio : il n'y a pas d'image pour créer un MP4.",
+      "transcriptOnly": "Ce projet a été créé avec une transcription, sans vidéo : il n'y a pas d'image pour créer un MP4.",
+      "waiting": "en attente",
+      "ready": "prêt, {size}, en {time}",
+      "createOne": "Créer",
+      "createOneLabel": "Créer le MP4 de {title}",
+      "retry": "Réessayer",
+      "createAll": "Créer les {n} clips",
+      "createAllOne": "Créer le clip",
+      "downloadAll": "Télécharger les {n} clips (.zip)",
+      "working": "Création des clips : {percent} %",
+      "downloading": "Téléchargement de l'outil vidéo : {loaded} sur {total}",
+      "remaining": "il reste environ {time}",
+      "cancelled": "Annulé. Les clips déjà prêts sont toujours là.",
+      "clipError": "Impossible de créer ce clip. Réessaie ou utilise la timeline.",
+      "copyDetails": "Copier les détails techniques",
+      "keepOpen": "Les clips sont perdus si tu quittes cette page : télécharge-les avant.",
+      "leaveTitle": "Quitter sans les clips ?",
+      "leaveText": "La création en cours est annulée et les clips non téléchargés sont perdus.",
+      "leaveConfirm": "Quitter",
+      "noPicture": "ce fichier n'a pas d'image",
+      "license": "Utilise FFmpeg (licence GPL)"
+    },
+    "settingsTitle": "Réglages",
+    "fps": "Images par seconde",
+    "fpsDetected": "{fps} (détecté dans la vidéo)",
+    "fpsMissing": "Impossible de détecter les images par seconde de cette vidéo. Choisis les mêmes que l'original, sinon les coupes ne correspondront pas.",
+    "fpsChoose": "Choisis…",
+    "fpsVariable": "Nous détectons {fps} images par seconde, ce qui n'est pas une cadence standard (peut-être une vidéo à cadence variable, typique d'un téléphone). Choisis la plus proche ; les coupes peuvent se décaler d'une image.",
+    "resolution": "Résolution",
+    "resolutionValue": "{width} de large ({height}×{width2} à la verticale)",
+    "sequence": "Séquences",
+    "sequenceSingle": "Une seule séquence avec tous les clips à la suite (vertical 9:16)",
+    "sequencePerClip": "Une séquence par clip (respecte le format de chacun)",
+    "template": "Nom des fichiers",
+    "templateHelp": "Utilise {proyecto}, {n} et {titulo}. Exemple : {example}",
+    "handles": "Marges supplémentaires (handles)",
+    "handlesHelp": "Secondes en plus avant et après chaque clip, pour ajuster la coupe dans ton logiciel. Les sous-titres se décalent tout seuls.",
+    "seconds": "{n} s",
+    "filesTitle": "Ce que tu vas télécharger",
+    "filesNone": "Choisis au moins un format.",
+    "downloadZip": "Tout télécharger en .zip",
+    "downloadOne": "Télécharger",
+    "zipping": "Préparation du .zip…",
+    "done": "Terminé : {name} a été téléchargé.",
+    "failed": "L'exportation a échoué : {details}",
+    "guideTitle": "Comment l'ouvrir dans ton logiciel",
+    "relinkNote": "Le navigateur ne connaît pas le dossier de ta vidéo, le fichier ne contient donc que son nom. À l'ouverture, ton logiciel te demandera de chercher la vidéo : choisis l'original ({file}) et il se reconnecte.",
+    "relinkNoteTranscript": "Ce projet n'a pas de vidéo, la timeline nomme donc le média « {file} ». À l'ouverture, ton logiciel te demandera de le chercher : choisis la vidéo qui correspond à cette transcription.",
+    "timecodeNote": "Les temps supposent que la vidéo commence à 00:00:00:00. Si ta caméra enregistre avec un autre timecode de départ, les coupes peuvent être décalées.",
+    "transcriptOnly": "Ce projet a été créé seulement avec une transcription : Tijo ne connaît ni la taille ni la cadence de la vidéo. Choisis les images par seconde et reconnecte la vidéo à l'importation.",
+    "guide": {
+      "premiere": {
+        "name": "Premiere Pro",
+        "steps": "Fichier > Importer (File > Import) et choisis le .xml. Une séquence avec tes clips est créée. S'ils apparaissent hors ligne, sélectionne-les et utilise Associer le média (Link Media) pour chercher la vidéo d'origine."
+      },
+      "resolve": {
+        "name": "DaVinci Resolve",
+        "steps": "Fichier > Importer une timeline (File > Import Timeline ; le menu change un peu selon la version) et choisis le .xml (ou le .edl). Si les clips ne sont pas liés, ajoute d'abord la vidéo au Media Pool ou reconnecte-la avec Relink."
+      },
+      "finalcut": {
+        "name": "Final Cut Pro",
+        "steps": "Le Final Cut Pro actuel importe seulement le FCPXML, que Tijo ne génère pas. Ouvre la vidéo, utilise le .csv comme liste de coupes et importe le .srt comme sous-titres."
+      },
+      "capcut": {
+        "name": "CapCut",
+        "steps": "CapCut n'importe ni XML ni EDL. Le plus simple : crée les clips MP4 et importe-les. Si tu préfères des sous-titres modifiables, crée les clips sans sous-titres incrustés et importe le .srt depuis Sous-titres > Ajouter des sous-titres > Importer un fichier (Captions > Add captions > Import file)."
+      }
+    },
+    "limitsTitle": "Ce qui n'est pas transféré",
+    "limits": "Les sous-titres animés, l'accroche à l'écran, le fond flou de « Voir toute la vidéo » et les styles de texte ne survivent ni au XML ni à l'EDL : ils sont propres à Tijo. Les sous-titres sont à part, dans le .srt.",
+    "csv": {
+      "n": "n",
+      "title": "titre",
+      "start": "début",
+      "end": "fin",
+      "duration": "durée",
+      "score": "score",
+      "file": "fichier",
+      "hook": "accroche"
+    },
+    "readme": "Exporté avec Tijo le {date}.\r\n\r\nlinea-de-tiempo/ : séquences en XML Final Cut 7 (Premiere Pro, DaVinci Resolve) et EDL.\r\nsubtitulos/ : un .srt par clip, avec le temps compté depuis le début du clip.\r\n\r\nVidéo d'origine : {file}\r\nÀ l'importation, ton logiciel te demandera de reconnecter ce fichier : cherche-le sur ton ordinateur.\r\n\r\nImages par seconde : {fps}. Marges supplémentaires : {handles} s de chaque côté.\r\nLes temps supposent que la vidéo commence à 00:00:00:00.\r\n"
+  },
+  "common": {
+    "skipToContent": "Aller au contenu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "mainNavigation": "Navigation principale",
+    "footerNavigation": "Liens du pied de page",
+    "homeLink": "Tijo, aller à l'accueil",
+    "tryTijo": "Essayer Tijo",
+    "backHome": "Retour à l'accueil",
+    "language": "Langue",
+    "unknownBrowser": "navigateur inconnu",
+    "cancel": "Annuler",
+    "loading": "Chargement…",
+    "loadError": "Impossible de charger tes données. Recharge la page.",
+    "themeToLight": "Passer au thème clair",
+    "themeToDark": "Passer au thème sombre",
+    "opensInNewTab": "(s'ouvre dans un autre onglet)"
+  },
+  "nav": {
+    "how": "Comment ça marche",
+    "help": "Aide",
+    "diagnostics": "Diagnostic"
+  },
+  "landing": {
+    "hero": {
+      "title": "Créons ensemble.",
+      "subtitle": "Choisis ta longue vidéo. Tijo te montre les meilleurs moments pour des Shorts, avec titre, accroche et la raison pour laquelle ils fonctionnent. Tu choisis et tu les emmènes dans ton logiciel de montage.",
+      "ctaPrimary": "Essayer Tijo",
+      "ctaSecondary": "Comment ça marche",
+      "note": "Gratuit. Sans compte, sans carte, sans formulaires."
+    },
+    "mock": {
+      "caption": "Exemple d'idées trouvées dans une vidéo de 1 h 12 min",
+      "file": "podcast_ep42.mp4",
+      "duration": "1:12:04",
+      "best": "La meilleure",
+      "a": {
+        "title": "L'erreur que presque tout le monde fait au début",
+        "time": "00:12:05",
+        "tag": "Accroche forte"
+      },
+      "b": {
+        "title": "Ce que coûte vraiment un studio",
+        "time": "00:31:40",
+        "tag": "Chiffre concret"
+      },
+      "c": {
+        "title": "Ce que je ferais autrement si je commençais aujourd'hui",
+        "time": "00:54:12",
+        "tag": "Conclusion claire"
+      }
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "lead": "Trois étapes, sans compte et sans attendre qu'un fichier soit envoyé.",
+      "step1": {
+        "title": "Choisis ta vidéo",
+        "text": "Glisse une longue vidéo ou un long audio, ou colle une transcription que tu as déjà."
+      },
+      "step2": {
+        "title": "Tijo cherche les moments",
+        "text": "Il transcrit dans ton navigateur et propose des idées avec début et fin, titre, accroche et score. Chacune explique pourquoi elle a été choisie."
+      },
+      "step3": {
+        "title": "Ajuste et exporte",
+        "text": "Coupe à partir du texte, choisis les sous-titres et exporte la timeline vers ton logiciel, ou des clips MP4 avec SRT."
+      }
+    },
+    "exports": {
+      "title": "Directement vers ton logiciel",
+      "lead": "Exporte la timeline avec tes coupes et continue dans l'outil que tu utilises déjà.",
+      "premiere": {
+        "name": "Premiere Pro",
+        "detail": "XML Final Cut 7 ou EDL"
+      },
+      "resolve": {
+        "name": "DaVinci Resolve",
+        "detail": "XML Final Cut 7 ou EDL"
+      },
+      "finalcut": {
+        "name": "Final Cut Pro",
+        "detail": "Liste de coupes CSV et sous-titres SRT"
+      },
+      "capcut": {
+        "name": "CapCut",
+        "detail": "Clips MP4 et sous-titres SRT"
+      },
+      "note": "Les XML et EDL contiennent tes coupes et un cadrage de base. Les sous-titres animés et les effets ne passent pas dans ce format : pour cela, il y a les clips MP4 et les fichiers SRT."
+    },
+    "privacy": {
+      "title": "Ta vidéo ne quitte pas ton navigateur",
+      "lead": "Tijo traite tout sur ton appareil. Aucun serveur ne reçoit ta vidéo.",
+      "p1": {
+        "title": "Sans compte ni e-mail",
+        "text": "Nous ne demandons aucune donnée personnelle. Il n'y a pas de formulaires."
+      },
+      "p2": {
+        "title": "Sans cookies ni statistiques",
+        "text": "Nous ne mesurons pas ce que tu fais. Tes projets restent dans ton navigateur."
+      },
+      "p3": {
+        "title": "L'IA seulement si tu veux",
+        "text": "Si tu utilises ta propre clé, seul le texte de la transcription est envoyé au fournisseur de ton choix. Jamais la vidéo."
+      },
+      "p4": {
+        "title": "Tu décides ce qui sort",
+        "text": "Transcrire avec un service distant envoie l'audio. Tijo te prévient et te demande de confirmer avant."
+      }
+    },
+    "beta": {
+      "title": "Gratuit et sans compte",
+      "text": "Sans compte, sans carte, sans e-mail. Pour préserver la mémoire de ton navigateur, il y a des limites : jusqu'à {projects} projets, {minutes} minutes par vidéo et {ideas} idées par projet."
+    },
+    "faq": {
+      "title": "Questions fréquentes"
+    },
+    "final": {
+      "title": "Essaie Tijo avec une de tes vidéos",
+      "cta": "Essayer Tijo"
+    }
+  },
+  "faq": {
+    "formats": {
+      "q": "Quels formats sont acceptés ?",
+      "a": "Vidéos MP4, MOV, MKV et WEBM, et audio MP3, WAV ou M4A. Si tu as déjà la transcription, tu peux la coller (SRT, VTT ou texte). Si ton navigateur ne peut pas lire le fichier, Tijo te le dit avant de commencer."
+    },
+    "slow": {
+      "q": "Pourquoi est-ce long ?",
+      "a": "Parce que tout est traité sur ton propre appareil, pas sur un serveur. Transcrire une heure de vidéo peut prendre une demi-heure sur un ordinateur puissant et bien plus sur un modeste (la première fois, le modèle est téléchargé). Tijo montre la progression réelle et tu peux mettre en pause et reprendre plus tard."
+    },
+    "privacy": {
+      "q": "Ma vidéo est-elle envoyée quelque part ?",
+      "a": "Non. La vidéo reste dans ton navigateur. Du texte ne sort que si tu le choisis : si tu utilises l'IA avec ta propre clé, la transcription (texte) est envoyée au fournisseur choisi. Si tu choisis de transcrire avec Groq ou OpenAI, l'audio est envoyé ; Tijo te prévient et te demande de confirmer avant."
+    },
+    "free": {
+      "q": "Combien ça coûte ?",
+      "a": "Rien. Tijo est gratuit, sans compte, sans e-mail et sans carte. Pour préserver la mémoire de ton navigateur, il y a des limites : jusqu'à 20 projets, 120 minutes par vidéo et 100 idées par projet."
+    },
+    "browser": {
+      "q": "Avec quel navigateur ça marche ?",
+      "a": "De préférence Chrome, Edge ou Brave récents, là où l'application est testée. Sur Firefox et Safari, certaines fonctions peuvent être limitées ou plus lentes. Le [diagnostic](/ayuda/diagnostico) montre ce que permet le tien."
+    },
+    "xml": {
+      "q": "Pourquoi la timeline n'a-t-elle pas mes sous-titres animés ?",
+      "a": "Les fichiers XML et EDL ne gardent que les coupes, les temps et un cadrage de base. Les sous-titres animés et les effets ne passent pas dans ce format. Pour cela, exporte les clips MP4 avec sous-titres, ou les .srt à styliser dans ton logiciel. CapCut n'importe pas le XML : pour CapCut, utilise les clips MP4 et les SRT."
+    },
+    "aiKeys": {
+      "q": "Comment obtenir une clé d'IA gratuite ?",
+      "a": "L'IA est facultative : sans clé, Tijo utilise un mode local basé sur des règles. Si tu veux l'IA, [Groq](https://console.groq.com/keys) et [Google Gemini](https://aistudio.google.com/apikey) ont une offre gratuite avec des limites (vérifie leurs conditions actuelles ; avec l'offre gratuite de Gemini, Google peut utiliser le contenu pour améliorer ses produits). [OpenAI](https://platform.openai.com/api-keys) et [Anthropic](https://console.anthropic.com/settings/keys) demandent en général un crédit payant. Ta clé reste dans ton navigateur et n'est pas envoyée à Tijo."
+    },
+    "memory": {
+      "q": "Pourquoi mon navigateur manque-t-il de mémoire avec les longues vidéos ?",
+      "a": "Le navigateur limite la mémoire de chaque onglet. Tijo lit ta vidéo par morceaux, un long fichier ne pose donc pas de problème, mais créer des clips MP4 est lent et utilise près de 1 Go pendant le travail. Sur un ordinateur modeste, ou avec beaucoup de clips, exporte la timeline et fais le rendu dans ton logiciel. Si tu constates des lenteurs, ferme les autres onglets lourds."
+    }
+  },
+  "footer": {
+    "tagline": "Créons ensemble.",
+    "product": "Produit",
+    "help": "Aide",
+    "follow": "Suis-nous",
+    "privacyLine": "Sans cookies, sans statistiques, sans comptes.",
+    "copyright": "© {year} Tijo. Bêta gratuite."
+  },
+  "help": {
+    "title": "Aide",
+    "intro": "Ce qu'il faut pour commencer et que faire en cas de problème.",
+    "start": {
+      "title": "Commence en 3 étapes",
+      "step1": "Choisis une longue vidéo ou colle une transcription.",
+      "step2": "Regarde les idées proposées par Tijo et choisis celles qui te plaisent.",
+      "step3": "Ajuste chaque clip et exporte vers ton logiciel."
+    },
+    "faq": {
+      "title": "Questions fréquentes"
+    },
+    "report": {
+      "title": "Signaler un problème",
+      "text": "Si quelque chose ne marche pas, ouvre le diagnostic, copie les détails techniques et raconte-nous ce qui s'est passé. Les détails ne contiennent ni ta vidéo ni ta transcription.",
+      "link": "Signaler un problème"
+    },
+    "diagnostics": {
+      "title": "Diagnostic du navigateur",
+      "text": "Vérifie ce que permet ton navigateur : WebGPU, mémoire, stockage et plus.",
+      "link": "Ouvrir le diagnostic"
+    }
+  },
+  "diagnostics": {
+    "title": "Diagnostic",
+    "intro": "Voici ce que ton navigateur permet aujourd'hui. Tout est calculé sur ton appareil et rien n'est envoyé.",
+    "loading": "Vérification de ton navigateur…",
+    "group": {
+      "browser": "Navigateur",
+      "processing": "Traitement",
+      "storage": "Fichiers et mémoire"
+    },
+    "status": {
+      "yes": "Oui",
+      "no": "Non",
+      "unknown": "Impossible à savoir"
+    },
+    "row": {
+      "browser": {
+        "label": "Navigateur",
+        "note": "Version détectée par le navigateur."
+      },
+      "webGpu": {
+        "label": "WebGPU",
+        "note": "Tijo le détecte, mais transcrit avec le processeur : avec les temps par mot, il a été plus rapide que la carte graphique lors des tests."
+      },
+      "sharedArrayBuffer": {
+        "label": "SharedArrayBuffer",
+        "note": "Permet d'utiliser plusieurs fils du processeur pour transcrire et créer les clips MP4."
+      },
+      "isolated": {
+        "label": "Isolation entre origines",
+        "note": "Le site active cette isolation pour permettre plusieurs fils. Sans elle, la transcription est plus lente."
+      },
+      "webAssembly": {
+        "label": "WebAssembly",
+        "note": "Nécessaire pour ffmpeg et Whisper local."
+      },
+      "workers": {
+        "label": "Web Workers",
+        "note": "Gardent l'écran fluide pendant le traitement."
+      },
+      "webCodecs": {
+        "label": "WebCodecs",
+        "note": "Lecture rapide de la vidéo dans le navigateur."
+      },
+      "cores": {
+        "label": "Cœurs du processeur",
+        "note": "Plus de cœurs, traitement plus rapide."
+      },
+      "memory": {
+        "label": "Mémoire de l'appareil (approximative)",
+        "note": "C'est une estimation : le navigateur l'arrondit."
+      },
+      "storage": {
+        "label": "Espace pour enregistrer les projets",
+        "note": "Ce que le navigateur te permet d'utiliser."
+      },
+      "indexedDB": {
+        "label": "IndexedDB",
+        "note": "Là où tes projets sont enregistrés."
+      },
+      "opfs": {
+        "label": "Système de fichiers privé (OPFS)",
+        "note": "Pour enregistrer l'audio extrait sans remplir la mémoire."
+      },
+      "fileAccess": {
+        "label": "Ouvrir des fichiers sans les copier",
+        "note": "Permet de retrouver ta vidéo d'une session à l'autre."
+      },
+      "ffmpeg": {
+        "label": "Test de ffmpeg.wasm",
+        "note": "Encode une seconde de vidéo de test. La première fois, l'outil est téléchargé ({size})."
+      },
+      "audioDecoder": {
+        "label": "Décoder l'audio AAC",
+        "note": "Nécessaire pour lire l'audio de presque tous les MP4 ou MOV."
+      },
+      "transcription": {
+        "label": "Transcription locale",
+        "note": "Comment Whisper fonctionnera dans ce navigateur."
+      },
+      "models": {
+        "label": "Modèles Whisper enregistrés",
+        "note": "Ils sont téléchargés une fois et restent dans ton navigateur."
+      }
+    },
+    "value": {
+      "browser": "{name} {version}",
+      "cores": "{n}",
+      "memory": "env. {n} Go",
+      "storage": "{free} libres sur {total}",
+      "engineCpu": "Processeur, jusqu'à {n} fils",
+      "engineCpuOne": "Processeur, un fil",
+      "modelsNone": "Aucun pour l'instant",
+      "modelsList": "{list}"
+    },
+    "copy": "Copier les détails techniques",
+    "copied": "Copié",
+    "copyError": "La copie a échoué. Sélectionne le texte à la main.",
+    "copyHint": "Les détails contiennent des données de ton navigateur, pas ta vidéo ni ta transcription.",
+    "ffmpeg": {
+      "run": "Tester",
+      "running": "Test en cours…",
+      "ok": "Fonctionne ({threads}, {seconds} s)",
+      "multi": "plusieurs fils",
+      "single": "un fil",
+      "failed": "Échec : {details}"
+    }
+  },
+  "browser": {
+    "limited": {
+      "title": "Ton navigateur a des fonctions limitées",
+      "text": "Tu utilises {browser}. Tijo est surtout testé sur les Chrome, Edge et Brave récents ; ici, certaines fonctions peuvent manquer ou être plus lentes.",
+      "link": "Voir le diagnostic"
+    },
+    "unsupported": {
+      "title": "Ton navigateur n'est pas compatible",
+      "text": "Il lui manque un élément essentiel pour traiter la vidéo : {missing}. Mets ton navigateur à jour ou essaie Chrome, Edge ou Brave.",
+      "link": "Voir le diagnostic"
+    },
+    "feature": {
+      "webAssembly": "WebAssembly",
+      "workers": "Web Workers",
+      "indexedDB": "IndexedDB"
+    }
+  },
+  "app": {
+    "nav": {
+      "label": "Espace de travail",
+      "projects": "Projets",
+      "new": "Nouveau projet",
+      "settings": "Réglages"
+    },
+    "storageUnavailable": "Ton navigateur ne permet pas d'enregistrer des données (es-tu en navigation privée ?). Les projets ne pourront pas être enregistrés."
+  },
+  "projects": {
+    "title": "Tes projets",
+    "intro": "Ils sont enregistrés dans ce navigateur. Personne d'autre ne les voit.",
+    "new": "Nouveau projet",
+    "import": "Importer un projet",
+    "count": "{n} projets sur {max}",
+    "storage": "Espace utilisé dans ce navigateur : {used} sur {total}",
+    "emptyTitle": "Tu n'as pas encore de projets",
+    "emptyText": "Crées-en un avec une longue vidéo ou une transcription. Tijo l'enregistre dans ton navigateur.",
+    "emptyCta": "Créer mon premier projet",
+    "open": "Ouvrir",
+    "rename": "Renommer",
+    "duplicate": "Dupliquer",
+    "export": "Exporter",
+    "delete": "Supprimer",
+    "actionsLabel": "Actions de {name}",
+    "copySuffix": "(copie)",
+    "created": "Créé le {date}",
+    "ideasNone": "Pas encore d'idées",
+    "ideasOne": "1 idée",
+    "ideasMany": "{n} idées",
+    "kind": {
+      "video": "Vidéo",
+      "audio": "Audio",
+      "transcript": "Transcription"
+    },
+    "stage": {
+      "created": "Créé",
+      "audio": "Audio prêt",
+      "transcribed": "Transcrit",
+      "ideated": "Avec idées",
+      "done": "Terminé"
+    },
+    "renameDialog": {
+      "title": "Renommer le projet",
+      "label": "Nom du projet",
+      "confirm": "Enregistrer le nom"
+    },
+    "deleteDialog": {
+      "title": "Supprimer ce projet ?",
+      "text": "« {name} », ses idées et sa transcription seront effacés de ce navigateur. C'est irréversible. Ta vidéo d'origine n'est pas touchée.",
+      "confirm": "Supprimer le projet"
+    },
+    "done": {
+      "renamed": "Projet renommé.",
+      "duplicated": "Projet dupliqué.",
+      "deleted": "Projet supprimé.",
+      "exported": "Projet exporté.",
+      "imported": "Projet « {name} » importé."
+    },
+    "error": {
+      "limit": "Tu as atteint le maximum de {max} projets. Supprimes-en un pour en créer un autre.",
+      "notAProjectFile": "Ce fichier n'est pas un projet Tijo (.tijo.json).",
+      "newerVersion": "Ce projet vient d'une version plus récente de Tijo (format {version}). Mets Tijo à jour pour l'ouvrir.",
+      "invalid": "Le fichier est abîmé ou incomplet : {details}",
+      "notJson": "Impossible de lire le fichier comme du JSON.",
+      "tooBig": "Le fichier est trop gros pour être un projet Tijo.",
+      "generic": "Un problème est survenu : {details}"
+    }
+  },
+  "newProject": {
+    "title": "Nouveau projet",
+    "intro": "Choisis une vidéo, un audio ou une transcription. Tout reste dans ton navigateur.",
+    "source": {
+      "label": "Que veux-tu utiliser ?",
+      "media": "Vidéo ou audio",
+      "transcript": "Transcription"
+    },
+    "drop": {
+      "mediaTitle": "Glisse ici ta vidéo ou ton audio",
+      "mediaHint": "MP4, MOV, MKV, WEBM, MP3, WAV ou M4A",
+      "transcriptTitle": "Glisse ici un fichier de transcription",
+      "transcriptHint": "SRT, VTT ou TXT",
+      "button": "Choisir un fichier"
+    },
+    "reading": "Lecture du fichier…",
+    "readError": {
+      "unsupported": "Ton navigateur ne peut pas lire ce fichier. Essaie avec un MP4 (H.264) ou un WEBM.",
+      "timeout": "Le fichier a mis trop de temps à répondre. Essaies-en un autre ou recharge la page.",
+      "generic": "Impossible de lire le fichier."
+    },
+    "summary": {
+      "title": "Fichier choisi",
+      "size": "Taille",
+      "duration": "Durée",
+      "resolution": "Résolution",
+      "thumbnailAlt": "Miniature de la vidéo"
+    },
+    "warning": {
+      "tooLong": "Cette vidéo dure {minutes} min et la limite est de {limit} min. Utilises-en une plus courte ou coupe-la avant.",
+      "veryBig": "Le fichier pèse {size}. Cela peut être très long ou dépasser la mémoire. En cas d'échec, coupe-le d'abord en parties plus courtes.",
+      "doubtfulFormat": "Le format .{extension} ne fait pas partie des formats compatibles. Ton navigateur le lira peut-être mal.",
+      "unknownDuration": "Impossible de lire la durée du fichier."
+    },
+    "transcript": {
+      "label": "Transcription",
+      "placeholder": "Colle ici le texte (SRT, VTT ou texte brut)",
+      "detected": "Format détecté : {format}",
+      "fromFile": "Fichier : {name}",
+      "empty": "Colle ou dépose une transcription pour continuer."
+    },
+    "fields": {
+      "name": "Nom du projet",
+      "language": "Langue de l'audio",
+      "languageAuto": "Détecter automatiquement",
+      "engine": "Moteur de transcription",
+      "mode": "Mode des idées",
+      "lengthTitle": "Durée des Shorts",
+      "lengthMin": "Minimum (s)",
+      "lengthMax": "Maximum (s)",
+      "lengthHint": "Entre 10 et 90 secondes.",
+      "count": "Nombre d'idées",
+      "countAuto": "Automatique",
+      "countCustom": "Environ",
+      "style": "Style"
+    },
+    "engine": {
+      "local-tiny": "Local : Whisper tiny (rapide, moins précis)",
+      "local-base": "Local : Whisper base (plus précis, plus lent)",
+      "groq": "Groq (envoie l'audio à Groq)",
+      "openai": "OpenAI (envoie l'audio à OpenAI)",
+      "remoteWarning": "Avec ce moteur, l'audio sort de ton navigateur et est envoyé au fournisseur. Nous te demanderons de confirmer avant de commencer.",
+      "download": "La première fois, le modèle est téléchargé ({size}) et reste enregistré dans ton navigateur.",
+      "openaiNote": "OpenAI va retirer ce modèle (whisper-1) le 26 février 2027."
+    },
+    "mode": {
+      "heuristic": "Sans IA : règles locales (rien ne sort de ton navigateur)",
+      "ai": "Avec IA : utilise ta propre clé (le texte de la transcription est envoyé)",
+      "noKey": "Tu n'as pas encore enregistré de clé d'IA. Ajoute-la dans [Réglages](/app/ajustes)."
+    },
+    "style": {
+      "auto": "Automatique",
+      "didactic": "Pédagogique",
+      "fun": "Amusant",
+      "opinion": "Opinion tranchée",
+      "stories": "Histoires"
+    },
+    "fileAccessYes": "Tijo se souviendra de l'emplacement de ta vidéo pour la rouvrir sans la choisir à nouveau.",
+    "fileAccessNo": "Ton navigateur ne permet pas de mémoriser le fichier : en rouvrant le projet, tu devras choisir à nouveau la vidéo.",
+    "submit": "Créer le projet",
+    "creating": "Création…",
+    "cancel": "Annuler",
+    "howItWorks": "Avec une vidéo ou un audio, Tijo transcrit dans ton navigateur et propose des idées. Avec une transcription SRT ou VTT, il propose des idées à l'ouverture du projet.",
+    "analyze": "Analyser",
+    "createOnly": "Créer sans transcrire",
+    "createOnlyHint": "Utilise « Créer sans transcrire » si tu as déjà une transcription SRT ou VTT : tu l'ajoutes dans le projet et tu évites la transcription."
+  },
+  "projectView": {
+    "back": "Revenir aux projets",
+    "notFoundTitle": "Projet introuvable",
+    "notFoundText": "Tu l'as peut-être supprimé, ou il vient d'un autre navigateur.",
+    "file": "Fichier",
+    "summaryNone": "Il n'y a pas encore d'idées dans ce projet",
+    "summaryOne": "1 idée trouvée en {duration}",
+    "summaryMany": "{n} idées trouvées en {duration}",
+    "shown": "{shown} affichées sur {total}",
+    "noTranscriptTitle": "Il n'y a pas encore de transcription",
+    "noTranscriptText": "Pour proposer des idées, Tijo doit savoir ce qui est dit et à quel moment. Apporte une transcription SRT ou VTT.",
+    "addTranscript": "Ajouter une transcription",
+    "replaceTranscript": "Changer la transcription",
+    "exportQueue": "Exporter ({n})",
+    "analyzingTitle": "Recherche d'idées…",
+    "analyzingLabel": "Progression de l'analyse",
+    "stage": {
+      "segmenting": "Recherche du début et de la fin des idées",
+      "scoring": "Notation de chaque extrait",
+      "selecting": "Choix des meilleures",
+      "done": "Terminé",
+      "asking": "Demande d'idées à l'IA",
+      "ranking": "Comparaison des idées entre elles"
+    },
+    "cancelAnalysis": "Annuler l'analyse",
+    "cancelled": "Analyse annulée. Rien n'a changé : tes idées et ta transcription sont comme avant.",
+    "failed": "Impossible d'analyser la transcription : {details}",
+    "retry": "Réessayer",
+    "noIdeasTitle": "Aucune idée avec ces réglages",
+    "noIdeasText": "Essaie d'augmenter la sensibilité ou de demander plus d'idées.",
+    "moreAddedOne": "1 nouvelle idée a été ajoutée.",
+    "moreAddedMany": "{n} nouvelles idées ont été ajoutées.",
+    "moreNone": "Je n'ai pas trouvé d'autres idées qui ne chevauchent pas celles que tu as déjà.",
+    "refreshed": "Idées mises à jour. Tes favorites, sélectionnées, écartées et renommées sont restées comme avant.",
+    "imported": "Transcription importée : {n} sous-titres.",
+    "analyzeTitle": "La transcription n'a pas encore été analysée",
+    "analyzeText": "Elle est enregistrée dans ce projet. Appuie sur le bouton pour y chercher des idées.",
+    "analyze": "Chercher des idées",
+    "noTranscriptMediaText": "Tijo peut transcrire l'audio avec Whisper dans ton navigateur : la vidéo ne quitte pas ton appareil. Tu peux aussi apporter une transcription SRT ou VTT.",
+    "transcribe": "Transcrire avec Whisper",
+    "resumeTranscription": "Reprendre la transcription",
+    "resumeInfo": "Du travail est enregistré : {audio} blocs audio sur {total} et {transcribed} transcrits.",
+    "useAi": "Chercher avec l'IA",
+    "askAgain": "Redemander à l'IA",
+    "useRules": "Utiliser les règles locales"
+  },
+  "ideas": {
+    "listLabel": "Idées de la vidéo",
+    "filters": "Filtres et tri",
+    "sort": {
+      "label": "Trier par",
+      "score": "Meilleur score",
+      "order": "Ordre dans la vidéo",
+      "duration": "Les plus longues d'abord"
+    },
+    "show": {
+      "label": "Afficher",
+      "active": "Actives",
+      "all": "Toutes",
+      "favorites": "Favorites",
+      "selected": "À exporter",
+      "discarded": "Écartées"
+    },
+    "tag": {
+      "label": "Étiquette",
+      "all": "Toutes"
+    },
+    "search": {
+      "label": "Chercher dans les idées",
+      "placeholder": "Mot ou phrase"
+    },
+    "view": {
+      "label": "Vue",
+      "list": "Liste",
+      "grid": "Grille"
+    },
+    "more": "Demander plus d'idées",
+    "sensitivity": {
+      "label": "Sensibilité",
+      "low": "Moins, mais meilleures",
+      "high": "Plus d'idées",
+      "value": "Niveau {level} sur {max}",
+      "hint": "En la changeant, seules les idées que tu n'as pas touchées sont refaites."
+    },
+    "shortcuts": "Raccourcis clavier",
+    "noMatch": "Aucune idée ne correspond aux filtres.",
+    "clearFilters": "Retirer les filtres",
+    "score": "Score de {score} sur 100",
+    "best": "Meilleure idée",
+    "range": "De {start} à {end}",
+    "why": "Pourquoi",
+    "tagsLabel": "Étiquettes",
+    "excerptLabel": "Extrait",
+    "preview": "Prévisualiser",
+    "favorite": "Favorite",
+    "select": "À exporter",
+    "discard": "Écarter",
+    "restore": "Récupérer",
+    "rename": "Renommer",
+    "renameTitle": "Renommer l'idée",
+    "renameLabel": "Titre de l'idée",
+    "renameConfirm": "Enregistrer",
+    "badge": {
+      "selected": "Dans la file d'exportation",
+      "discarded": "Écartée"
+    },
+    "actionError": "Impossible d'enregistrer le changement. Réessaie.",
+    "hookLabel": "Accroche",
+    "edit": "Modifier",
+    "duplicate": "Dupliquer",
+    "copyTitle": "{title} (copie)",
+    "duplicated": "Idée dupliquée : « {title} ».",
+    "trimmedScore": "Tu as déplacé la coupe : le score ({score}) et les raisons concernent l'extrait d'origine."
+  },
+  "editor": {
+    "back": "Revenir aux idées",
+    "notFoundTitle": "Idée introuvable",
+    "notFoundText": "Tu l'as peut-être supprimée, ou elle a été refaite en analysant à nouveau la vidéo.",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "save": "Enregistrer les changements",
+    "saved": "Enregistré",
+    "unsaved": "Changements non enregistrés",
+    "reset": "Revenir à l'original",
+    "addExport": "Ajouter à l'exportation",
+    "removeExport": "Retirer de l'exportation",
+    "openOther": "Ouvrir « {title} »",
+    "done": {
+      "saved": "Changements enregistrés.",
+      "queued": "Changements enregistrés. L'idée est dans la file d'exportation.",
+      "unqueued": "Changements enregistrés. L'idée n'est plus dans la file d'exportation.",
+      "duplicated": "C'est fait, il y a une copie avec les réglages affichés.",
+      "split": "C'est fait, la deuxième partie est une nouvelle idée."
+    },
+    "error": {
+      "limit": "Ce projet a déjà {max} idées, le maximum. Supprime le projet ou utilise-en un autre pour continuer.",
+      "gone": "Cette idée n'est plus dans le projet : elle a peut-être été refaite dans un autre onglet. Duplique-la pour ne pas perdre tes réglages."
+    },
+    "leave": {
+      "title": "Tu as des changements non enregistrés",
+      "text": "Si tu quittes maintenant, les réglages de ce clip seront perdus.",
+      "stay": "Continuer à modifier",
+      "discard": "Quitter sans enregistrer",
+      "save": "Enregistrer et quitter"
+    },
+    "preview": {
+      "title": "Aperçu",
+      "label": "Aperçu du clip",
+      "play": "Lire le clip",
+      "pause": "Pause",
+      "noVideo": "Sans image : les sous-titres défilent à leur rythme.",
+      "audioOnly": "Ce fichier contient seulement de l'audio.",
+      "transcriptOnly": "Ce projet n'a pas de vidéo. Tu peux quand même couper à partir du texte et ajuster les sous-titres."
+    },
+    "timeline": {
+      "label": "Timeline du clip",
+      "scrub": "Audio autour du clip",
+      "zoom": "Zoom de la timeline",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "fit": "Voir le clip",
+      "loading": "Lecture de l'audio…",
+      "none": "Pas d'audio disponible : les blocs montrent où il y a des mots.",
+      "failed": "Impossible de lire l'audio de ce fichier. Les blocs montrent où il y a des mots."
+    },
+    "trim": {
+      "title": "Coupe",
+      "start": "Début du clip",
+      "end": "Fin du clip",
+      "exact": "Temps exact (sans s'aligner sur les mots)",
+      "tooShort": "Le clip durerait moins d'une seconde. Choisis un autre point."
+    },
+    "words": {
+      "label": "Transcription par mots",
+      "hint": "Choisis un mot, ou fais glisser pour en choisir plusieurs, et indique où commence et où finit le clip.",
+      "before": "Avant le clip",
+      "inside": "Dans le clip",
+      "after": "Après le clip",
+      "moreBefore": "Voir plus de texte avant",
+      "moreAfter": "Voir plus de texte après",
+      "startHere": "Commencer ici",
+      "endHere": "Terminer ici",
+      "trimToSelection": "Couper à la sélection",
+      "split": "Diviser ici"
+    },
+    "frame": {
+      "title": "Cadrage",
+      "ratio": "Format",
+      "mode": "Mode",
+      "fill": "Remplir le cadre",
+      "contain": "Voir toute la vidéo",
+      "position": "Position horizontale",
+      "center": "Centrer",
+      "hint": "Tu peux aussi faire glisser l'image dans l'aperçu.",
+      "noTravel": "Avec ce format, toute la largeur de la vidéo est déjà visible."
+    },
+    "captions": {
+      "title": "Sous-titres",
+      "style": "Style",
+      "styles": {
+        "clean": "Sobre",
+        "highlight": "Mot surligné",
+        "karaoke": "Karaoké"
+      },
+      "lines": "Lignes au maximum",
+      "size": "Taille du texte",
+      "position": "Hauteur dans le cadre",
+      "positionValue": "{n} % depuis le haut",
+      "hint": "Corrige le texte ici. Les temps ne changent pas, et un texte vide n'est pas affiché.",
+      "list": "Textes des sous-titres",
+      "goTo": "Aller à {time}",
+      "textAt": "Sous-titre à {time}",
+      "removed": "Non affiché",
+      "restore": "Récupérer le texte d'origine à {time}",
+      "none": "Il n'y a pas de mots dans ce passage."
+    },
+    "hook": {
+      "title": "Accroche",
+      "enable": "Afficher un grand texte les 3 premières secondes",
+      "label": "Texte de l'accroche"
+    }
+  },
+  "video": {
+    "label": "Vidéo",
+    "markers": "Idées sur la timeline",
+    "loading": "Ouverture de la vidéo…",
+    "needsPermission": "Pour rouvrir ta vidéo, le navigateur a besoin de ton autorisation.",
+    "reconnect": "Reconnecter la vidéo",
+    "denied": "Tu n'as pas autorisé l'ouverture de la vidéo.",
+    "missing": "Fichier vidéo introuvable. Tu l'as peut-être déplacé ou renommé.",
+    "unsupported": "Ce navigateur n'enregistre pas l'emplacement de tes fichiers, il faut donc choisir à nouveau la vidéo.",
+    "pick": "Choisir la vidéo",
+    "none": "Ce projet n'a qu'une transcription, sans vidéo. Tu peux revoir les idées, mais pas les prévisualiser.",
+    "private": "Ta vidéo ne quitte pas ton navigateur.",
+    "noIdea": "Choisis une idée pour voir ce moment.",
+    "previewing": "Aperçu : {title}",
+    "error": "Impossible de lire la vidéo. Essaie avec un autre fichier.",
+    "transcript": {
+      "title": "Transcription",
+      "empty": "Sans transcription.",
+      "estimated": "Les temps de chaque mot sont approximatifs : ils ont été calculés à partir du fichier de sous-titres."
+    }
+  },
+  "transcriptImport": {
+    "title": "Ajouter une transcription",
+    "replaceWarning": "Cela remplace la transcription actuelle et refait les idées : celles de ce projet sont perdues.",
+    "intro": "Colle le contenu d'un fichier SRT ou VTT, ou choisis le fichier.",
+    "chooseFile": "Choisir un fichier",
+    "textLabel": "Texte de la transcription",
+    "placeholder": "1\n00:00:01,000 --> 00:00:04,000\nBonjour à tous…",
+    "detected": "Format détecté : {format}",
+    "empty": "Il n'y a pas encore de texte.",
+    "submit": "Importer et chercher des idées",
+    "working": "Importation…",
+    "error": {
+      "empty": "Le texte est vide.",
+      "noTimings": "Ce texte n'a pas de temps (par exemple 00:01:05,000 --> 00:01:09,500), impossible de savoir à quel moment tombe chaque phrase. Utilise un fichier SRT ou VTT ou, si tu as la vidéo, laisse Tijo la transcrire avec Whisper.",
+      "noCues": "J'ai trouvé les temps, mais aucun sous-titre avec du texte.",
+      "generic": "Importation impossible : {details}"
+    },
+    "warning": {
+      "nonSpeechDropped": "Les sous-titres qui ne sont pas de la parole, comme [Musique], ont été omis.",
+      "zeroDurationFixed": "Certains sous-titres n'avaient pas de durée et en ont reçu une minimale.",
+      "overlapsFixed": "Des sous-titres qui se chevauchaient ont été corrigés.",
+      "rollingCaptionsMerged": "Les sous-titres qui répétaient la ligne précédente ont été fusionnés."
+    }
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "intro": "Ils fonctionnent quand tu n'écris pas dans un champ.",
+    "next": "Idée suivante",
+    "prev": "Idée précédente",
+    "play": "Lire ou mettre en pause la vidéo",
+    "favorite": "Ajouter ou retirer des favorites",
+    "export": "Choisir ou retirer de l'exportation",
+    "discard": "Écarter ou récupérer",
+    "playClip": "Lire ou mettre en pause le clip",
+    "startHere": "Commencer le clip au mot actuel",
+    "endHere": "Terminer le clip au mot actuel",
+    "undo": "Annuler",
+    "redo": "Rétablir (aussi Ctrl+Y)",
+    "save": "Enregistrer les changements",
+    "help": "Afficher cette aide",
+    "close": "Fermer",
+    "spaceKey": "Espace"
+  },
+  "reasons": {
+    "hook": {
+      "question": "Commence par une question",
+      "claim": "Commence par une affirmation forte",
+      "number": "Commence par un chiffre"
+    },
+    "density": {
+      "high": "Riche en informations utiles"
+    },
+    "number": {
+      "concrete": "Contient des chiffres concrets"
+    },
+    "closing": {
+      "conclusion": "Se termine par une conclusion",
+      "question": "Se termine par une question qui fait réfléchir"
+    },
+    "boundary": {
+      "clean": "Commence et finit sur une pause naturelle"
+    },
+    "pace": {
+      "steady": "Débit de parole régulier"
+    },
+    "speech": {
+      "clean": "Parole nette, presque sans tics ni longues pauses"
+    },
+    "autonomy": {
+      "standalone": "Se comprend sans voir ce qui précède"
+    },
+    "duration": {
+      "ideal": "Dure ce qui fonctionne en général"
+    }
+  },
+  "tags": {
+    "question": "Question",
+    "claim": "Affirmation",
+    "number": "Chiffres",
+    "conclusion": "Conclusion",
+    "list": "Liste"
+  },
+  "settings": {
+    "title": "Réglages",
+    "intro": "Tout est enregistré uniquement dans ce navigateur.",
+    "appearance": {
+      "title": "Apparence",
+      "theme": "Thème",
+      "dark": "Sombre",
+      "light": "Clair",
+      "system": "Système",
+      "language": "Langue de l'interface"
+    },
+    "transcription": {
+      "title": "Transcription"
+    },
+    "ideas": {
+      "title": "Idées avec IA (facultatif)",
+      "provider": "Fournisseur d'idées",
+      "heuristic": "Aucun : règles locales"
+    },
+    "keys": {
+      "title": "Clés d'API",
+      "privacy": "Les clés sont enregistrées uniquement dans ce navigateur, sans chiffrement : ne les utilise pas sur un appareil partagé. Elles vont directement de ton navigateur au fournisseur, jamais sur un serveur de Tijo. Pour chercher des idées, le texte de la transcription est envoyé ; l'audio n'est envoyé que si tu choisis de transcrire avec Groq ou OpenAI.",
+      "label": "Clé {provider}",
+      "placeholder": "Colle ta clé",
+      "clear": "Effacer les clés",
+      "cleared": "Clés effacées.",
+      "help": "Tu n'en as pas ? Regarde l'[aide](/ayuda).",
+      "model": "Modèle {provider} pour les idées",
+      "test": "Tester la connexion",
+      "testLabel": "Tester la connexion avec {provider}",
+      "testing": "Test en cours…",
+      "testOk": "{provider} a bien répondu. Pense à enregistrer les changements.",
+      "testAuth": "Le fournisseur a refusé la clé. Vérifie que tu l'as copiée en entier.",
+      "testModel": "Ce modèle n'existe pas ou ton compte ne peut pas l'utiliser. Choisis-en un autre dans la liste."
+    },
+    "defaults": {
+      "title": "Durée par défaut des Shorts"
+    },
+    "save": "Enregistrer les changements",
+    "saved": "Changements enregistrés.",
+    "data": {
+      "title": "Tes données",
+      "storage": "Espace utilisé dans ce navigateur : {used} sur {total}",
+      "deleteAll": "Effacer toutes les données de Tijo",
+      "deleteTitle": "Effacer toutes les données ?",
+      "deleteText": "Tous tes projets, idées, réglages et clés seront supprimés de ce navigateur. C'est irréversible.",
+      "deleteConfirm": "Tout effacer",
+      "blocked": "Un autre onglet Tijo est ouvert et ne libère pas les données. Ferme-le et réessaie."
+    }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Le lien est peut-être mal écrit ou la page n'existe plus."
+  },
+  "error": {
+    "title": "Un problème est survenu",
+    "text": "Tijo a rencontré un problème inattendu. Tu peux réessayer ; tes projets enregistrés ne sont pas touchés.",
+    "retry": "Réessayer",
+    "copy": "Copier les détails techniques",
+    "copied": "Copié",
+    "copyError": "La copie a échoué. Sélectionne le texte à la main.",
+    "hint": "Les détails techniques ne contiennent ni ta vidéo ni ta transcription."
+  },
+  "processing": {
+    "title": "Transcrire et chercher des idées",
+    "intro": "Tijo lit l'audio de ta vidéo, le transcrit dans ton navigateur et cherche les meilleurs moments pour des Shorts.",
+    "file": "Fichier",
+    "back": "Revenir au projet",
+    "startTitle": "Avant de commencer",
+    "runningTitle": "Progression",
+    "privacy": "Ta vidéo ne quitte pas ton navigateur : tout est traité sur ton appareil.",
+    "modelNote": "La première fois, le modèle de transcription est téléchargé ({size}) et reste enregistré dans ton navigateur. Il n'est plus retéléchargé ensuite.",
+    "howLong": "Sur un ordinateur puissant, cela prend environ la moitié de la durée de la vidéo ; sur un modeste, bien plus. Tijo montre la progression réelle.",
+    "keepOpen": "Laisse cet onglet ouvert pendant le travail. Si tu pars, le travail est mis en pause et ce qui est fait reste enregistré.",
+    "start": "Commencer",
+    "resume": "Reprendre",
+    "retry": "Réessayer",
+    "resumeNote": "Du travail est déjà enregistré : {audio} blocs audio extraits sur {total} et {transcribed} blocs transcrits. Reprends là où tu en étais.",
+    "discard": "Abandonner l'avancement",
+    "findingFile": "Recherche du fichier vidéo…",
+    "pickAnother": "Choisir un autre fichier",
+    "overall": "Progression totale",
+    "stage": {
+      "read": "Lire le fichier",
+      "audio": "Extraire l'audio",
+      "transcribe": "Transcrire avec Whisper",
+      "segment": "Repérer les phrases",
+      "score": "Noter les idées",
+      "done": "Terminé"
+    },
+    "state": {
+      "done": "Fait",
+      "current": "En cours",
+      "pending": "En attente"
+    },
+    "download": "Téléchargement du modèle : {loaded} sur {total}",
+    "resumed": "Travail enregistré repris : {audio} blocs audio et {transcribed} transcrits, sur {total}.",
+    "device": {
+      "gpu": "Transcription avec la carte graphique.",
+      "cpu": "Transcription avec le processeur ({threads} fils).",
+      "cpuOne": "Transcription avec le processeur (un seul fil).",
+      "remote": "Transcription avec {service}. L'audio est envoyé par parties."
+    },
+    "audioDone": "Audio transcrit : {done} sur {total}",
+    "elapsed": "Temps écoulé : {time}",
+    "eta": {
+      "calculating": "Calcul du temps restant…",
+      "less": "Il reste moins d'une minute.",
+      "minutes": "Il reste environ {minutes} min (ajusté au fil de l'avancement).",
+      "hours": "Il reste environ {hours} h {minutes} min (ajusté au fil de l'avancement)."
+    },
+    "pause": "Mettre en pause et reprendre plus tard",
+    "cancel": "Annuler",
+    "pausedTitle": "En pause.",
+    "pausedText": "Ce qui est fait est enregistré : tu peux reprendre quand tu veux.",
+    "discardTitle": "Abandonner l'avancement ?",
+    "discardText": "L'audio extrait et la transcription de ce projet sont effacés, et il faudra recommencer de zéro. Si tu veux seulement faire une pause, utilise « Mettre en pause et reprendre plus tard ».",
+    "discardConfirm": "Abandonner",
+    "failed": {
+      "title": "Impossible de terminer",
+      "noAudio": "Ce fichier n'a pas d'audio, il n'y a donc rien à transcrire.",
+      "cannotDecode": "Ton navigateur ne sait pas décoder l'audio de ce fichier. Essaie avec Chrome ou Edge à jour, ou convertis l'audio en AAC ou MP3.",
+      "codec": "Codec audio : {codec}",
+      "unreadable": "Impossible de lire le fichier. Il est peut-être abîmé ou dans un format que Tijo ne comprend pas.",
+      "wrongFile": "Ce n'est pas le fichier avec lequel le projet a été créé (la taille est différente). Choisis l'original.",
+      "engineUnavailable": "Ce moteur ne peut pas être utilisé : ta clé manque (enregistre-la dans [Réglages](/app/ajustes)) ou le fournisseur l'a retiré. Tu peux aussi utiliser Whisper local, qui fonctionne dans ton navigateur.",
+      "noSpeech": "Aucun mot n'a été entendu. Si la vidéo contient bien de la voix, recrée le projet en choisissant la langue de l'audio.",
+      "notMedia": "Ce projet n'est qu'une transcription : il n'y a pas d'audio à traiter.",
+      "needsFile": "Pour continuer, il faut de nouveau la vidéo : l'audio n'était pas encore entièrement extrait. Choisis-la pour reprendre là où tu en étais.",
+      "service": "Ce qui est déjà transcrit est enregistré : en réessayant, cela reprend à partir de là. Si tu passes à Whisper local, la transcription recommence."
+    },
+    "useLocal": "Utiliser Whisper local",
+    "error": {
+      "title": "Un problème est survenu pendant le traitement",
+      "text": "Ce qui était déjà fait est enregistré. Tu peux copier les détails techniques pour le signaler et réessayer."
+    },
+    "copyDetails": "Copier les détails techniques",
+    "copied": "Détails copiés.",
+    "copyFailed": "La copie a échoué. Sélectionne le texte à la main.",
+    "noFileNeeded": "Pas besoin de choisir à nouveau la vidéo : l'audio est déjà enregistré dans ton navigateur et le travail reprend à partir de là.",
+    "language": "Langue de l'audio : {language}",
+    "introRemote": "Tijo lit l'audio de ta vidéo, l'envoie à {provider} pour le transcrire et cherche les meilleurs moments pour des Shorts.",
+    "privacyRemote": "La vidéo ne quitte pas ton navigateur, mais son audio si : il est envoyé à {provider} avec ta clé.",
+    "privacyAi": "À la fin, le texte de la transcription est envoyé au fournisseur d'IA choisi pour chercher des idées.",
+    "consent": {
+      "title": "Envoyer l'audio à {provider} ?",
+      "text": "Pour transcrire avec {provider}, l'audio de ta vidéo sort de ce navigateur et va sur ses serveurs avec ta clé. Ses conditions et ses tarifs s'appliquent. Nous ne le demandons que cette fois.",
+      "confirm": "Envoyer l'audio"
+    }
+  },
+  "ai": {
+    "sending": "Idées avec {provider} ({model}). Seul le texte est envoyé : environ {tokens} tokens. Requêtes : {requests}. Coût approximatif : {cost}.",
+    "lessThan": "moins de {cost}",
+    "wait": "{provider} a demandé d'attendre {seconds} s à cause de sa limite d'utilisation. Tijo continue tout seul.",
+    "confirm": {
+      "title": "Demander des idées à {provider} ?",
+      "free": "Ce fournisseur a une offre gratuite : si tu l'utilises, cela peut ne rien te coûter.",
+      "send": "Envoyer le texte",
+      "rules": "Utiliser les règles locales"
+    },
+    "fallback": "Impossible d'utiliser l'IA. {reason} Ces idées viennent des règles locales.",
+    "partial": "L'IA n'a répondu qu'en partie. {reason} Voici les idées qu'elle a pu donner.",
+    "kept": "{reason} Tes idées sont restées comme avant.",
+    "error": {
+      "noKey": "Il faut choisir un fournisseur d'IA et enregistrer sa clé dans [Réglages](/app/ajustes).",
+      "auth": "Le fournisseur a refusé la clé. Vérifie-la dans [Réglages](/app/ajustes).",
+      "permission": "Ta clé n'a pas l'autorisation pour cela. Vérifie les autorisations sur la page du fournisseur.",
+      "billing": "Ton compte chez le fournisseur n'a plus de solde ou de quota.",
+      "rateLimit": "Tu as atteint la limite d'utilisation du fournisseur. Attends un peu et réessaie.",
+      "server": "Le fournisseur est saturé ou en panne. Réessaie dans quelques minutes.",
+      "network": "Connexion au fournisseur impossible. Vérifie ton internet ou si un bloqueur l'empêche.",
+      "timeout": "Le fournisseur a mis trop de temps à répondre.",
+      "model": "Ce modèle n'existe pas ou ton compte ne peut pas l'utiliser. Choisis-en un autre dans [Réglages](/app/ajustes).",
+      "tooLarge": "L'envoi dépasse les limites de ton compte chez ce fournisseur.",
+      "refusal": "Le modèle n'a pas voulu répondre sur ce contenu.",
+      "invalid": "Le modèle a répondu quelque chose que Tijo n'a pas pu utiliser.",
+      "badRequest": "Le fournisseur n'a pas accepté la demande."
+    }
+  }
+}

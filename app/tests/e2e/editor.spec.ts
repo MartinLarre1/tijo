@@ -440,7 +440,7 @@ for (const [name, viewport] of Object.entries({
       await page.addInitScript((value) => localStorage.setItem('tijo.theme', value), theme);
       await openVideoEditor(page);
       await expect(page.locator('svg[data-audio="true"]')).toBeVisible();
-      await page.getByRole('option').nth(3).click();
+      await inClip(page).getByRole('option').nth(3).click();
       await page.getByLabel(/^Mostrar un texto grande/).check();
       await page.getByLabel(/^Tiempo exacto/).check();
       await expectNoAxeViolations(page);
